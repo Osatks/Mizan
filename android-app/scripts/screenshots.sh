@@ -49,6 +49,23 @@ tap_text() {
 swipe_up() { adb shell input swipe 540 1900 540 700 500; sleep 2; }
 cap() { adb exec-out screencap -p > "$OUT/$1.png"; echo "captured $1"; }
 # ONLY=pages: اختيار رقم الصفحة (تبويب «الصفحات» ولوحة «انتقل إلى صفحة» في المصحف)
+# ONLY=guide: دليل التطبيق الجديد في الإعدادات
+if [ "${ONLY:-}" = "guide" ]; then
+  adb shell cmd uimode night no || true
+  shot guide guide-01
+  swipe_up; cap guide-02
+  swipe_up; cap guide-03
+  swipe_up; cap guide-04
+  shot guide guide-05-try
+  tap_text "جرّبها"; sleep 5; cap guide-06-opened
+  adb shell input keyevent KEYCODE_BACK; sleep 3; cap guide-07-back-tried
+  adb shell cmd uimode night yes || true; sleep 2
+  shot guide guide-08-dark
+  shot guide guide-09-en en
+  adb logcat -d -b crash > "$OUT/logcat-crash.txt" || true
+  exit 0
+fi
+
 if [ "${ONLY:-}" = "pages" ]; then
   adb shell cmd uimode night no || true
   shot quran pages-01-quran-tab
