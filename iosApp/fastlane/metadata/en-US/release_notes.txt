@@ -7,3 +7,4 @@
 • Search any ayah straight from iPhone search.
 • Your real town name, wherever you are.
 • A new interactive welcome, and a smaller app: translations in other languages download when needed.
+• A new interactive app guide in Settings: try every feature with one tap.

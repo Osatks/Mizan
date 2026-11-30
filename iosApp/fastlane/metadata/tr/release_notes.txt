@@ -7,3 +7,4 @@
 • Her ayeti doğrudan iPhone aramasından bulun.
 • Nerede olursanız olun, bulunduğunuz yerin gerçek adı.
 • Yeni etkileşimli karşılama ve daha küçük uygulama: diğer dillerdeki mealler gerektiğinde indirilir.
+• Ayarlar'da yeni etkileşimli uygulama rehberi: her özelliği tek dokunuşla deneyin.

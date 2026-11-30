@@ -7,3 +7,4 @@
 • Busca cualquier aleya directamente desde la búsqueda del iPhone.
 • El nombre real de tu ciudad, estés donde estés.
 • Una nueva bienvenida interactiva y una app más ligera: las traducciones en otros idiomas se descargan cuando hacen falta.
+• Una nueva guía interactiva en Ajustes: prueba cada función con un toque.
