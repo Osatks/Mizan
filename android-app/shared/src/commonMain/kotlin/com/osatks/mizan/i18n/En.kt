@@ -826,13 +826,46 @@ object En : Strings {
     override val locationNeeded = "Set your location to see the right prayer times for your city"
     override val appGuide = "App guide"
     override val appGuideSub = "A quick tour of what Mizan can do"
-    override val onboarding = listOf(
-        "Welcome to Mizan" to "Muslim tools in one app: prayer, qibla, Quran, zakat and inheritance. No ads, and most of it works offline.",
-        "Prayer times and qibla" to "Accurate times for your city with adhan alerts, the qibla by compass, and the Hijri date and Islamic events.",
-        "The Holy Quran" to "Mushaf pages, tafsir and recitation, focus and memorization modes, and a daily khatma that tracks your progress and streak.",
-        "Calculators with their evidence" to "Zakat in its five types, inheritance and expiations — every ruling comes with its evidence from the Quran, the Sunnah and the scholars.",
-        "Find anything" to "Use the search bar on Home for tools, cities, surahs, ayahs and adhkar, in any language. You can replay this tour from Settings.",
-    )
+    override fun guideProgress(done: Int, total: Int) = "Tried $done of $total"
+    override val guideTry = "Try it"
+    override val guideTried = "Tried"
+    override val guideNew = "New"
+    override val guideWhatsNew = "What's new in Mizan"
+    override val guideSecWorship = "Worship"
+    override val guideSecQuran = "Quran"
+    override val guideSecTools = "Adhkar & tools"
+    override val guideSecMore = "More"
+    override val guideGotIt = "Got it"
+    override val guideEndDesc = "A gentle reminder a few minutes before a prayer's time runs out"
+    override val guideMushafTitle = "Madinah Mushaf"
+    override val guideMushafDesc = "The printed Mushaf pages, with page colours and a 3D view"
+    override val guidePageDesc = "Pick a page in the Pages tab and watch the Mushaf turn to it"
+    override val guideTafsirDesc = "Tafsirs and translations of the meanings in many languages, downloaded once and used offline"
+    override val guideKhatmaTitle = "Khatma & daily wird"
+    override val guideKhatmaDesc = "A khatma plan splits the Quran into a daily portion and tracks your streak"
+    override val guideMemorizeTitle = "Memorization mode"
+    override val guideMemorizeDesc = "Ayahs are hidden so you recite from memory, then tap one to check it"
+    override val guideHadithTitle = "Hadith of the day"
+    override val guideHadithDesc = "An authentic hadith every day with its explanation and lessons"
+    override val guideCalcTitle = "Zakat, inheritance & calculators"
+    override val guideCalcDesc = "Zakat of every kind, inheritance, fidya and expiation, each ruling with its evidence"
+    override val guideWidgetsTitle = "Home Screen widgets"
+    override val guideWidgetsDesc = "The next prayer, today's times, adhkar for the moment and the ayah of the day on your screen"
+    override val guideWidgetsIosTitle = "Widgets, Lock Screen & Watch"
+    override val guideWidgetsIosDesc = "Widgets for the Home and Lock Screens, the prayer countdown in Live Activities, and Mizan on Apple Watch"
+    override val guideSpotlightTitle = "Search from iPhone Search"
+    override val guideSpotlightDesc = "Type a surah or ayah in iPhone Search and open it straight in Mizan"
+    override val guideShortcutsTitle = "App icon shortcuts"
+    override val guideShortcutsDesc = "Touch and hold the Mizan icon to jump to the qibla, tasbih or where you stopped reading"
+    override val guideBackupDesc = "Save a copy of your settings, khatma and saved ayahs. Mizan also backs up to your Google account automatically"
+    override val guideBackupIosDesc = "Save a copy of your settings, khatma and saved ayahs, and keep them in sync across your devices with iCloud"
+    override val guideShareTitle = "Share an ayah as a story"
+    override val guideShareDesc = "An elegant story-sized image of any ayah, with the meaning in your language"
+    override val guideWidgetSteps = listOf("Touch and hold an empty spot on your Home Screen", "Tap Widgets", "Find Mizan and drag a widget into place")
+    override val guideWidgetIosSteps = listOf("Touch and hold the Home Screen until the icons jiggle", "Tap Edit › Add Widget and search for Mizan", "For the Lock Screen: touch and hold it, tap Customize, then add a Mizan widget")
+    override val guideSpotlightSteps = listOf("Swipe down from the middle of the Home Screen", "Type a surah or ayah, such as Al-Kahf", "Tap the result to open it straight in Mizan")
+    override val guideShortcutSteps = listOf("Touch and hold the Mizan icon", "Pick a shortcut: continue reading, qibla or tasbih", "Or drag a shortcut onto your Home Screen to keep it one tap away")
+    override val guideShareSteps = listOf("Open any surah and tap an ayah", "Tap Share, then choose Image", "Pick a colour and the meaning, then share it to your story")
     override val quranSources = "Quran text (Uthmani script) from the Tanzil Project (tanzil.net). Tafsir al-Muyassar (King Fahd Complex), Tafsir al-Jalalayn and the translations of the meanings from tanzil.net/trans. Quran font: Amiri Quran, SIL Open Font License. Recitations: EveryAyah.com."
 
     // ---------- Settings ----------

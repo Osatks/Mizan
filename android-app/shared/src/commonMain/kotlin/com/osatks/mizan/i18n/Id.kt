@@ -827,13 +827,46 @@ object Id : Strings {
     override val locationNeeded = "Tentukan lokasi Anda untuk melihat waktu salat yang tepat di kota Anda"
     override val appGuide = "Panduan aplikasi"
     override val appGuideSub = "Tur singkat tentang apa saja yang bisa dilakukan Mizan"
-    override val onboarding = listOf(
-        "Selamat datang di Mizan" to "Alat bantu Muslim dalam satu aplikasi: salat, kiblat, Al-Qur'an, zakat, dan waris. Tanpa iklan, dan sebagian besar bisa dipakai tanpa internet.",
-        "Jadwal salat dan kiblat" to "Waktu yang akurat untuk kota Anda dengan pengingat azan, arah kiblat dengan kompas, serta tanggal Hijriah dan hari besar Islam.",
-        "Al-Qur'an Al-Karim" to "Halaman mushaf, tafsir dan murotal, mode fokus dan hafalan, serta khataman harian yang mencatat kemajuan dan hari beruntun Anda.",
-        "Kalkulator beserta dalilnya" to "Zakat dengan lima jenisnya, waris, dan kafarat — setiap hukum disertai dalilnya dari Al-Qur'an, Sunnah, dan para ulama.",
-        "Temukan apa saja" to "Gunakan kolom pencarian di Beranda untuk fitur, kota, surah, ayat, dan zikir, dalam bahasa apa pun. Tur ini bisa diputar ulang dari Setelan.",
-    )
+    override fun guideProgress(done: Int, total: Int) = "Dicoba $done dari $total"
+    override val guideTry = "Coba"
+    override val guideTried = "Sudah dicoba"
+    override val guideNew = "Baru"
+    override val guideWhatsNew = "Yang baru di Mizan"
+    override val guideSecWorship = "Ibadah"
+    override val guideSecQuran = "Al-Qur'an"
+    override val guideSecTools = "Zikir & alat"
+    override val guideSecMore = "Lainnya"
+    override val guideGotIt = "Mengerti"
+    override val guideEndDesc = "Pengingat lembut beberapa menit sebelum waktu salat berakhir"
+    override val guideMushafTitle = "Mushaf Madinah"
+    override val guideMushafDesc = "Halaman Mushaf seperti cetakannya, dengan warna halaman dan tampilan 3D"
+    override val guidePageDesc = "Pilih halaman di tab Halaman dan lihat Mushaf membalik ke sana"
+    override val guideTafsirDesc = "Tafsir dan terjemahan makna dalam banyak bahasa, diunduh sekali dan bisa dipakai tanpa internet"
+    override val guideKhatmaTitle = "Khataman & wirid harian"
+    override val guideKhatmaDesc = "Rencana khataman membagi Al-Qur'an menjadi bacaan harian dan memantau konsistensi Anda"
+    override val guideMemorizeTitle = "Mode hafalan"
+    override val guideMemorizeDesc = "Ayat disembunyikan agar Anda membaca dari hafalan, lalu sentuh ayat untuk memeriksanya"
+    override val guideHadithTitle = "Hadis hari ini"
+    override val guideHadithDesc = "Satu hadis sahih setiap hari beserta penjelasan dan faedahnya"
+    override val guideCalcTitle = "Zakat, waris & kalkulator"
+    override val guideCalcDesc = "Zakat segala jenis, waris, fidyah dan kafarat, setiap hukum dengan dalilnya"
+    override val guideWidgetsTitle = "Widget layar utama"
+    override val guideWidgetsDesc = "Salat berikutnya, jadwal hari ini, zikir sesuai waktu dan ayat hari ini di layar Anda"
+    override val guideWidgetsIosTitle = "Widget, Layar Terkunci & Watch"
+    override val guideWidgetsIosDesc = "Widget untuk Layar Utama dan Layar Terkunci, hitung mundur salat di Aktivitas Langsung, dan Mizan di Apple Watch"
+    override val guideSpotlightTitle = "Cari dari pencarian iPhone"
+    override val guideSpotlightDesc = "Ketik nama surah atau ayat di pencarian iPhone dan buka langsung di Mizan"
+    override val guideShortcutsTitle = "Pintasan ikon aplikasi"
+    override val guideShortcutsDesc = "Tekan lama ikon Mizan untuk langsung ke kiblat, tasbih, atau lanjut membaca"
+    override val guideBackupDesc = "Simpan salinan pengaturan, khataman, dan ayat tersimpan Anda. Mizan juga dicadangkan otomatis ke akun Google Anda"
+    override val guideBackupIosDesc = "Simpan salinan pengaturan, khataman, dan ayat tersimpan Anda, lalu selaraskan di semua perangkat dengan iCloud"
+    override val guideShareTitle = "Bagikan ayat sebagai story"
+    override val guideShareDesc = "Gambar elegan ukuran story untuk ayat apa pun, beserta maknanya dalam bahasa Anda"
+    override val guideWidgetSteps = listOf("Tekan lama area kosong di layar utama", "Ketuk Widget", "Cari Mizan dan seret widget ke tempatnya")
+    override val guideWidgetIosSteps = listOf("Sentuh dan tahan Layar Utama sampai ikon bergoyang", "Ketuk Edit › Tambah Widget dan cari Mizan", "Untuk Layar Terkunci: sentuh dan tahan, ketuk Sesuaikan, lalu tambahkan widget Mizan")
+    override val guideSpotlightSteps = listOf("Geser ke bawah dari tengah Layar Utama", "Ketik nama surah atau ayat, misalnya Al-Kahfi", "Ketuk hasilnya untuk membukanya langsung di Mizan")
+    override val guideShortcutSteps = listOf("Tekan lama ikon Mizan", "Pilih pintasan: lanjut membaca, kiblat, atau tasbih", "Atau seret pintasan ke layar utama agar cukup sekali ketuk")
+    override val guideShareSteps = listOf("Buka surah mana pun dan sentuh sebuah ayat", "Ketuk Bagikan, lalu pilih Gambar", "Pilih warna dan makna, lalu bagikan ke story Anda")
     override val quranSources = "Teks Al-Qur'an (rasm Utsmani) dari Proyek Tanzil (tanzil.net). Tafsir Al-Muyassar (Kompleks Raja Fahd), Tafsir Jalalain, dan terjemahan makna dari tanzil.net/trans. Fon Al-Qur'an: Amiri Quran, berlisensi SIL Open Font License. Murotal: EveryAyah.com."
 
     // ---------- Settings ----------

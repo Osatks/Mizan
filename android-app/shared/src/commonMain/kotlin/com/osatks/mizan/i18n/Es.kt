@@ -829,13 +829,46 @@ object Es : Strings {
     override val locationNeeded = "Indica tu ubicación para ver los horarios de oración correctos de tu ciudad"
     override val appGuide = "Guía de la app"
     override val appGuideSub = "Un recorrido rápido por lo que Mizan puede hacer"
-    override val onboarding = listOf(
-        "Bienvenido a Mizan" to "Herramientas del musulmán en una sola app: oración, qibla, Corán, zakat y herencia. Sin anuncios, y casi todo funciona sin conexión.",
-        "Horarios de oración y qibla" to "Horarios precisos para tu ciudad con avisos del adhán, la qibla con brújula, y la fecha hiyri y las fechas islámicas.",
-        "El Sagrado Corán" to "Páginas del mushaf, tafsir y recitación, modos de concentración y memorización, y una khatma diaria que sigue tu progreso y tu racha.",
-        "Calculadoras con sus pruebas" to "La zakat en sus cinco tipos, la herencia y las expiaciones: cada dictamen viene con sus pruebas del Corán, la Sunna y los sabios.",
-        "Encuentra lo que sea" to "Usa la barra de búsqueda de Inicio para herramientas, ciudades, suras, ayas y adhkar, en cualquier idioma. Puedes repetir este recorrido desde Ajustes.",
-    )
+    override fun guideProgress(done: Int, total: Int) = "Probado: $done de $total"
+    override val guideTry = "Probar"
+    override val guideTried = "Probado"
+    override val guideNew = "Nuevo"
+    override val guideWhatsNew = "Novedades de Mizan"
+    override val guideSecWorship = "Adoración"
+    override val guideSecQuran = "Corán"
+    override val guideSecTools = "Adhkar y herramientas"
+    override val guideSecMore = "Más"
+    override val guideGotIt = "Entendido"
+    override val guideEndDesc = "Un recordatorio suave unos minutos antes de que termine el tiempo de una oración"
+    override val guideMushafTitle = "Mushaf de Medina"
+    override val guideMushafDesc = "Las páginas impresas del Mushaf, con colores de página y vista 3D"
+    override val guidePageDesc = "Elige una página en la pestaña Páginas y mira cómo el Mushaf pasa hasta ella"
+    override val guideTafsirDesc = "Tafsires y traducciones del significado en muchos idiomas: se descargan una vez y funcionan sin conexión"
+    override val guideKhatmaTitle = "Khatma y wird diario"
+    override val guideKhatmaDesc = "Un plan de khatma divide el Corán en porciones diarias y sigue tu constancia"
+    override val guideMemorizeTitle = "Modo memorización"
+    override val guideMemorizeDesc = "Las ayas se ocultan para recitar de memoria; toca una para comprobarla"
+    override val guideHadithTitle = "Hadiz del día"
+    override val guideHadithDesc = "Un hadiz auténtico cada día con su explicación y enseñanzas"
+    override val guideCalcTitle = "Zakat, herencia y calculadoras"
+    override val guideCalcDesc = "Zakat de todo tipo, herencia, fidya y expiación, cada norma con su prueba"
+    override val guideWidgetsTitle = "Widgets de la pantalla de inicio"
+    override val guideWidgetsDesc = "La próxima oración, los horarios de hoy, los adhkar del momento y la aya del día en tu pantalla"
+    override val guideWidgetsIosTitle = "Widgets, pantalla bloqueada y Watch"
+    override val guideWidgetsIosDesc = "Widgets para la pantalla de inicio y la bloqueada, la cuenta atrás en Actividades en Vivo y Mizan en el Apple Watch"
+    override val guideSpotlightTitle = "Busca desde la búsqueda del iPhone"
+    override val guideSpotlightDesc = "Escribe una sura o aya en la búsqueda del iPhone y ábrela directamente en Mizan"
+    override val guideShortcutsTitle = "Atajos del icono"
+    override val guideShortcutsDesc = "Mantén pulsado el icono de Mizan para ir a la qibla, el tasbih o donde dejaste la lectura"
+    override val guideBackupDesc = "Guarda una copia de tus ajustes, tu khatma y tus ayas guardadas. Mizan también hace copia automática en tu cuenta de Google"
+    override val guideBackupIosDesc = "Guarda una copia de tus ajustes, tu khatma y tus ayas guardadas, y sincronízalos entre tus dispositivos con iCloud"
+    override val guideShareTitle = "Comparte una aya como historia"
+    override val guideShareDesc = "Una imagen elegante en formato historia de cualquier aya, con el significado en tu idioma"
+    override val guideWidgetSteps = listOf("Mantén pulsado un espacio vacío de la pantalla de inicio", "Toca Widgets", "Busca Mizan y arrastra un widget a su sitio")
+    override val guideWidgetIosSteps = listOf("Mantén pulsada la pantalla de inicio hasta que los iconos se muevan", "Toca Editar › Añadir widget y busca Mizan", "Para la pantalla bloqueada: mantenla pulsada, toca Personalizar y añade un widget de Mizan")
+    override val guideSpotlightSteps = listOf("Desliza hacia abajo desde el centro de la pantalla de inicio", "Escribe una sura o aya, como Al-Kahf", "Toca el resultado para abrirlo directamente en Mizan")
+    override val guideShortcutSteps = listOf("Mantén pulsado el icono de Mizan", "Elige un atajo: seguir leyendo, qibla o tasbih", "O arrastra el atajo a la pantalla de inicio para tenerlo a un toque")
+    override val guideShareSteps = listOf("Abre cualquier sura y toca una aya", "Toca Compartir y elige Imagen", "Elige el color y el significado, y compártela en tu historia")
     override val quranSources = "Texto del Corán (escritura uzmaní) del Proyecto Tanzil (tanzil.net). Tafsir al-Muyassar (Complejo del Rey Fahd), Tafsir al-Jalalayn y las traducciones de los significados de tanzil.net/trans. Fuente del Corán: Amiri Quran, SIL Open Font License. Recitaciones: EveryAyah.com."
 
     // ---------- Settings ----------

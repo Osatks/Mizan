@@ -43,7 +43,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import androidx.savedstate.read
-import com.osatks.mizan.core.AppSettings
 import com.osatks.mizan.ui.LocalTabBarHost
 import com.osatks.mizan.ui.LocalLeadingInset
 import com.osatks.mizan.ui.LocalWindowLayout
@@ -147,18 +146,13 @@ fun MizanApp(startRoute: String? = null) {
             }
         }
 
-        // جولة أول تشغيل فوق كل شيء، مرة واحدة
-        var firstRun by remember { mutableStateOf(!AppSettings.getBool("onboarded", false) && startRoute == null) }
-        // بعد التحديث: من مرّ بالجولة من قبل يرى صفحات الدليل الجديدة وحدها، مرة واحدة
-        val guideFrom = remember { if (AppSettings.getBool("onboarded", false) && AppSettings.getInt("guideSeen", 0) < GUIDE_VERSION) BASE_GUIDE_PAGES else 0 }
-        LaunchedEffect(Unit) { if (guideFrom > 0 && startRoute == null) firstRun = true }
+        // الترحيب التفاعلي في أول تشغيل فوق كل شيء، مرة واحدة (اللغة، الموقع، الأذان، المظهر).
+        // بعد التحديث لا يُعرض شيء: الجديد عليه شارة «جديد» في «دليل التطبيق» من الإعدادات
+        var firstRun by remember { mutableStateOf(welcomePending() && startRoute == null) }
         AnimatedVisibility(firstRun, enter = fadeIn(), exit = fadeOut(tween(Motion.MEDIUM))) {
-            // لا يصل لمس الأماكن الفارغة من الجولة إلى الرئيسية تحتها
+            // لا يصل لمس الأماكن الفارغة من الترحيب إلى الرئيسية تحته
             Box(Modifier.fillMaxSize().pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent().changes.forEach { it.consume() } } }) {
-                val done: () -> Unit = { firstRun = false; guideDone() }
-                // أول تشغيل: إعداد تفاعلي (اللغة، الموقع، الأذان، المظهر)؛ وبعد التحديث: صفحات الدليل الجديدة وحدها
-                if (guideFrom == 0) com.osatks.mizan.ui.screens.Welcome(onDone = done)
-                else com.osatks.mizan.ui.screens.Onboarding(onDone = done, from = guideFrom)
+                com.osatks.mizan.ui.screens.Welcome(onDone = { firstRun = false; guideDone() })
             }
         }
         // الشريط لا يظهر فوق جولة أول تشغيل (كان يغطي أزرارها السفلية)، ولا مع القائمة الجانبية

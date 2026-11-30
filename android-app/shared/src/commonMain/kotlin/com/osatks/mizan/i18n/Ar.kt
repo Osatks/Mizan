@@ -809,13 +809,46 @@ object Ar : Strings {
     override val locationNeeded = "حدّد موقعك لتظهر مواقيت الصلاة الصحيحة لمدينتك"
     override val appGuide = "دليل التطبيق"
     override val appGuideSub = "جولة سريعة في أهم ما في ميزان"
-    override val onboarding = listOf(
-        "أهلاً بك في ميزان" to "أدوات المسلم في تطبيق واحد: الصلاة والقبلة والقرآن والزكاة والمواريث، بلا إعلانات، وأكثرها يعمل دون إنترنت.",
-        "مواقيت الصلاة والقبلة" to "مواقيت دقيقة لمدينتك مع تنبيه الأذان، واتجاه القبلة بالبوصلة، والتاريخ الهجري والمناسبات.",
-        "القرآن الكريم" to "صفحات المصحف والتفسير والتلاوة، ووضع التركيز والحفظ، وختمة يومية تتابع تقدمك ومواظبتك.",
-        "حاسبات بأدلتها" to "الزكاة بأنواعها الخمسة والمواريث والكفارات، ومع كل حكم دليله من القرآن والسنة وأقوال الفقهاء.",
-        "ابحث عن أي شيء" to "من شريط البحث في الرئيسية: الأدوات والمدن والسور والآيات والأذكار، بأي لغة. ويمكنك إعادة هذه الجولة من الإعدادات.",
-    )
+    override fun guideProgress(done: Int, total: Int) = "جرّبت $done من $total"
+    override val guideTry = "جرّبها"
+    override val guideTried = "جرّبتها"
+    override val guideNew = "جديد"
+    override val guideWhatsNew = "الجديد في ميزان"
+    override val guideSecWorship = "العبادة"
+    override val guideSecQuran = "القرآن"
+    override val guideSecTools = "الأذكار والأدوات"
+    override val guideSecMore = "أكثر"
+    override val guideGotIt = "فهمت"
+    override val guideEndDesc = "تذكير لطيف قبل أن يخرج وقت الصلاة بدقائق تختارها"
+    override val guideMushafTitle = "مصحف المدينة"
+    override val guideMushafDesc = "صفحات المصحف كما طُبعت، بألوان للصفحة ومنظر ثلاثي الأبعاد"
+    override val guidePageDesc = "اختر صفحة من تبويب «الصفحات» وشاهد المصحف يقلّب إليها"
+    override val guideTafsirDesc = "التفاسير وترجمات المعاني بلغات كثيرة، تُنزَّل مرة وتعمل دون إنترنت"
+    override val guideKhatmaTitle = "الختمة والورد اليومي"
+    override val guideKhatmaDesc = "خطة ختمة تقسم القرآن وِرداً يومياً وتتابع مواظبتك"
+    override val guideMemorizeTitle = "وضع الحفظ"
+    override val guideMemorizeDesc = "تُخفى الآيات فتقرأ من حفظك، ثم تلمس الآية لتتأكد منها"
+    override val guideHadithTitle = "حديث اليوم"
+    override val guideHadithDesc = "حديث صحيح كل يوم مع شرحه وفوائده"
+    override val guideCalcTitle = "الزكاة والمواريث والحاسبات"
+    override val guideCalcDesc = "الزكاة بأنواعها والمواريث والفدية والكفارة، ومع كل حكم دليله"
+    override val guideWidgetsTitle = "أدوات الشاشة الرئيسية"
+    override val guideWidgetsDesc = "الصلاة القادمة ومواقيت اليوم وأذكار الوقت وآية اليوم على شاشتك"
+    override val guideWidgetsIosTitle = "الأدوات وشاشة القفل والساعة"
+    override val guideWidgetsIosDesc = "أدوات للشاشة الرئيسية وشاشة القفل، والعدّ إلى الصلاة في الأنشطة المباشرة، وميزان على Apple Watch"
+    override val guideSpotlightTitle = "ابحث من بحث iPhone"
+    override val guideSpotlightDesc = "اكتب اسم سورة أو آية في بحث iPhone فتفتح في ميزان مباشرة"
+    override val guideShortcutsTitle = "اختصارات أيقونة التطبيق"
+    override val guideShortcutsDesc = "اضغط مطولاً على أيقونة ميزان لتصل إلى القبلة والمسبحة ومتابعة القراءة"
+    override val guideBackupDesc = "احفظ نسخة من إعداداتك وختمتك وآياتك المحفوظة، ويُنسخ ميزان تلقائياً إلى حساب Google"
+    override val guideBackupIosDesc = "احفظ نسخة من إعداداتك وختمتك وآياتك المحفوظة، وزامنها بين أجهزتك عبر iCloud"
+    override val guideShareTitle = "شارك آية قصةً"
+    override val guideShareDesc = "صورة أنيقة بمقاس القصة لأي آية، ومعها المعنى بلغتك"
+    override val guideWidgetSteps = listOf("اضغط مطولاً على مكان فارغ في الشاشة الرئيسية", "اختر «الأدوات» من القائمة", "ابحث عن ميزان واسحب الأداة إلى مكانها")
+    override val guideWidgetIosSteps = listOf("المس الشاشة الرئيسية مطولاً حتى تهتز الأيقونات", "اضغط «تعديل» ثم «إضافة أداة» وابحث عن ميزان", "ولشاشة القفل: المسها مطولاً ثم «تخصيص» وأضف أداة ميزان")
+    override val guideSpotlightSteps = listOf("اسحب إلى الأسفل من وسط الشاشة الرئيسية", "اكتب اسم سورة أو آية، مثل «الكهف»", "المس النتيجة فتفتح في ميزان مباشرة")
+    override val guideShortcutSteps = listOf("اضغط مطولاً على أيقونة ميزان", "اختر اختصاراً: متابعة القراءة أو القبلة أو المسبحة", "أو اسحب الاختصار إلى الشاشة الرئيسية ليبقى على بُعد لمسة")
+    override val guideShareSteps = listOf("افتح أي سورة والمس آية", "اضغط «مشاركة» ثم اختر «صورة»", "اختر اللون والمعنى، ثم شاركها في قصتك")
     override val quranSources = "نص القرآن الكريم بالرسم العثماني من مشروع تنزيل (tanzil.net)، والتفسير الميسر (مجمع الملك فهد) وتفسير الجلالين وترجمات المعاني من tanzil.net/trans. خط المصحف: Amiri Quran برخصة SIL OFL. والتلاوات من EveryAyah.com."
 
     // ---------- الإعدادات ----------
