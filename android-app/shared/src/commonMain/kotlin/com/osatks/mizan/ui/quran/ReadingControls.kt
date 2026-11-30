@@ -302,10 +302,10 @@ fun AudioOptions(onChanged: () -> Unit, onStop: () -> Unit, from: Int = 0, onPla
         }
 
         OptionLabel(s.repeatAyah)
-        Chips(listOf(1, 3, 5, 0), QuranPrefs.repeat, { if (it == 0) "∞" else "$it×" }) { QuranPrefs.updateRepeat(it); onChanged() }
+        Chips(listOf(1, 3, 5, 0), QuranPrefs.repeat, { if (it == 0) "∞" else "${it}×" }) { QuranPrefs.updateRepeat(it); onChanged() }
         if (QuranPrefs.rangeMode != "continue") {
             OptionLabel(s.repeatRange)
-            Chips(listOf(1, 2, 3, 0), QuranPrefs.rangeRepeat, { if (it == 0) "∞" else "$it×" }) { QuranPrefs.updateRangeRepeat(it); onChanged() }
+            Chips(listOf(1, 2, 3, 0), QuranPrefs.rangeRepeat, { if (it == 0) "∞" else "${it}×" }) { QuranPrefs.updateRangeRepeat(it); onChanged() }
         }
         OptionLabel(s.pauseAfter)
         Chips(listOf(0, 2, 5, -1), QuranPrefs.gap, { when (it) { 0 -> s.off; -1 -> s.pauseAyahLength; else -> s.seconds(it) } }) { QuranPrefs.updateGap(it) }

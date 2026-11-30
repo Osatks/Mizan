@@ -99,7 +99,7 @@ object En : Strings {
     override val searchSettingsGroup = "Settings"
     override val searchEmpty = "Search tools, cities, adhkar, events and settings"
     override val setAsMyCity = "Use for prayer times"
-    override fun searchNoResults(q: String) = "No results for “$q”"
+    override fun searchNoResults(q: String) = "No results for “${q}”"
 
     // ---------- Prayer ----------
     override val prayers = mapOf(
@@ -249,8 +249,8 @@ object En : Strings {
     override val qiblaTitle = "Qibla Direction"
     override val noCompass = "Your device has no compass. Point it by hand using the angle below."
     override val facingQibla = "✓ You are facing the Qibla"
-    override fun turnRight(deg: Int) = "Turn your phone right by $deg°"
-    override fun turnLeft(deg: Int) = "Turn your phone left by $deg°"
+    override fun turnRight(deg: Int) = "Turn your phone right by ${deg}°"
+    override fun turnLeft(deg: Int) = "Turn your phone left by ${deg}°"
     override val qiblaAngle = "Qibla angle from true north"
     override fun towards(dir: String) = "Towards the $dir"
     override val directions = listOf("north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west")
@@ -670,7 +670,7 @@ object En : Strings {
     override val prevPage = "Previous page"
     override val nextPage = "Next page"
     override val typePageHint = "Type a page number"
-    override fun pageSpan(from: Int, to: Int) = "Pages $from–$to"
+    override fun pageSpan(from: Int, to: Int) = "Pages ${from}–$to"
     override val ayahOfDay = "Ayah of the day"
     override val focusMode = "Focus mode"
     override val exitFocus = "Exit focus mode"
@@ -686,7 +686,7 @@ object En : Strings {
     override fun downloadingPct(pct: Int) = "Downloading… $pct%"
     override val cancel = "Cancel"
     override val delete = "Delete"
-    override fun deleteTafsirQ(name: String) = "Delete “$name” from this device?"
+    override fun deleteTafsirQ(name: String) = "Delete “${name}” from this device?"
     override val showInTafsir = "Show in tafsir"
     override val builtIn = "Built in"
     override fun sizeMb(mb: String) = "≈ $mb MB"
@@ -709,7 +709,7 @@ object En : Strings {
     override fun downloadSized(mb: String) = "Download ($mb MB)"
     override val translationMissing = "The translation of the meanings in your language isn’t on this device yet."
     override val hadithMissing = "The hadith translation in your language isn’t on this device yet."
-    override fun ayahRange(from: Int, to: Int) = "Commentary on ayahs $from–$to"
+    override fun ayahRange(from: Int, to: Int) = "Commentary on ayahs ${from}–$to"
     override val recitation = "Recitation"
     override val reciter = "Reciter"
     override val playRecitation = "Play recitation"

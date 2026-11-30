@@ -100,7 +100,7 @@ object Ur : Strings {
     override val searchSettingsGroup = "ترتیبات"
     override val searchEmpty = "ٹولز، شہر، اذکار، اسلامی ایام اور ترتیبات تلاش کریں"
     override val setAsMyCity = "اوقات نماز کے لیے منتخب کریں"
-    override fun searchNoResults(q: String) = "”$q“ کے لیے کوئی نتیجہ نہیں"
+    override fun searchNoResults(q: String) = "”${q}“ کے لیے کوئی نتیجہ نہیں"
 
     // ---------- نماز ----------
     override val prayers = mapOf(
@@ -250,8 +250,8 @@ object Ur : Strings {
     override val qiblaTitle = "سمت قبلہ"
     override val noCompass = "آپ کے آلے میں قطب نما نہیں ہے۔ نیچے دیے گئے زاویے کے مطابق اس کا رخ خود درست کریں۔"
     override val facingQibla = "✓ آپ کا رخ قبلہ کی طرف ہے"
-    override fun turnRight(deg: Int) = "فون کو $deg° دائیں گھمائیں"
-    override fun turnLeft(deg: Int) = "فون کو $deg° بائیں گھمائیں"
+    override fun turnRight(deg: Int) = "فون کو ${deg}° دائیں گھمائیں"
+    override fun turnLeft(deg: Int) = "فون کو ${deg}° بائیں گھمائیں"
     override val qiblaAngle = "حقیقی شمال سے قبلہ کا زاویہ"
     override fun towards(dir: String) = "$dir کی طرف"
     override val directions = listOf("شمال", "شمال مشرق", "مشرق", "جنوب مشرق", "جنوب", "جنوب مغرب", "مغرب", "شمال مغرب")
@@ -671,7 +671,7 @@ object Ur : Strings {
     override val prevPage = "پچھلا صفحہ"
     override val nextPage = "اگلا صفحہ"
     override val typePageHint = "صفحہ نمبر لکھیں"
-    override fun pageSpan(from: Int, to: Int) = "صفحات $from–$to"
+    override fun pageSpan(from: Int, to: Int) = "صفحات ${from}–$to"
     override val ayahOfDay = "آج کی آیت"
     override val focusMode = "فوکس موڈ"
     override val exitFocus = "فوکس موڈ سے باہر نکلیں"
@@ -687,7 +687,7 @@ object Ur : Strings {
     override fun downloadingPct(pct: Int) = "ڈاؤن لوڈ ہو رہا ہے… $pct%"
     override val cancel = "منسوخ"
     override val delete = "حذف کریں"
-    override fun deleteTafsirQ(name: String) = "«$name» کو اس آلے سے حذف کریں؟"
+    override fun deleteTafsirQ(name: String) = "«${name}» کو اس آلے سے حذف کریں؟"
     override val showInTafsir = "تفسیر میں دکھائیں"
     override val builtIn = "ایپ میں شامل"
     override fun sizeMb(mb: String) = "تقریباً $mb MB"
@@ -710,7 +710,7 @@ object Ur : Strings {
     override fun downloadSized(mb: String) = "ڈاؤن لوڈ ($mb MB)"
     override val translationMissing = "آپ کی زبان میں معانی کا ترجمہ ابھی اس آلے پر نہیں ہے۔"
     override val hadithMissing = "آپ کی زبان میں حدیث کا ترجمہ ابھی اس آلے پر نہیں ہے۔"
-    override fun ayahRange(from: Int, to: Int) = "آیات $from–$to کی تفسیر"
+    override fun ayahRange(from: Int, to: Int) = "آیات ${from}–$to کی تفسیر"
     override val recitation = "تلاوت"
     override val reciter = "قاری"
     override val playRecitation = "تلاوت سنیں"

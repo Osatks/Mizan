@@ -100,7 +100,7 @@ object Tr : Strings {
     override val searchSettingsGroup = "Ayarlar"
     override val searchEmpty = "Araç, şehir, zikir, dinî gün ve ayar arayın"
     override val setAsMyCity = "Namaz vakitleri için kullan"
-    override fun searchNoResults(q: String) = "“$q” için sonuç yok"
+    override fun searchNoResults(q: String) = "“${q}” için sonuç yok"
 
     // ---------- Prayer ----------
     override val prayers = mapOf(
@@ -250,8 +250,8 @@ object Tr : Strings {
     override val qiblaTitle = "Kıble Yönü"
     override val noCompass = "Cihazınızda pusula yok. Aşağıdaki açıya göre elle yönlendirin."
     override val facingQibla = "✓ Kıbleye dönüksünüz"
-    override fun turnRight(deg: Int) = "Telefonu $deg° sağa çevirin"
-    override fun turnLeft(deg: Int) = "Telefonu $deg° sola çevirin"
+    override fun turnRight(deg: Int) = "Telefonu ${deg}° sağa çevirin"
+    override fun turnLeft(deg: Int) = "Telefonu ${deg}° sola çevirin"
     override val qiblaAngle = "Coğrafi kuzeye göre kıble açısı"
     override fun towards(dir: String) = "Yön: $dir"
     override val directions = listOf("kuzey", "kuzeydoğu", "doğu", "güneydoğu", "güney", "güneybatı", "batı", "kuzeybatı")
@@ -671,7 +671,7 @@ object Tr : Strings {
     override val prevPage = "Önceki sayfa"
     override val nextPage = "Sonraki sayfa"
     override val typePageHint = "Sayfa numarası yaz"
-    override fun pageSpan(from: Int, to: Int) = "Sayfa $from–$to"
+    override fun pageSpan(from: Int, to: Int) = "Sayfa ${from}–$to"
     override val ayahOfDay = "Günün ayeti"
     override val focusMode = "Odak modu"
     override val exitFocus = "Odak modundan çık"
@@ -687,7 +687,7 @@ object Tr : Strings {
     override fun downloadingPct(pct: Int) = "İndiriliyor… %$pct"
     override val cancel = "İptal"
     override val delete = "Sil"
-    override fun deleteTafsirQ(name: String) = "“$name” bu cihazdan silinsin mi?"
+    override fun deleteTafsirQ(name: String) = "“${name}” bu cihazdan silinsin mi?"
     override val showInTafsir = "Tefsirde göster"
     override val builtIn = "Yerleşik"
     override fun sizeMb(mb: String) = "≈ $mb MB"
@@ -710,7 +710,7 @@ object Tr : Strings {
     override fun downloadSized(mb: String) = "İndir ($mb MB)"
     override val translationMissing = "Dilinizdeki meal henüz bu cihazda değil."
     override val hadithMissing = "Dilinizdeki hadis çevirisi henüz bu cihazda değil."
-    override fun ayahRange(from: Int, to: Int) = "$from–$to. ayetlerin tefsiri"
+    override fun ayahRange(from: Int, to: Int) = "${from}–$to. ayetlerin tefsiri"
     override val recitation = "Tilavet"
     override val reciter = "Kâri"
     override val playRecitation = "Tilaveti dinle"

@@ -107,7 +107,7 @@ object Fr : Strings {
     override val searchSettingsGroup = "Réglages"
     override val searchEmpty = "Recherchez des outils, villes, adhkar, événements et réglages"
     override val setAsMyCity = "Utiliser pour les horaires de prière"
-    override fun searchNoResults(q: String) = "Aucun résultat pour « $q »"
+    override fun searchNoResults(q: String) = "Aucun résultat pour « ${q} »"
 
     // ---------- Prayer ----------
     override val prayers = mapOf(
@@ -257,8 +257,8 @@ object Fr : Strings {
     override val qiblaTitle = "Direction de la qibla"
     override val noCompass = "Votre appareil n'a pas de boussole. Orientez-le à la main grâce à l'angle ci-dessous."
     override val facingQibla = "✓ Vous êtes face à la qibla"
-    override fun turnRight(deg: Int) = "Tournez votre téléphone de $deg° vers la droite"
-    override fun turnLeft(deg: Int) = "Tournez votre téléphone de $deg° vers la gauche"
+    override fun turnRight(deg: Int) = "Tournez votre téléphone de ${deg}° vers la droite"
+    override fun turnLeft(deg: Int) = "Tournez votre téléphone de ${deg}° vers la gauche"
     override val qiblaAngle = "Angle de la qibla par rapport au nord géographique"
     override fun towards(dir: String) = "Vers " + if (startsWithVowel(dir)) "l'$dir" else "le $dir"
     override val directions = listOf("nord", "nord-est", "est", "sud-est", "sud", "sud-ouest", "ouest", "nord-ouest")
@@ -689,7 +689,7 @@ object Fr : Strings {
     override val prevPage = "Page précédente"
     override val nextPage = "Page suivante"
     override val typePageHint = "Saisir un numéro de page"
-    override fun pageSpan(from: Int, to: Int) = "Pages $from–$to"
+    override fun pageSpan(from: Int, to: Int) = "Pages ${from}–$to"
     override val ayahOfDay = "Verset du jour"
     override val focusMode = "Mode concentration"
     override val exitFocus = "Quitter le mode concentration"
@@ -728,7 +728,7 @@ object Fr : Strings {
     override fun downloadSized(mb: String) = "Télécharger ($mb Mo)"
     override val translationMissing = "La traduction des sens dans votre langue n’est pas encore sur cet appareil."
     override val hadithMissing = "La traduction du hadith dans votre langue n’est pas encore sur cet appareil."
-    override fun ayahRange(from: Int, to: Int) = "Commentaire des versets $from–$to"
+    override fun ayahRange(from: Int, to: Int) = "Commentaire des versets ${from}–$to"
     override val recitation = "Récitation"
     override val reciter = "Récitateur"
     override val playRecitation = "Écouter la récitation"

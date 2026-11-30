@@ -119,7 +119,7 @@ object Ru : Strings {
     override val searchSettingsGroup = "Настройки"
     override val searchEmpty = "Ищите инструменты, города, зикры, даты и настройки"
     override val setAsMyCity = "Использовать для времени намаза"
-    override fun searchNoResults(q: String) = "По запросу «$q» ничего не найдено"
+    override fun searchNoResults(q: String) = "По запросу «${q}» ничего не найдено"
 
     // ---------- Prayer ----------
     override val prayers = mapOf(
@@ -269,8 +269,8 @@ object Ru : Strings {
     override val qiblaTitle = "Направление киблы"
     override val noCompass = "В вашем устройстве нет компаса. Направьте его вручную по углу ниже."
     override val facingQibla = "✓ Вы повёрнуты к кибле"
-    override fun turnRight(deg: Int) = "Поверните телефон вправо на $deg°"
-    override fun turnLeft(deg: Int) = "Поверните телефон влево на $deg°"
+    override fun turnRight(deg: Int) = "Поверните телефон вправо на ${deg}°"
+    override fun turnLeft(deg: Int) = "Поверните телефон влево на ${deg}°"
     override val qiblaAngle = "Угол киблы от истинного севера"
     override fun towards(dir: String) = "Направление: $dir"
     override val directions = listOf("север", "северо-восток", "восток", "юго-восток", "юг", "юго-запад", "запад", "северо-запад")
@@ -690,7 +690,7 @@ object Ru : Strings {
     override val prevPage = "Предыдущая страница"
     override val nextPage = "Следующая страница"
     override val typePageHint = "Ввести номер страницы"
-    override fun pageSpan(from: Int, to: Int) = "Стр. $from–$to"
+    override fun pageSpan(from: Int, to: Int) = "Стр. ${from}–$to"
     override val ayahOfDay = "Аят дня"
     override val focusMode = "Режим фокуса"
     override val exitFocus = "Выйти из режима фокуса"
@@ -706,7 +706,7 @@ object Ru : Strings {
     override fun downloadingPct(pct: Int) = "Загрузка… $pct%"
     override val cancel = "Отмена"
     override val delete = "Удалить"
-    override fun deleteTafsirQ(name: String) = "Удалить «$name» с устройства?"
+    override fun deleteTafsirQ(name: String) = "Удалить «${name}» с устройства?"
     override val showInTafsir = "Показывать в тафсире"
     override val builtIn = "Встроенный"
     override fun sizeMb(mb: String) = "≈ $mb МБ"
@@ -729,7 +729,7 @@ object Ru : Strings {
     override fun downloadSized(mb: String) = "Скачать ($mb МБ)"
     override val translationMissing = "Перевода смыслов на вашем языке пока нет на этом устройстве."
     override val hadithMissing = "Перевода хадиса на вашем языке пока нет на этом устройстве."
-    override fun ayahRange(from: Int, to: Int) = "Тафсир аятов $from–$to"
+    override fun ayahRange(from: Int, to: Int) = "Тафсир аятов ${from}–$to"
     override val recitation = "Чтение Корана"
     override val reciter = "Чтец"
     override val playRecitation = "Слушать чтение"

@@ -100,7 +100,7 @@ object Id : Strings {
     override val searchSettingsGroup = "Setelan"
     override val searchEmpty = "Cari fitur, kota, zikir, hari besar, dan setelan"
     override val setAsMyCity = "Gunakan untuk jadwal salat"
-    override fun searchNoResults(q: String) = "Tidak ada hasil untuk “$q”"
+    override fun searchNoResults(q: String) = "Tidak ada hasil untuk “${q}”"
 
     // ---------- Prayer ----------
     override val prayers = mapOf(
@@ -250,8 +250,8 @@ object Id : Strings {
     override val qiblaTitle = "Arah Kiblat"
     override val noCompass = "Perangkat Anda tidak memiliki kompas. Arahkan secara manual sesuai sudut di bawah."
     override val facingQibla = "✓ Anda sudah menghadap kiblat"
-    override fun turnRight(deg: Int) = "Putar ponsel ke kanan $deg°"
-    override fun turnLeft(deg: Int) = "Putar ponsel ke kiri $deg°"
+    override fun turnRight(deg: Int) = "Putar ponsel ke kanan ${deg}°"
+    override fun turnLeft(deg: Int) = "Putar ponsel ke kiri ${deg}°"
     override val qiblaAngle = "Sudut kiblat dari utara sejati"
     override fun towards(dir: String) = "Ke arah $dir"
     override val directions = listOf("utara", "timur laut", "timur", "tenggara", "selatan", "barat daya", "barat", "barat laut")
@@ -671,7 +671,7 @@ object Id : Strings {
     override val prevPage = "Halaman sebelumnya"
     override val nextPage = "Halaman berikutnya"
     override val typePageHint = "Ketik nomor halaman"
-    override fun pageSpan(from: Int, to: Int) = "Halaman $from–$to"
+    override fun pageSpan(from: Int, to: Int) = "Halaman ${from}–$to"
     override val ayahOfDay = "Ayat hari ini"
     override val focusMode = "Mode fokus"
     override val exitFocus = "Keluar dari mode fokus"
@@ -687,7 +687,7 @@ object Id : Strings {
     override fun downloadingPct(pct: Int) = "Mengunduh… $pct%"
     override val cancel = "Batal"
     override val delete = "Hapus"
-    override fun deleteTafsirQ(name: String) = "Hapus “$name” dari perangkat ini?"
+    override fun deleteTafsirQ(name: String) = "Hapus “${name}” dari perangkat ini?"
     override val showInTafsir = "Tampilkan di tafsir"
     override val builtIn = "Bawaan"
     override fun sizeMb(mb: String) = "≈ $mb MB"
@@ -710,7 +710,7 @@ object Id : Strings {
     override fun downloadSized(mb: String) = "Unduh ($mb MB)"
     override val translationMissing = "Terjemahan makna dalam bahasa Anda belum ada di perangkat ini."
     override val hadithMissing = "Terjemahan hadis dalam bahasa Anda belum ada di perangkat ini."
-    override fun ayahRange(from: Int, to: Int) = "Tafsir ayat $from–$to"
+    override fun ayahRange(from: Int, to: Int) = "Tafsir ayat ${from}–$to"
     override val recitation = "Murotal"
     override val reciter = "Qari"
     override val playRecitation = "Putar murotal"

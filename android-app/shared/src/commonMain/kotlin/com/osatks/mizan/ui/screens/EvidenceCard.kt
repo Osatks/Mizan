@@ -232,7 +232,7 @@ private fun ProofItem(p: Proof, lang: Lang, quran: Array<String>?, translation: 
                         QuranData.withoutBismillah(quran, QuranMeta.index(surah, a)) + " (" + arabicDigits(a) + ")"
                     }
                     Quote {
-                        Text("﴿$ayat﴾", style = MaterialTheme.typography.bodyLarge.copy(fontFamily = QuranFont, fontSize = 19.sp, lineHeight = 36.sp, textDirection = TextDirection.Rtl), color = MaterialTheme.colorScheme.onSurface)
+                        Text("﴿${ayat}﴾", style = MaterialTheme.typography.bodyLarge.copy(fontFamily = QuranFont, fontSize = 19.sp, lineHeight = 36.sp, textDirection = TextDirection.Rtl), color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
                 if (translation != null) Text(
