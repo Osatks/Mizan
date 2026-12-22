@@ -1,6 +1,8 @@
 package com.osatks.mizan.ui.screens
 
 import com.osatks.mizan.core.*
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -16,7 +18,6 @@ import androidx.compose.ui.graphics.luminance
 import com.osatks.mizan.ui.quran.surahName
 import com.osatks.mizan.ui.theme.GoldDeep
 import com.osatks.mizan.i18n.time
-import kotlin.time.Duration.Companion.seconds
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -64,7 +65,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.LongState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -87,6 +88,13 @@ import com.osatks.mizan.i18n.placeName
 import com.osatks.mizan.i18n.prayer
 import com.osatks.mizan.i18n.weekday
 import com.osatks.mizan.quran.QuranPrefs
+import com.osatks.mizan.quran.QuranProgress
+import com.osatks.mizan.ui.FitLabel
+import com.osatks.mizan.ui.LivingSky
+import com.osatks.mizan.ui.SkyArt
+import com.osatks.mizan.ui.theme.LocalDark
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import com.osatks.mizan.ui.LocalBottomInset
 import com.osatks.mizan.ui.LocalLeadingInset
 import com.osatks.mizan.ui.gutters
@@ -107,7 +115,6 @@ import com.osatks.mizan.ui.sharedCard
 import com.osatks.mizan.ui.sharedIcon
 import com.osatks.mizan.ui.theme.Gold
 import com.osatks.mizan.ui.theme.HeroBrush
-import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 
 /** ترتيب الأدوات وأيقوناتها (تشترك فيها الرئيسية والبحث ورؤوس الصفحات) */
@@ -133,20 +140,24 @@ val TOOL_ICONS: Map<String, ImageVector> = mapOf(
 @Composable
 fun HomeScreen(open: (String) -> Unit) {
     QuranPrefs.ensure()
+    QuranProgress.ensure()
+    PrayerLog.ensure()
     // في iOS تُعرض هذه قبل اختيار الموقع فقط (ففيها طلبه)، وبعده الرئيسية بواجهة النظام (PlatformRoute.ios.kt)
     val s = LocalStrings.current
     val lang = LocalLang.current
     val ht = com.osatks.mizan.i18n.HomeText.of(lang.code)
-    var next by remember { mutableStateOf(PrayerUtil.next()) }
-    var now by remember { mutableStateOf(PrayerUtil.now()) }
     var showLang by remember { mutableStateOf(false) }
-    // العدّ كل ثانية والصفحة ظاهرة فقط (تبقى حية تحت غيرها في iOS)
+    // العدّ كل ثانية والصفحة ظاهرة فقط (تبقى حية تحت غيرها في iOS)، ولا يقرؤه إلا نص العدّاد: الصفحة نفسها تُعاد
+    // مرة في الدقيقة، أو حين يدخل وقت
     val active = com.osatks.mizan.ui.LocalPageActive.current
-    LaunchedEffect(AppSettings.place, AppSettings.method, AppSettings.hanafi, active) {
-        while (true) { next = PrayerUtil.next(); now = PrayerUtil.now(); if (!active) break; delay(1000) }
-    }
+    val second = rememberSecond(active)
+    val now = rememberHomeNow(second, active)
     val today = now.date
+    val next = remember(now, AppSettings.place, AppSettings.method, AppSettings.hanafi) { PrayerUtil.next() }
     val times = remember(today, AppSettings.place, AppSettings.method, AppSettings.hanafi) { PrayerUtil.times(today) }
+    val dark = LocalDark.current
+    val sky = remember(now, times, dark) { skyAt(now, times, dark) }
+    val rings = remember(now, active, PrayerLog.state, QuranProgress.todayCount, QuranProgress.planDays) { DayRings.current() }
     val reveal = com.osatks.mizan.ui.rememberRevealState()
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
@@ -157,9 +168,12 @@ fun HomeScreen(open: (String) -> Unit) {
     val g = gutters(maxWidth, HomeMax, lead)
     val list = rememberLazyListState()
     val pad = Modifier.padding(start = g.start, end = g.end)
+    // هاتف بالعرض: سماء أقصر، فتبقى المواقيت في متناول النظر
+    val band = if (maxHeight < 480.dp) 76.dp else SkyArt.BAND.dp
+    val wide = maxWidth - g.start - g.end >= 640.dp
     LazyColumn(state = list, modifier = Modifier.fillMaxSize().hazeSource(haze), contentPadding = PaddingValues(bottom = 20.dp + bottom + LocalBottomInset.current)) {
         item {
-            HomeHeader(times, next, now, g.start, g.end, reveal, open, onLanguage = { showLang = true })
+            HomeHeader(sky, times, next, now, second, g.start, g.end, band, reveal, open, onLanguage = { showLang = true })
         }
         if (!AppSettings.placeSet) item {
             // قبل اختيار الموقع: نطلبه بدل عرض مواقيت مكة على أنها مواقيت المستخدم
@@ -167,11 +181,12 @@ fun HomeScreen(open: (String) -> Unit) {
         }
         item {
             SectionHeader(
-                com.osatks.mizan.widget.WidgetText.of(lang.code).prayerTimes, pad.padding(top = 22.dp).reveal(reveal, 4),
+                com.osatks.mizan.widget.WidgetText.of(lang.code).prayerTimes, pad.padding(top = 10.dp).reveal(reveal, 4),
                 trailing = s.placeName(AppSettings.place), trailingIcon = Icons.Outlined.LocationOn,
             ) { open("prayer") }
         }
-        item { PrayerGrid(times, next, now, pad.reveal(reveal, 5)) { open("prayer") } }
+        item { PrayerGrid(times, next, now, second, pad.reveal(reveal, 5)) { open("prayer") } }
+        item { YourDayCard(rings, wide, pad.padding(top = 14.dp).reveal(reveal, 6), open) }
         item { SectionHeader(ht.daily, pad.padding(top = 22.dp).reveal(reveal, 6)) }
         item { DailyRow(pad.reveal(reveal, 7), open) }
         item {
@@ -183,7 +198,8 @@ fun HomeScreen(open: (String) -> Unit) {
         item { AyahOfDayCard(today, pad.padding(top = 14.dp).reveal(reveal, 9), open) }
         item { HadithOfDayCard(today, pad.padding(top = 14.dp).reveal(reveal, 9), open) }
     }
-    GlassTopBar(list, haze, s.appName, onBack = null)
+    // حروف شريط الحالة تتبع السماء ما دامت تحته، ثم مظهر التطبيق حين يمرّ الشريط الزجاجي فوق الصفحة
+    GlassTopBar(list, haze, s.appName, onBack = null, headerLight = sky.lightText)
 } }
     if (showLang) LanguageSheet { showLang = false }
 }
@@ -191,33 +207,30 @@ fun HomeScreen(open: (String) -> Unit) {
 /** أقصى عرض لمحتوى الرئيسية على الشاشات العريضة */
 private val HomeMax = 1040.dp
 
-/** وقت الصلاة [key] اليوم بالثواني من منتصف الليل */
-private fun secOf(times: PrayerTimes, key: String): Double = times[key] * 3600
+/** ما يظهر من لون السطح في شرائح الترويسة وأزرارها: السماء تلوّنها قليلاً، وما عليها مقروء في كل وقت (SkyTest) */
+internal const val CHIP_ALPHA = .92f
 
 /**
- * ترويسة الرئيسية: خلفية فاتحة من لون التطبيق تذوب في الصفحة، والتحية بحسب الوقت، وزرّا البحث واللغة،
- * وبطاقة اليوم (اسم اليوم بخط المصحف، والتاريخان الهجري والميلادي)، وبجانبها أذكار الوقت بلمسة، والصلاة القادمة
+ * ترويسة الرئيسية: «سماء ميزان» بلون الوقت في مكان المستخدم ([LivingSky])، واسم التطبيق، وزرّا البحث واللغة،
+ * وبطاقة اليوم (اسم اليوم بخط المصحف، والتاريخان الهجري والميلادي)، وبجانبها أذكار الوقت بلمسة، والصلاة القادمة؛
+ * وتحتها ([band]) قوس الشمس أو القمر فوق الأفق
  */
 @Composable
 private fun HomeHeader(
-    times: PrayerTimes, next: NextPrayer, now: kotlinx.datetime.LocalDateTime,
-    start: androidx.compose.ui.unit.Dp, end: androidx.compose.ui.unit.Dp,
+    sky: Sky, times: PrayerTimes, next: NextPrayer, now: kotlinx.datetime.LocalDateTime, second: LongState,
+    start: androidx.compose.ui.unit.Dp, end: androidx.compose.ui.unit.Dp, band: androidx.compose.ui.unit.Dp,
     reveal: RevealState, open: (String) -> Unit, onLanguage: () -> Unit,
 ) {
     val s = LocalStrings.current
-    val lang = LocalLang.current
-    val ht = com.osatks.mizan.i18n.HomeText.of(lang.code)
-    val cs = MaterialTheme.colorScheme
-    Box(
-        Modifier.fillMaxWidth()
-            .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(cs.primaryContainer, cs.primaryContainer.copy(alpha = .55f), cs.background)))
-            .starBackdrop(cs.primary.copy(alpha = .07f), 150.dp, Alignment.TopStart, (-70).dp, (-40).dp, 90_000, stroke = 5f)
-    ) {
-        Column(Modifier.statusBarsPadding().padding(start = start + 4.dp, end = end + 4.dp, top = 14.dp, bottom = 8.dp)) {
+    val moon = remember(now.date, now.hour, times, AppSettings.place) { MoonFace.of(MoonFace.night(now, times) ?: 12, south = AppSettings.place.lat < 0) }
+    val enter = remember { reveal.shouldAnimate(0) }
+    Box(Modifier.fillMaxWidth()) {
+        LivingSky(sky, moon, MaterialTheme.colorScheme.background, band, enter, Modifier.matchParentSize())
+        Column(Modifier.statusBarsPadding().padding(start = start + 4.dp, end = end + 4.dp, top = 14.dp, bottom = band)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.reveal(reveal, 0)) {
                 Column(Modifier.weight(1f)) {
-                    Text(s.appName, color = cs.primary, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(s.appTagline, color = cs.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(s.appName, color = Color(sky.ink), fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(s.appTagline, color = Color(sky.inkSoft), style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 RoundButton(Icons.Filled.Search, s.searchHint, Modifier.sharedCard("search-bar", CircleShape)) { open("search") }
                 Spacer(Modifier.width(10.dp))
@@ -227,8 +240,8 @@ private fun HomeHeader(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.reveal(reveal, 1)) {
                 DayCard(now.date, Modifier.weight(1f))
                 Column(Modifier.weight(1.15f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    NowAdhkarButton(now, times, open)
-                    NextChip(next)
+                    NowAdhkarButton(now, open)
+                    NextChip(next, second)
                 }
             }
         }
@@ -240,7 +253,7 @@ private fun HomeHeader(
 private fun RoundButton(icon: ImageVector, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val src = remember { MutableInteractionSource() }
     Surface(
-        onClick = onClick, shape = CircleShape, color = MaterialTheme.colorScheme.surface.copy(alpha = .85f),
+        onClick = onClick, shape = CircleShape, color = MaterialTheme.colorScheme.surface.copy(alpha = CHIP_ALPHA),
         shadowElevation = 2.dp, interactionSource = src, modifier = modifier.size(46.dp).pressScale(src, 0.9f),
     ) {
         Box(contentAlignment = Alignment.Center) { Icon(icon, label, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp)) }
@@ -258,7 +271,7 @@ private fun DayCard(date: LocalDate, modifier: Modifier) {
         Column(Modifier.padding(horizontal = 12.dp, vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             val weekday = s.weekday(date)
             if (lang.code == "ar") Text(weekday, style = quranStyle(30), color = cs.primary, maxLines = 1)
-            else Text(weekday, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = cs.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            else FitLabel(weekday, { cs.primary }, MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp, fontWeight = FontWeight.ExtraBold), 12.sp)
             Box(Modifier.padding(vertical = 8.dp).fillMaxWidth().height(1.dp).background(cs.outlineVariant))
             Row(Modifier.height(IntrinsicSize.Min)) {
                 DateColumn(h?.let { s.hijriMonths[it.m - 1] } ?: "", h?.d?.toString() ?: "", h?.y?.toString() ?: "", Modifier.weight(1f))
@@ -273,56 +286,74 @@ private fun DayCard(date: LocalDate, modifier: Modifier) {
 private fun DateColumn(month: String, day: String, year: String, modifier: Modifier) {
     val cs = MaterialTheme.colorScheme
     Column(modifier.padding(horizontal = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(month, style = MaterialTheme.typography.labelSmall, color = cs.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(day, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = cs.onSurface)
-        Text(year, style = MaterialTheme.typography.labelMedium, color = cs.onSurfaceVariant)
+        FitLabel(month, { cs.onSurfaceVariant }, MaterialTheme.typography.labelSmall, 8.sp)
+        FitLabel(day, { cs.onSurface }, MaterialTheme.typography.titleLarge.copy(fontSize = 24.sp, fontWeight = FontWeight.ExtraBold), 12.sp)
+        FitLabel(year, { cs.onSurfaceVariant }, MaterialTheme.typography.labelMedium, 8.sp)
     }
 }
 
-/** أذكار الوقت الآن (أداة «أذكار الوقت» نفسها): زر يفتح قسمها مباشرة */
+/** أذكار الوقت الآن (أداة «أذكار الوقت» نفسها): زر يفتح قسمها مباشرة. مكانه محجوز حتى يجهز عنوانه، فلا تقفز البطاقات */
 @Composable
-private fun NowAdhkarButton(now: kotlinx.datetime.LocalDateTime, times: PrayerTimes, open: (String) -> Unit) {
-    val lang = LocalLang.current
-    val window = remember(now.date, now.hour, now.minute / 10, AppSettings.place, AppSettings.method) {
-        runCatching {
-            com.osatks.mizan.widget.AdhkarClock.range(now.date.plusDays(-1), 2, { d -> PrayerUtil.times(d) }, { d -> Hijri.toHijri(d) })
-                .firstOrNull { now >= it.start && now < it.end }
-        }.getOrNull()
-    } ?: return
-    val title = remember(window, lang) {
-        com.osatks.mizan.widget.WidgetData.title(window, lang, com.osatks.mizan.widget.WidgetText.of(lang.code), com.osatks.mizan.adhkar.Adhkar.tr(lang))
-    }
+private fun NowAdhkarButton(now: kotlinx.datetime.LocalDateTime, open: (String) -> Unit) {
+    val adhkar by rememberNowAdhkar(now, LocalLang.current)
+    val ink = MaterialTheme.colorScheme.onSurface
     val src = remember { MutableInteractionSource() }
     Surface(
-        onClick = { com.osatks.mizan.widget.WidgetLaunch.adhkarSection = window.section; open("adhkar") },
+        onClick = { adhkar?.let { com.osatks.mizan.widget.WidgetLaunch.adhkarSection = it.section }; open("adhkar") },
         shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surface, shadowElevation = 2.dp,
         interactionSource = src, modifier = Modifier.fillMaxWidth().pressScale(src, 0.97f),
     ) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 13.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Filled.AutoAwesome, null, tint = Gold, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(8.dp))
-            Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Crossfade(adhkar?.title ?: "", animationSpec = tween(com.osatks.mizan.ui.Motion.SHORT), label = "adhkar") {
+                FitLabel(it, { ink }, MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), 11.sp)
+            }
         }
     }
 }
 
-/** الصلاة القادمة والعدّ إليها في شريحة صغيرة */
+/** الصلاة القادمة والعدّ إليها في شريحة تحت أذكار الوقت بطرازها، فتُقرأ فوق السماء في كل وقت */
 @Composable
-private fun NextChip(next: NextPrayer) {
-    val s = LocalStrings.current
+private fun NextChip(next: NextPrayer, second: LongState) {
+    val name = LocalStrings.current.prayer(next.key)
     val cs = MaterialTheme.colorScheme
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = 4.dp)) {
-        Box(Modifier.size(30.dp).clip(CircleShape).background(cs.surface), contentAlignment = Alignment.Center) {
-            Icon(PRAYER_ICONS[next.key] ?: Icons.Outlined.Schedule, null, tint = cs.primary, modifier = Modifier.size(16.dp))
-        }
-        Spacer(Modifier.width(8.dp))
-        Text(s.prayer(next.key), style = MaterialTheme.typography.bodyMedium, color = cs.onSurfaceVariant)
-        Spacer(Modifier.width(8.dp))
-        Box(Modifier.clip(RoundedCornerShape(10.dp)).background(Gold.copy(alpha = .22f)).padding(horizontal = 9.dp, vertical = 4.dp)) {
-            RollingText(PrayerUtil.hms(next.remaining), MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold), cs.onSurface)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // الشاشات الضيقة والخط الكبير: العدّاد أولاً كاملاً، ثم الاسم، ثم الرمز (بديلاً عن الاسم إن لم يتسع)
+        val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+        val room = maxWidth - 44.dp
+        val named = room >= 104.dp * scale
+        val icon = room >= if (named) 104.dp * scale + 26.dp else 62.dp * scale + 24.dp
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(cs.surface.copy(alpha = CHIP_ALPHA))
+                // العدّاد خانات منفصلة: يُقرأ جملة واحدة لا رقماً رقماً
+                .clearAndSetSemantics { contentDescription = "$name: ${left(next, second)}" }
+                .padding(start = 14.dp, end = 8.dp, top = 7.dp, bottom = 7.dp),
+        ) {
+            if (icon) {
+                Icon(PRAYER_ICONS[next.key] ?: Icons.Outlined.Schedule, null, tint = cs.primary, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+            }
+            if (named) FitLabel(name, { cs.onSurfaceVariant }, MaterialTheme.typography.bodyMedium, 10.sp, Modifier.weight(1f)) else Spacer(Modifier.weight(1f))
+            Spacer(Modifier.width(6.dp))
+            Box(Modifier.clip(RoundedCornerShape(12.dp)).background(Gold.copy(alpha = .22f)).padding(horizontal = 8.dp, vertical = 5.dp)) {
+                NextCountdown(next, second)
+            }
         }
     }
 }
+
+/** ما بقي إلى الصلاة القادمة الآن */
+private fun left(next: NextPrayer, second: LongState): String {
+    second.longValue
+    return PrayerUtil.hms(durationBetween(PrayerUtil.now(), next.at))
+}
+
+/** العدّاد وحده يُعاد كل ثانية */
+@Composable
+private fun NextCountdown(next: NextPrayer, second: LongState) =
+    RollingText(left(next, second), MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold), MaterialTheme.colorScheme.onSurface)
 
 /** رموز الأوقات: الفجر نجوم، والشروق والمغرب أفق، والظهر شمس، والعصر شمس مائلة، والعشاء قمر */
 internal val PRAYER_ICONS: Map<String, ImageVector> = mapOf(
@@ -357,15 +388,14 @@ private fun SectionHeader(title: String, modifier: Modifier, trailing: String? =
  * ومعها العدّ إليها
  */
 @Composable
-private fun PrayerGrid(times: PrayerTimes, next: NextPrayer, now: kotlinx.datetime.LocalDateTime, modifier: Modifier, onClick: () -> Unit) {
+private fun PrayerGrid(times: PrayerTimes, next: NextPrayer, now: kotlinx.datetime.LocalDateTime, second: LongState, modifier: Modifier, onClick: () -> Unit) {
     val s = LocalStrings.current
     val ht = com.osatks.mizan.i18n.HomeText.of(LocalLang.current.code)
-    val sec = now.time.toSecondOfDay().toDouble()
     val keys = PrayTimes.PRAYERS.filter { !times[it].isNaN() }
-    val current = keys.lastOrNull { it != "sunrise" && secOf(times, it) <= sec }?.takeIf { cur ->
+    val current = keys.lastOrNull { it != "sunrise" && PrayerUtil.at(now.date, times[it]) <= now }?.takeIf { cur ->
         // الحاضرة حتى الوقت الذي بعدها (الشروق ينهي الفجر)
         val after = keys.getOrNull(keys.indexOf(cur) + 1)
-        after == null || sec < secOf(times, after)
+        after == null || now < PrayerUtil.at(now.date, times[after])
     }
     Column(modifier.padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         keys.chunked(3).forEach { row ->
@@ -373,12 +403,12 @@ private fun PrayerGrid(times: PrayerTimes, next: NextPrayer, now: kotlinx.dateti
                 row.forEach { k ->
                     val isCur = k == current
                     val isNext = k == next.key && next.at.date == now.date
-                    val extra = when {
-                        isCur -> ht.sinceAdhan to PrayerUtil.hms((sec - secOf(times, k)).toLong().seconds)
-                        isNext -> null to PrayerUtil.hms(next.remaining)
-                        else -> null
-                    }
-                    PrayerCell(k, s.prayer(k), s.time(times[k]), isCur, isNext, extra, Modifier.weight(1f).fillMaxHeight(), onClick)
+                    PrayerCell(
+                        k, s.prayer(k), s.time(times[k]), isCur, isNext, if (isCur) ht.sinceAdhan else null,
+                        // الحاضرة تعدّ ما مضى على أذانها، والقادمة ما بقي إليها
+                        if (isCur) PrayerUtil.at(now.date, times[k]) else if (isNext) next.at else null, second,
+                        Modifier.weight(1f).fillMaxHeight(), onClick,
+                    )
                 }
                 repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
             }
@@ -388,8 +418,8 @@ private fun PrayerGrid(times: PrayerTimes, next: NextPrayer, now: kotlinx.dateti
 
 @Composable
 private fun PrayerCell(
-    key: String, name: String, time: String, current: Boolean, next: Boolean, extra: Pair<String?, String>?,
-    modifier: Modifier, onClick: () -> Unit,
+    key: String, name: String, time: String, current: Boolean, next: Boolean, label: String?, counter: kotlinx.datetime.LocalDateTime?,
+    second: LongState, modifier: Modifier, onClick: () -> Unit,
 ) {
     val cs = MaterialTheme.colorScheme
     val bg = if (current) cs.primaryContainer else cs.surface
@@ -404,14 +434,25 @@ private fun PrayerCell(
             Icon(PRAYER_ICONS[key] ?: Icons.Outlined.Schedule, null, tint = if (current || next) Gold else cs.onSurfaceVariant, modifier = Modifier.size(20.dp))
             Spacer(Modifier.height(6.dp))
             Text(name, style = MaterialTheme.typography.bodyMedium, color = fg.copy(alpha = .8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(time, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.ExtraBold, color = fg, maxLines = 1)
-            if (extra != null) {
+            // الخط الكبير على شاشة ضيقة: يصغر الوقت والعدّاد قليلاً بدل أن يُقصّا
+            FitLabel(time, { fg }, MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), 10.sp)
+            if (counter != null) {
                 Spacer(Modifier.height(4.dp))
-                extra.first?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = fg.copy(alpha = .7f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                Text(extra.second, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = if (current) cs.primary else GoldDeep, maxLines = 1)
+                if (label != null) Text(label, style = MaterialTheme.typography.labelSmall, color = fg.copy(alpha = .7f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                CellCounter(counter, second, if (current) cs.primary else GoldDeep)
             }
         }
     }
+}
+
+/** عدّاد خانة الصلاة: المدة بين الآن و[at]، قبله أو بعده */
+@Composable
+private fun CellCounter(at: kotlinx.datetime.LocalDateTime, second: LongState, color: Color) {
+    second.longValue
+    FitLabel(
+        PrayerUtil.hms(durationBetween(PrayerUtil.now(), at).absoluteValue), { color },
+        MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum", fontWeight = FontWeight.Bold), 9.sp,
+    )
 }
 
 /** أدوات كل يوم في دوائر ملوّنة هادئة: الأذكار، والمسبحة، والقبلة، والمواقيت */
@@ -450,10 +491,8 @@ private fun AyahOfDayCard(today: LocalDate, modifier: Modifier, open: (String) -
     val s = LocalStrings.current
     val ht = com.osatks.mizan.i18n.HomeText.of(LocalLang.current.code)
     val cs = MaterialTheme.colorScheme
-    val q by androidx.compose.runtime.produceState<Array<String>?>(null) { value = runCatching { com.osatks.mizan.quran.QuranData.uthmani() }.getOrNull() }
-    val text = q ?: return
-    val idx = remember(text, today) { com.osatks.mizan.quran.ayahOfDay(text, today) }
-    val (sn, an) = remember(idx) { com.osatks.mizan.quran.QuranMeta.locate(idx) }
+    val ayah = rememberDayAyah(today).value ?: return
+    val sn = ayah.surah; val an = ayah.ayah
     val src = remember { MutableInteractionSource() }
     Surface(
         onClick = { open(com.osatks.mizan.ui.quran.surahRoute(sn, an, "tafsir")) },
@@ -469,7 +508,7 @@ private fun AyahOfDayCard(today: LocalDate, modifier: Modifier, open: (String) -
             }
             Spacer(Modifier.height(10.dp))
             Text(
-                com.osatks.mizan.quran.QuranData.withoutBismillah(text, idx), style = quranStyle(22, androidx.compose.ui.text.style.TextAlign.Center),
+                ayah.text, style = quranStyle(22, androidx.compose.ui.text.style.TextAlign.Center),
                 color = cs.onSurface, modifier = Modifier.fillMaxWidth(), maxLines = 6, overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(10.dp))

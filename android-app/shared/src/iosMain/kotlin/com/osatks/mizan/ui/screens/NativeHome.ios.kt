@@ -9,10 +9,9 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -26,10 +25,15 @@ import androidx.compose.ui.viewinterop.UIKitInteropInteractionMode
 import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitViewController
 import com.osatks.mizan.core.AppSettings
+import com.osatks.mizan.core.DayRings
 import com.osatks.mizan.core.Hijri
+import com.osatks.mizan.core.MoonFace
 import com.osatks.mizan.core.PrayTimes
-import com.osatks.mizan.core.plusDays
+import com.osatks.mizan.core.PrayerLog
+import com.osatks.mizan.core.Sky
+import com.osatks.mizan.core.skyAt
 import com.osatks.mizan.hadith.Hadiths
+import com.osatks.mizan.i18n.DayText
 import com.osatks.mizan.i18n.HomeText
 import com.osatks.mizan.i18n.LocalLang
 import com.osatks.mizan.i18n.LocalStrings
@@ -38,14 +42,15 @@ import com.osatks.mizan.i18n.placeName
 import com.osatks.mizan.i18n.prayer
 import com.osatks.mizan.i18n.time
 import com.osatks.mizan.i18n.weekday
-import com.osatks.mizan.quran.QuranData
 import com.osatks.mizan.quran.QuranMeta
 import com.osatks.mizan.quran.QuranPrefs
-import com.osatks.mizan.quran.ayahOfDay
+import com.osatks.mizan.quran.QuranProgress
 import com.osatks.mizan.ui.LocalBottomInset
 import com.osatks.mizan.ui.LocalLeadingInset
 import com.osatks.mizan.ui.LocalPageActive
+import com.osatks.mizan.ui.SkyArt
 import com.osatks.mizan.ui.StatusBarStyle
+import com.osatks.mizan.ui.TextPen
 import com.osatks.mizan.ui.gutters
 import com.osatks.mizan.ui.quran.ayahRef
 import com.osatks.mizan.ui.quran.surahName
@@ -57,14 +62,10 @@ import com.osatks.mizan.ui.theme.GoldDeep
 import com.osatks.mizan.ui.theme.LocalAccent
 import com.osatks.mizan.ui.theme.LocalDark
 import com.osatks.mizan.ui.theme.recolor
-import com.osatks.mizan.widget.AdhkarClock
-import com.osatks.mizan.widget.WidgetData
 import com.osatks.mizan.widget.WidgetLaunch
 import com.osatks.mizan.widget.WidgetText
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.Clock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import platform.Foundation.NSNotificationCenter
@@ -101,6 +102,10 @@ class NativeHomeSession internal constructor() {
     internal var onOpen: (String) -> Unit = {}
     internal var onLanguage: () -> Unit = {}
 
+    /** مرّت الترويسة تحت الشريط الزجاجي: حروف شريط الحالة تتبع مظهر التطبيق لا السماء */
+    internal var barSolid by mutableStateOf(false)
+        private set
+
     /** الحالة الأولى قبل أن تُنشأ الواجهة (بلا إشعار) */
     internal fun prime(json: String) {
         if (state.isEmpty()) state = json
@@ -118,6 +123,23 @@ class NativeHomeSession internal constructor() {
     /** ورقة اللغة */
     fun language() = onLanguage()
 
+    fun barSolid(on: Boolean) { barSolid = on }
+
+    /** رسم السماء بعرض [width] (نقاط): مسارا الأفق القريب والبعيد (SVG)، والنجوم «x y r alpha group» مفصولة بفاصلة منقوطة */
+    fun skyArt(width: Double): String {
+        val w = width.toFloat().coerceAtLeast(1f)
+        return Json.write(
+            linkedMapOf<String, Any?>(
+                "near" to TextPen().also { SkyArt.near(w, it) }.toString(),
+                "far" to TextPen().also { SkyArt.far(w, it) }.toString(),
+                "stars" to SkyArt.stars((w / 4.3f).toInt().coerceIn(80, 220)).joinToString(";") { "${it.x} ${it.y} ${it.r} ${it.alpha} ${it.group}" },
+            )
+        )
+    }
+
+    /** تفتحت نجمة اكتمال اليوم: لا تُعاد حتى الغد */
+    fun starBloomed() = DayRings.markStar()
+
     /** أذكار الوقت: يفتح قسمها مباشرة */
     fun adhkar(section: String) {
         WidgetLaunch.adhkarSection = section
@@ -128,8 +150,9 @@ class NativeHomeSession internal constructor() {
 private fun hex(c: Color): String = "#" + (c.toArgb().toLong() and 0xFFFFFFFFL).toString(16).padStart(8, '0')
 
 /**
- * الرئيسية بواجهة النظام نفسها (SwiftUI في iOS: iosApp/iosApp/NativeHome.swift): الترويسة وبطاقة اليوم وأذكار الوقت
- * والصلاة القادمة، ومواقيت اليوم، وأدوات كل يوم، والقرآن الكريم، وآية اليوم وحديثه — كما في [HomeScreen].
+ * الرئيسية بواجهة النظام نفسها (SwiftUI في iOS: iosApp/iosApp/NativeHome.swift): سماء الترويسة وبطاقة اليوم وأذكار الوقت
+ * والصلاة القادمة، ومواقيت اليوم، و«يومك»، وأدوات كل يوم، والقرآن الكريم، وآية اليوم وحديثه — كما في [HomeScreen].
+ * ألوان السماء وموضع الشمس والقمر من Kotlin ([skyAt])، وحركتها في Swift.
  * العدّادات تتقدم كل ثانية في Swift دون Compose؛ وKotlin يرسل الحالة كل دقيقة وعند كل تغيّر.
  * [open] يفتح المسار كما من الرئيسية، و[onLanguage] يفتح ورقة اللغة.
  */
@@ -145,37 +168,30 @@ internal fun NativeHomeView(open: (String) -> Unit, onLanguage: () -> Unit, modi
         onDispose { session.onOpen = {}; session.onLanguage = {} }
     }
     QuranPrefs.ensure()
+    QuranProgress.ensure()
+    PrayerLog.ensure()
     val s = LocalStrings.current
     val lang = LocalLang.current
     val ht = HomeText.of(lang.code)
     val wt = WidgetText.of(lang.code)
     val dark = LocalDark.current
-    // شريط الحالة: حروف داكنة فوق الترويسة الفاتحة، وفاتحة في الوضع الداكن
-    StatusBarStyle(lightContent = dark)
-
-    // الحالة تُبنى كل دقيقة (والصفحة ظاهرة)؛ العدّ بالثواني في Swift
-    var minute by remember { mutableIntStateOf(0) }
+    // الحالة تُبنى كل دقيقة وعند دخول كل وقت (والصفحة ظاهرة)؛ العدّ بالثواني في Swift. وتُعاد مع العودة إلى الصفحة
+    // في الإطار نفسه، فلا تُرسل صلاة قادمة قديمة
     val active = LocalPageActive.current
-    // تُعاد مع العودة إلى الصفحة في الإطار نفسه، فلا تُرسل صلاة قادمة قديمة
-    val now = remember(minute, active, AppSettings.place) { PrayerUtil.now() }
+    val now = rememberHomeNow(rememberSecond(active), active)
     val today = now.date
-    val next = remember(minute, active, AppSettings.place, AppSettings.method, AppSettings.hanafi) { PrayerUtil.next() }
+    val next = remember(now, active, AppSettings.place, AppSettings.method, AppSettings.hanafi) { PrayerUtil.next() }
     // الأوقات لحظات مطلقة (epoch) في منطقة الموقع، لا تتعلق بوقت إعادة البناء
     val zone = remember(AppSettings.place) { runCatching { TimeZone.of(AppSettings.place.tz) }.getOrElse { TimeZone.currentSystemDefault() } }
     val nextEpoch = next.at.toInstant(zone).epochSeconds
-    val nextAt by rememberUpdatedState(nextEpoch * 1000)
-    LaunchedEffect(active) {
-        while (active) {
-            minute++
-            val ms = Clock.System.now().toEpochMilliseconds()
-            val toMinute = 60_000 - ms % 60_000 + 50
-            // القادمة تتبدّل عند أذانها لا عند الدقيقة التالية (وتُهمل إن مضت ولم تُحدَّث بعد)
-            val toAdhan = nextAt - ms + 50
-            delay(if (toAdhan in 1 until toMinute) toAdhan else toMinute)
-        }
-    }
     val times = remember(today, AppSettings.place, AppSettings.method, AppSettings.hanafi) { PrayerUtil.times(today) }
-    val quran by produceState<Array<String>?>(null) { value = runCatching { QuranData.uthmani() }.getOrNull() }
+    val sky = remember(now, times, dark) { skyAt(now, times, dark) }
+    val moon = remember(now, times, AppSettings.place) { MoonFace.of(MoonFace.night(now, times) ?: 12, south = AppSettings.place.lat < 0) }
+    // شريط الحالة: حروفه بحسب السماء تحته، ثم بحسب مظهر التطبيق حين تمرّ الترويسة تحت الشريط الزجاجي
+    StatusBarStyle(lightContent = if (session.barSolid) dark else sky.lightText)
+    val rings = remember(now, active, PrayerLog.state, QuranProgress.todayCount, QuranProgress.planDays) { DayRings.current() }
+    val dayAyah by rememberDayAyah(today)
+    val nowAdhkar by rememberNowAdhkar(now, lang)
     val hadith by produceState<com.osatks.mizan.hadith.Hadith?>(null, today, lang, com.osatks.mizan.content.ContentStore.version) {
         value = withContext(Dispatchers.Default) { runCatching { Hadiths.forDay(today, lang.code) }.getOrNull() }
     }
@@ -193,17 +209,8 @@ internal fun NativeHomeView(open: (String) -> Unit, onLanguage: () -> Unit, modi
                 "start" to PrayerUtil.at(today, times[k]).toInstant(zone).epochSeconds,
             )
         }
-        val window = remember(today, now.hour, now.minute / 10, AppSettings.place, AppSettings.method) {
-            runCatching {
-                AdhkarClock.range(today.plusDays(-1), 2, { d -> PrayerUtil.times(d) }, { d -> Hijri.toHijri(d) })
-                    .firstOrNull { now >= it.start && now < it.end }
-            }.getOrNull()
-        }
-        val adhkar = window?.let {
-            linkedMapOf<String, Any?>(
-                "title" to WidgetData.title(it, lang, wt, com.osatks.mizan.adhkar.Adhkar.tr(lang)), "section" to it.section,
-            )
-        }
+        val adhkar = nowAdhkar?.let { linkedMapOf<String, Any?>("title" to it.title, "section" to it.section) }
+        val dt = DayText.of(lang.code)
         val h = Hijri.toHijri(today)
         val last = QuranPrefs.last
         val quranCard: Map<String, Any?> = if (last >= 0) {
@@ -220,12 +227,9 @@ internal fun NativeHomeView(open: (String) -> Unit, onLanguage: () -> Unit, modi
             "kind" to "start", "label" to s.startReading, "title" to s.quranTitle, "sub" to "",
             "arabic" to "ٱلْقُرْءَانُ", "route" to "quran", "focusLabel" to null, "focusRoute" to null,
         )
-        val ayah = quran?.let { text ->
-            val idx = ayahOfDay(text, today)
-            val (sn, an) = QuranMeta.locate(idx)
+        val ayah = dayAyah?.let {
             linkedMapOf<String, Any?>(
-                "text" to QuranData.withoutBismillah(text, idx), "ref" to s.surahAyah(s.surahName(sn), an),
-                "route" to surahRoute(sn, an, "tafsir"),
+                "text" to it.text, "ref" to s.surahAyah(s.surahName(it.surah), it.ayah), "route" to surahRoute(it.surah, it.ayah, "tafsir"),
             )
         }
         val hadithCard = hadith?.let { hd ->
@@ -249,6 +253,28 @@ internal fun NativeHomeView(open: (String) -> Unit, onLanguage: () -> Unit, modi
                     "weekday" to s.weekday(today),
                     "hMonth" to (h?.let { s.hijriMonths[it.m - 1] } ?: ""), "hDay" to (h?.d?.toString() ?: ""), "hYear" to (h?.y?.toString() ?: ""),
                     "gMonth" to s.gregMonths[today.monthNumber - 1], "gDay" to today.dayOfMonth.toString(), "gYear" to today.year.toString(),
+                ),
+                "active" to active,
+                // «سماء ميزان»: الألوان ومواضع الأجرام الآن، والهاتف بالعرض سماؤه أقصر
+                "sky" to linkedMapOf(
+                    "colors" to sky.colors.map { hex(Color(it)) }, "stops" to Sky.STOPS.map { it.toDouble() },
+                    "stars" to sky.stars.toDouble(), "day" to sky.day, "pos" to sky.pos.toDouble(),
+                    "orb" to hex(Color(sky.orb)), "glow" to hex(Color(sky.glow)), "glowAlpha" to sky.glowAlpha.toDouble(),
+                    "far" to hex(Color(sky.far)), "ink" to hex(Color(sky.ink)), "inkSoft" to hex(Color(sky.inkSoft)),
+                    "lit" to moon.lit, "edge" to moon.edge.toDouble(),
+                    "ticks" to sky.ticks.map { linkedMapOf("pos" to it.pos.toDouble(), "passed" to it.passed) },
+                    "band" to (if (maxHeight < 480.dp) 76.0 else SkyArt.BAND.toDouble()), "ground" to SkyArt.GROUND.toDouble(),
+                    "chip" to CHIP_ALPHA.toDouble(),
+                ),
+                // «يومك»: امتلاء كل حلقة (null: لا حلقة)، وأسطرها، وهل تتفتح النجمة الآن
+                "yourDay" to linkedMapOf(
+                    "title" to dt.title, "message" to dayMessage(rings, dt), "complete" to rings.complete,
+                    "bloom" to (rings.complete && !DayRings.starSeen()), "tint" to hex(adhkarTint(accent)),
+                    "rings" to listOf("prayers" to rings.prayerRing, "quran" to rings.quranRing, "adhkar" to rings.adhkarRing)
+                        .mapNotNull { (k, v) -> v?.let { linkedMapOf("key" to k, "value" to it.toDouble()) } },
+                    "lines" to dayLines(rings, dt, s).map {
+                        linkedMapOf("key" to it.key, "route" to it.route, "title" to it.title, "sub" to it.sub, "done" to it.done)
+                    },
                 ),
                 "adhkar" to adhkar,
                 "next" to linkedMapOf(

@@ -59,13 +59,20 @@ import com.osatks.mizan.ui.quran.SURAH_ROUTE
 
 // التطبيق كله في أندرويد: التنقل بين الشاشات (NavHost)، وشريط التبويبات، وجولة أول تشغيل. يستضيفه MainActivity
 
+private const val GUIDE = "guide"
+
 private class AndroidNav(val nav: NavHostController) : AppNav {
     private val top get() = nav.currentBackStackEntry?.destination?.route
 
     // فتح تبويب من داخل شاشة (مثل «القرآن» من الرئيسية) يمرّ بالتبويبات نفسها، لا يُكدَّس فوق الرئيسية.
     // نقرتان سريعتان على أداة لا تفتحانها مرتين: المكدّس يتغير مع النقرة الأولى فوراً، فالثانية تجدها في أعلاه
     override fun open(route: String) {
-        if (route in TAB_ROUTES) goTab(route) else if (top != route) nav.navigate(route)
+        when {
+            route !in TAB_ROUTES -> if (top != route) nav.navigate(route)
+            // «جرّبها» في دليل التطبيق: التبويب يُفتح فوق الدليل، فيعود الرجوع إليه لا إلى الرئيسية
+            top == GUIDE -> nav.navigate(route)
+            top != route -> goTab(route)
+        }
     }
 
     // الرجوع لا يُخرج الرئيسية نفسها (مكدّس فارغ = شاشة بيضاء)
@@ -73,7 +80,11 @@ private class AndroidNav(val nav: NavHostController) : AppNav {
         if (nav.previousBackStackEntry != null) nav.popBackStack()
     }
 
-    override fun goTab(route: String) = nav.goTab(route)
+    override fun goTab(route: String) {
+        // تبويب مفتوح فوق الدليل: يُغلق أولاً، وإلا حُفظ مع الإعدادات فظهر حين يُختار تبويبها
+        if (nav.previousBackStackEntry?.destination?.route == GUIDE && top in TAB_ROUTES) nav.popBackStack()
+        nav.goTab(route)
+    }
 
     // ما فوق الرئيسية يُغلق دون حفظ: لا تبقى الشاشة السابقة مخبّأة في تبويب يعود بها لاحقاً
     override fun deepLink(route: String) {

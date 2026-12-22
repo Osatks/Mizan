@@ -3,8 +3,8 @@ import UIKit
 import CoreText
 import Shared
 
-/// الرئيسية بواجهة النظام (SwiftUI) بدل رئيسية Compose: الترويسة وبطاقة اليوم وأذكار الوقت والصلاة القادمة،
-/// ومواقيت اليوم، وأدوات كل يوم، والقرآن الكريم، وآية اليوم وحديثه — كما في HomeScreen.kt.
+/// الرئيسية بواجهة النظام (SwiftUI) بدل رئيسية Compose: «سماء ميزان» وبطاقة اليوم وأذكار الوقت والصلاة القادمة،
+/// ومواقيت اليوم، و«يومك»، وأدوات كل يوم، والقرآن الكريم، وآية اليوم وحديثه — كما في HomeScreen.kt.
 /// الحالة من Kotlin (NativeHome.ios.kt) كل دقيقة وعند كل تغيّر، مع الإشعار MizanHomeState؛ والعدّادات تتقدم هنا كل ثانية
 /// من أوقات الصلاة (epoch) دون أن يُعاد شيء في Compose. اللمس يعود إلى Kotlin فيفتح الشاشة نفسها كما من رئيسية Compose.
 enum NativeHomeScreen {
@@ -57,6 +57,35 @@ struct HomeState: Decodable {
     struct Quran: Decodable { let kind, label, title, sub, arabic, route: String; let focusLabel, focusRoute: String? }
     struct Ayah: Decodable { let text, ref, route: String }
     struct Hadith: Decodable { let ar: String; let tr: String?; let meta: String }
+    /// السماء الآن (skyAt في Sky.kt): التدرج، والنجوم، والشمس أو القمر وموضعه على القوس، وأوقات الصلاة عليه
+    struct Sky: Decodable {
+        struct Tick: Decodable { let pos: Double; let passed: Bool }
+        let colors: [String]
+        let stops: [Double]
+        let stars: Double
+        let day: Bool
+        let pos: Double
+        let orb, glow: String
+        let glowAlpha: Double
+        let far, ink, inkSoft: String
+        /// وجه القمر: الجهة المضيئة (1 يمين و-1 يسار) وحد الظل (MoonFace)
+        let lit: Int
+        let edge: Double
+        let ticks: [Tick]
+        /// ارتفاع السماء تحت البطاقات، والأرض تحت الأفق، وما يظهر من لون السطح في الشرائح
+        let band, ground, chip: Double
+    }
+    /// «يومك» (DayRings في Kotlin): الحلقات وأسطرها
+    struct YourDay: Decodable {
+        struct Ring: Decodable, Identifiable { let key: String; let value: Double; var id: String { key } }
+        struct Line: Decodable, Identifiable { let key, route, title, sub: String; let done: Bool; var id: String { key } }
+        let title, message: String
+        /// اكتمل اليوم، والنجمة لم تتفتح بعد
+        let complete, bloom: Bool
+        let tint: String
+        let rings: [Ring]
+        let lines: [Line]
+    }
     struct Colors: Decodable {
         let primary, primaryContainer, onPrimaryContainer, background, surface, onSurface, onSurfaceVariant,
             outlineVariant, gold, goldDeep, hero1, hero2: String
@@ -70,6 +99,10 @@ struct HomeState: Decodable {
     let width: Double
     let appName, tagline, search, language, prayersTitle, place, daily, sinceAdhan, ayahTitle, tafsir, hadithTitle, explanation: String
     let day: Day
+    /// الصفحة ظاهرة في الأعلى (تبقى حية تحت غيرها)
+    let active: Bool
+    let sky: Sky
+    let yourDay: YourDay
     let adhkar: Adhkar?
     let next: Next
     let prayers: [Prayer]
@@ -105,6 +138,18 @@ final class HomeModel: ObservableObject {
     func open(_ route: String) { session.open(route: route) }
     func language() { session.language() }
     func adhkar(_ section: String) { session.adhkar(section: section) }
+    func barSolid(_ on: Bool) { session.barSolid(on: on) }
+    func starBloomed() { session.starBloomed() }
+
+    private var art: (width: CGFloat, art: SkyArtwork)?
+
+    /// رسم الأفق والنجوم بعرض الترويسة: يُطلب من Kotlin مرة لكل عرض
+    func skyArt(_ width: CGFloat) -> SkyArtwork {
+        if let a = art, a.width == width { return a.art }
+        let made = SkyArtwork(json: session.skyArt(width: Double(width)))
+        art = (width, made)
+        return made
+    }
 }
 
 /// ألوان التطبيق كما في MaterialTheme (بلون التطبيق المختار ومظهره)
@@ -253,7 +298,11 @@ struct HomeView: View {
     private func track(_ headerBottom: CGFloat) {
         let bar = CGFloat(s.top) + 52, ramp: CGFloat = 36
         let g = Double(min(max((bar + ramp - headerBottom) / ramp, 0), 1))
-        if g != glass { glass = g }
+        if g != glass {
+            // حروف شريط الحالة: بحسب السماء تحتها، ثم بحسب مظهر التطبيق حين يصير الشريط زجاجاً
+            if (g > 0.5) != (glass > 0.5) { model.barSolid(g > 0.5) }
+            glass = g
+        }
     }
 
     var body: some View {
@@ -261,16 +310,17 @@ struct HomeView: View {
             p.background
             ScrollView(.vertical, showsIndicators: false) {
                 VStack(spacing: 0) {
-                    HomeHeader(s: s, p: p, model: model)
+                    HomeHeader(s: s, p: p, model: model, visible: glass < 1, appeared: appeared)
                         .background(GeometryReader { g in
                             Color.clear.preference(key: HeaderBottomKey.self, value: g.frame(in: .named("home")).maxY)
                         })
-                        .reveal(appeared, 0)
                     VStack(spacing: 0) {
                         SectionTitle(title: s.prayersTitle, p: p, trailing: s.place, symbol: "mappin.and.ellipse") { model.open("prayer") }
-                            .padding(.top, 22).reveal(appeared, 2)
+                            .padding(.top, 10).reveal(appeared, 2)
                         PrayerGrid(s: s, p: p) { model.open("prayer") }
                             .padding(.top, 4).reveal(appeared, 3)
+                        YourDayCard(d: s.yourDay, p: p, dark: s.dark, wide: s.width >= 640, model: model)
+                            .padding(.top, 14).reveal(appeared, 4)
                         SectionTitle(title: s.daily, p: p).padding(.top, 22).reveal(appeared, 4)
                         DailyRow(tools: s.tools, p: p, dark: s.dark, open: model.open)
                             .padding(.top, 6).reveal(appeared, 5)
@@ -330,24 +380,267 @@ private struct GlassBar: View {
     }
 }
 
+// MARK: السماء
+
+/// مسارات الأفق (قباب ومآذن مرسومة في SkyArt.kt) والنجوم، كما ترسمها رئيسية أندرويد نفسها
+struct SkyArtwork {
+    struct Star { let x, y, r, alpha: CGFloat; let group: Int }
+    private struct Raw: Decodable { let near, far, stars: String }
+    /// مجموعات الوميض (SkyArt.GROUPS)
+    static let groups = 3
+
+    let near: Path
+    let far: Path
+    let stars: [Star]
+
+    init(json: String) {
+        let raw = json.data(using: .utf8).flatMap { try? JSONDecoder().decode(Raw.self, from: $0) }
+        near = Self.path(raw?.near ?? "")
+        far = Self.path(raw?.far ?? "")
+        stars = (raw?.stars ?? "").split(separator: ";").compactMap { item -> Star? in
+            let v = item.split(separator: " ").compactMap { Double($0) }
+            guard v.count == 5 else { return nil }
+            return Star(x: CGFloat(v[0]), y: CGFloat(v[1]), r: CGFloat(v[2]), alpha: CGFloat(v[3]), group: Int(v[4]))
+        }
+    }
+
+    /// «M x y L x y C x1 y1 x2 y2 x y Z» (TextPen في SkyArt.kt)
+    private static func path(_ text: String) -> Path {
+        var p = Path()
+        let t = text.split(separator: " ")
+        var i = 0
+        func pt(_ k: Int) -> CGPoint {
+            guard k + 1 < t.count, let x = Double(t[k]), let y = Double(t[k + 1]) else { return .zero }
+            return CGPoint(x: x, y: y)
+        }
+        while i < t.count {
+            switch t[i] {
+            case "M": p.move(to: pt(i + 1)); i += 3
+            case "L": p.addLine(to: pt(i + 1)); i += 3
+            case "C": p.addCurve(to: pt(i + 5), control1: pt(i + 1), control2: pt(i + 3)); i += 7
+            case "Z": p.closeSubpath(); i += 1
+            default: i += 1
+            }
+        }
+        return p
+    }
+}
+
+/// «سماء ميزان» خلف الترويسة: التدرج ونجمة ثمانية تكاد لا تُرى، ثم النجوم بوميض بطيء، ثم القوس والشمس أو القمر والأفق.
+/// الألوان والمواضع من Kotlin كل دقيقة؛ هنا الحركة وحدها، ولا حركة مع «تقليل الحركة»
+private struct SkyView: View {
+    let sky: HomeState.Sky
+    let art: SkyArtwork
+    let page: Color
+    let rtl: Bool
+    /// السماء على الشاشة الآن: تومض نجومها
+    let live: Bool
+    @State private var pos: Double
+    @State private var shown: Double
+    private let still = UIAccessibility.isReduceMotionEnabled
+
+    init(sky: HomeState.Sky, art: SkyArtwork, page: Color, rtl: Bool, live: Bool) {
+        self.sky = sky; self.art = art; self.page = page; self.rtl = rtl; self.live = live
+        let calm = UIAccessibility.isReduceMotionEnabled
+        _pos = State(initialValue: calm ? sky.pos : max(0, sky.pos - 0.16))
+        _shown = State(initialValue: calm ? 1 : 0)
+    }
+
+    private var stops: [Gradient.Stop] {
+        zip(sky.colors, sky.stops).map { Gradient.Stop(color: HomePalette.color($0), location: CGFloat($1)) }
+    }
+
+    var body: some View {
+        ZStack {
+            LinearGradient(gradient: Gradient(stops: stops), startPoint: .top, endPoint: .bottom)
+            Canvas { ctx, size in
+                // نجمة كبيرة مركزها زاوية البداية (drawStar8 بحلقتيها)
+                let c = CGPoint(x: rtl ? size.width : 0, y: 4)
+                let line = GraphicsContext.Shading.color(.white.opacity(0.055))
+                func box(_ r: CGFloat) -> CGRect { CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2) }
+                ctx.stroke(Star8().path(in: box(150)), with: line, lineWidth: 1.3)
+                ctx.stroke(Path(ellipseIn: box(78)), with: line, lineWidth: 1.1)
+                ctx.stroke(Path(ellipseIn: box(27)), with: line, lineWidth: 1.1)
+            }
+            if sky.stars > 0.01 {
+                if live && !still {
+                    TimelineView(.periodic(from: Date(), by: 0.165)) { t in
+                        SkyStars(art: art, amount: sky.stars, phase: t.date.timeIntervalSinceReferenceDate / 9)
+                    }
+                } else {
+                    SkyStars(art: art, amount: sky.stars, phase: 0)
+                }
+            }
+            SkyFront(sky: sky, art: art, page: page, rtl: rtl, pos: pos, shown: shown)
+        }
+        .clipped()
+        .onAppear {
+            guard !still else { return }
+            withAnimation(.easeOut(duration: 1.5)) { pos = sky.pos }
+            withAnimation(.easeOut(duration: 0.9)) { shown = 1 }
+        }
+        .onChange(of: sky.pos) { v in
+            if still || abs(v - pos) < 0.004 { pos = v; return }
+            if v < pos - 0.1 {
+                // شروق أو غروب والصفحة مفتوحة: القرص الجديد يظهر من طرفه
+                pos = v; shown = 0
+                withAnimation(.easeOut(duration: 0.9)) { shown = 1 }
+            } else {
+                withAnimation(.easeOut(duration: 1.5)) { pos = v }
+            }
+        }
+    }
+}
+
+private struct SkyStars: View {
+    let art: SkyArtwork
+    let amount: Double
+    let phase: Double
+    var body: some View {
+        Canvas { ctx, size in
+            let dim = (0..<SkyArtwork.groups).map { g -> Double in
+                amount * (0.84 + 0.16 * sin(2 * Double.pi * (phase + Double(g) / Double(SkyArtwork.groups))))
+            }
+            let white = Color(.sRGB, red: 1, green: 0.98, blue: 0.93, opacity: 1)
+            for s in art.stars {
+                let a = Double(s.alpha) * dim[s.group % SkyArtwork.groups]
+                let r = CGRect(x: s.x * size.width - s.r, y: s.y * size.height - s.r, width: s.r * 2, height: s.r * 2)
+                ctx.fill(Path(ellipseIn: r), with: .color(white.opacity(min(max(a, 0), 1))))
+            }
+        }
+    }
+}
+
+/// القوس وما عليه والأفق. [pos] و[shown] متحركان، فيُعاد الرسم وحده مع كل إطار من حركة القرص
+private struct SkyFront: View, Animatable {
+    let sky: HomeState.Sky
+    let art: SkyArtwork
+    let page: Color
+    let rtl: Bool
+    var pos: Double
+    var shown: Double
+
+    var animatableData: AnimatablePair<Double, Double> {
+        get { AnimatablePair(pos, shown) }
+        set { pos = newValue.first; shown = newValue.second }
+    }
+
+    var body: some View {
+        Canvas { ctx, size in draw(ctx, size) }
+    }
+
+    private func draw(_ ctx: GraphicsContext, _ size: CGSize) {
+        let horizon = size.height - CGFloat(sky.ground)
+        let rise = CGFloat(sky.band - sky.ground - 14)
+        let x0: CGFloat = 26, x1 = size.width - 26
+        /// نقطة على القوس من اليسار إلى اليمين؛ وفي العربية يُعكس الرسم كله فيسير اليوم من اليمين إلى اليسار
+        func on(_ t: Double) -> CGPoint {
+            CGPoint(x: x0 + (x1 - x0) * CGFloat(t), y: horizon - rise * CGFloat(sin(Double.pi * t)))
+        }
+        var m = ctx
+        if rtl { m.translateBy(x: size.width, y: 0); m.scaleBy(x: -1, y: 1) }
+        let along = on(pos)
+        let o = CGPoint(x: rtl ? size.width - along.x : along.x, y: along.y)
+
+        // الوهج: يتسع كلما اقترب القرص من الأفق
+        let low = 1 - sin(Double.pi * min(max(pos, 0), 1))
+        let glow = HomePalette.color(sky.glow)
+        let a = sky.glowAlpha * shown
+        let g = Gradient(stops: [
+            .init(color: glow.opacity(a), location: 0), .init(color: glow.opacity(a * 0.38), location: 0.35), .init(color: glow.opacity(0), location: 1),
+        ])
+        ctx.fill(Path(CGRect(origin: .zero, size: size)), with: .radialGradient(g, center: o, startRadius: 0, endRadius: CGFloat(70 + 150 * low)))
+
+        // القوس: ما قُطع منه أوضح مما بقي
+        var arc = Path()
+        arc.move(to: on(0))
+        for i in 1...72 { arc.addLine(to: on(Double(i) / 72)) }
+        m.stroke(arc, with: .color(.white.opacity(0.32)), style: StrokeStyle(lineWidth: 1.1, lineCap: .round))
+        var past = m
+        past.clip(to: Path(CGRect(x: 0, y: 0, width: max(along.x, 0), height: size.height)))
+        past.stroke(arc, with: .color(.white.opacity(0.8)), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+        let ahead = Color(.sRGB, red: 0.949, green: 0.835, blue: 0.541, opacity: 1)
+        for t in sky.ticks {
+            let c = on(t.pos)
+            m.fill(Star8().path(in: CGRect(x: c.x - 3.6, y: c.y - 3.6, width: 7.2, height: 7.2)), with: .color(t.passed ? .white : ahead))
+        }
+
+        // الشمس أو القمر
+        let r: CGFloat = 9.5
+        let orb = HomePalette.color(sky.orb)
+        func disc(_ r: CGFloat) -> Path { Path(ellipseIn: CGRect(x: o.x - r, y: o.y - r, width: r * 2, height: r * 2)) }
+        if sky.day {
+            ctx.fill(disc(17), with: .color(orb.opacity(0.28 * shown)))
+            ctx.fill(disc(r), with: .color(orb.opacity(shown)))
+        } else {
+            // جسمه المظلم يحجب القوس والنجوم خلفه، ويُرى خافتاً كما في الليالي الأولى
+            ctx.fill(disc(r), with: .color(color(at: Double(o.y / size.height)).opacity(shown)))
+            ctx.fill(disc(r), with: .color(orb.opacity(0.18 * shown)))
+            var moon = ctx
+            moon.translateBy(x: o.x, y: o.y)
+            moon.rotate(by: .degrees(-18))
+            moon.fill(face(r), with: .color(orb.opacity(shown)))
+        }
+
+        // الأفق البعيد بلون السماء عنده، والقريب بلون الصفحة نفسها
+        m.translateBy(x: 0, y: horizon)
+        m.fill(art.far, with: .color(HomePalette.color(sky.far).opacity(0.55)))
+        m.fill(art.near, with: .color(page))
+    }
+
+    /// المضيء من القمر: نصف دائرة من جهته، يحدّه من الداخل حدّ الظل (Path.moon في LivingSky.kt)
+    private func face(_ r: CGFloat) -> Path {
+        let k: CGFloat = 0.5523
+        let out = r * CGFloat(sky.lit), inn = r * CGFloat(sky.edge) * CGFloat(sky.lit)
+        var p = Path()
+        p.move(to: CGPoint(x: 0, y: -r))
+        p.addCurve(to: CGPoint(x: out, y: 0), control1: CGPoint(x: out * k, y: -r), control2: CGPoint(x: out, y: -r * k))
+        p.addCurve(to: CGPoint(x: 0, y: r), control1: CGPoint(x: out, y: r * k), control2: CGPoint(x: out * k, y: r))
+        p.addCurve(to: CGPoint(x: inn, y: 0), control1: CGPoint(x: inn * k, y: r), control2: CGPoint(x: inn, y: r * k))
+        p.addCurve(to: CGPoint(x: 0, y: -r), control1: CGPoint(x: inn, y: -r * k), control2: CGPoint(x: inn * k, y: -r))
+        p.closeSubpath()
+        return p
+    }
+
+    /// لون التدرج عند ارتفاع [y] (0 أعلى السماء و1 الأفق)
+    private func color(at y: Double) -> Color {
+        let n = min(sky.colors.count, sky.stops.count)
+        guard n > 1 else { return .clear }
+        let i = (1..<n).first { y <= sky.stops[$0] } ?? (n - 1)
+        let t = min(max((y - sky.stops[i - 1]) / (sky.stops[i] - sky.stops[i - 1]), 0), 1)
+        let a = UInt32(sky.colors[i - 1].dropFirst(), radix: 16) ?? 0, b = UInt32(sky.colors[i].dropFirst(), radix: 16) ?? 0
+        func ch(_ s: UInt32) -> Double {
+            let x = Double((a >> s) & 0xFF), z = Double((b >> s) & 0xFF)
+            return (x + (z - x) * t) / 255
+        }
+        return Color(.sRGB, red: ch(16), green: ch(8), blue: ch(0), opacity: 1)
+    }
+}
+
 // MARK: الترويسة
 
 private struct HomeHeader: View {
     let s: HomeState
     let p: HomePalette
     let model: HomeModel
+    /// شيء من الترويسة على الشاشة (لم يغطّها الشريط الزجاجي)
+    let visible: Bool
+    let appeared: Bool
+
+    private var chip: Color { p.surface.opacity(s.sky.chip) }
 
     var body: some View {
         VStack(spacing: 0) {
             HStack(alignment: .center, spacing: 10) {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(s.appName).font(sys(30, .heavy)).foregroundColor(p.primary).lineLimit(1)
-                    Text(s.tagline).font(sys(14)).foregroundColor(p.onSurfaceVariant).lineLimit(1)
+                    Text(s.appName).font(sys(30, .heavy)).foregroundColor(HomePalette.color(s.sky.ink)).lineLimit(1)
+                    Text(s.tagline).font(sys(14)).foregroundColor(HomePalette.color(s.sky.inkSoft)).lineLimit(1)
                 }
                 Spacer(minLength: 8)
-                RoundButton(symbol: "magnifyingglass", label: s.search, p: p) { model.open("search") }
-                RoundButton(symbol: "globe", label: s.language, p: p) { model.language() }
+                RoundButton(symbol: "magnifyingglass", label: s.search, tint: p.primary, back: chip) { model.open("search") }
+                RoundButton(symbol: "globe", label: s.language, tint: p.primary, back: chip) { model.language() }
             }
+            .reveal(appeared, 0)
             HStack(alignment: .center, spacing: 14) {
                 // بطاقة اليوم وعمود أذكار الوقت بنسبة 1 : 1.15 كما في رئيسية Compose (عنوان الأذكار الطويل لا يُقص)
                 DayCard(d: s.day, arabic: s.lang == "ar", p: p)
@@ -357,7 +650,7 @@ private struct HomeHeader: View {
                         Button { model.adhkar(a.section) } label: {
                             HStack(spacing: 8) {
                                 Image(systemName: "sparkles").font(.system(size: 16, weight: .semibold)).foregroundColor(p.gold).accessibilityHidden(true)
-                                Text(a.title).font(sys(14, .bold)).foregroundColor(p.onSurface).lineLimit(1)
+                                Text(a.title).font(sys(14, .bold)).foregroundColor(p.onSurface).lineLimit(1).minimumScaleFactor(0.75)
                                 Spacer(minLength: 0)
                             }
                             .padding(.horizontal, 14).padding(.vertical, 13)
@@ -365,35 +658,29 @@ private struct HomeHeader: View {
                         }
                         .buttonStyle(PressScale())
                     }
-                    NextChip(next: s.next, p: p)
+                    NextChip(next: s.next, p: p, back: chip)
                 }
                 .frame(maxWidth: .infinity)
             }
             .padding(.top, 16)
+            .reveal(appeared, 1)
         }
         .padding(.leading, CGFloat(s.start) + 4)
         .padding(.trailing, CGFloat(s.end) + 4)
         .padding(.top, CGFloat(s.top) + 14)
-        .padding(.bottom, 8)
+        // تحت البطاقات سماء مفتوحة: قوس الشمس أو القمر فوق الأفق
+        .padding(.bottom, CGFloat(s.sky.band))
         .frame(maxWidth: .infinity)
         .background(
-            ZStack(alignment: s.rtl ? .topTrailing : .topLeading) {
-                // التدرج من لون التطبيق الفاتح إلى لون الصفحة، ويمتد فوق الترويسة عند سحب الصفحة إلى الأسفل
-                GeometryReader { g in
-                    VStack(spacing: 0) {
-                        p.primaryContainer.frame(height: 800)
-                        LinearGradient(colors: [p.primaryContainer, p.primaryContainer.opacity(0.55), p.background], startPoint: .top, endPoint: .bottom)
-                            .frame(height: g.size.height)
-                    }
-                    .offset(y: -800)
-                }
-                // نجمة باهتة كبيرة مركزها خارج زاوية البداية العليا (starBackdrop: ‎-70، ‎-40)
-                StarEmblem(color: p.primary.opacity(0.07), radius: 150, stroke: 1.7)
-                    .offset(x: s.rtl ? 220 : -220, y: -190)
+            GeometryReader { g in
+                SkyView(sky: s.sky, art: model.skyArt(g.size.width), page: p.background, rtl: s.rtl, live: visible && s.active)
+                    // لون السمت يمتد فوق الترويسة عند سحب الصفحة إلى الأسفل
+                    .background(HomePalette.color(s.sky.colors.first ?? "#FF1D5680").frame(height: 800).offset(y: -799), alignment: .top)
             }
-            // المواضع هنا باليسار واليمين صراحةً (لا تنقلب مع اتجاه اللغة)
+            // المواضع في الرسم باليسار واليمين صراحةً (لا تنقلب مع اتجاه اللغة)
             .environment(\.layoutDirection, .leftToRight)
             .allowsHitTesting(false)
+            .accessibilityHidden(true)
         )
     }
 }
@@ -401,15 +688,16 @@ private struct HomeHeader: View {
 private struct RoundButton: View {
     let symbol: String
     let label: String
-    let p: HomePalette
+    let tint: Color
+    let back: Color
     let action: () -> Void
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 19, weight: .semibold))
-                .foregroundColor(p.primary)
+                .foregroundColor(tint)
                 .frame(width: 46, height: 46)
-                .background(Circle().fill(p.surface.opacity(0.85)).shadow(color: .black.opacity(0.08), radius: 3, y: 1))
+                .background(Circle().fill(back).shadow(color: .black.opacity(0.08), radius: 3, y: 1))
         }
         .buttonStyle(PressScale(scale: 0.9))
         .accessibilityLabel(label)
@@ -455,32 +743,34 @@ private struct DateColumn: View {
     }
 }
 
-/// الصلاة القادمة والعدّ إليها كل ثانية
+/// الصلاة القادمة والعدّ إليها كل ثانية، في شريحة بطراز أذكار الوقت فوقها فتُقرأ على السماء في كل وقت
 private struct NextChip: View {
     let next: HomeState.Next
     let p: HomePalette
+    let back: Color
     var body: some View {
         TimelineView(.periodic(from: wholeSecond(), by: 1)) { ctx in
-            HStack(spacing: 8) {
-                let left = hms(next.at - ctx.date.timeIntervalSince1970)
+            let left = hms(next.at - ctx.date.timeIntervalSince1970)
+            HStack(spacing: 6) {
                 Image(systemName: prayerSymbol(next.key))
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(.system(size: 15, weight: .semibold))
                     .foregroundColor(p.primary)
-                    .frame(width: 30, height: 30)
-                    .background(Circle().fill(p.surface))
                     .accessibilityHidden(true)
-                Text(next.name).font(sys(14)).foregroundColor(p.onSurfaceVariant).lineLimit(1)
+                Text(next.name).font(sys(14)).foregroundColor(p.onSurfaceVariant).lineLimit(1).minimumScaleFactor(0.65)
+                Spacer(minLength: 0)
                 Text(left)
                     .font(sys(14, .heavy)).monospacedDigit()
                     .foregroundColor(p.onSurface)
                     .lineLimit(1).minimumScaleFactor(0.5)
                     .modifier(NumericRoll(value: left))
-                    .padding(.horizontal, 9).padding(.vertical, 4)
-                    .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(p.gold.opacity(0.22)))
+                    .padding(.horizontal, 8).padding(.vertical, 5)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(p.gold.opacity(0.22)))
                     .environment(\.layoutDirection, .leftToRight)
-                Spacer(minLength: 0)
+                    .layoutPriority(1)
             }
-            .padding(.horizontal, 4)
+            .padding(.leading, 14).padding(.trailing, 8).padding(.vertical, 7)
+            .background(Capsule().fill(back))
+            .accessibilityElement(children: .combine)
         }
     }
 }
@@ -596,6 +886,122 @@ private struct PrayerCell: View {
         .buttonStyle(PressScale(scale: 0.96))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .combine)
+    }
+}
+
+// MARK: يومك
+
+/// «يومك»: ثلاث حلقات متداخلة (الصلوات بلون التطبيق، والورد بالذهبي، والأذكار بأزرق الشفق) وبجانبها أسطرها، كل سطر
+/// يفتح مكانه. حين تكتمل كلها تتفتح في الوسط نجمة ذهبية مرة في اليوم ثم تبقى (كما في YourDayCard.kt)
+private struct YourDayCard: View {
+    let d: HomeState.YourDay
+    let p: HomePalette
+    let dark: Bool
+    let wide: Bool
+    let model: HomeModel
+
+    private func ring(_ key: String) -> Color {
+        switch key { case "prayers": return p.primary; case "quran": return p.gold; default: return HomePalette.color(d.tint) }
+    }
+    /// الذهبي على سطح أبيض أغمق في الرمز ليُرى
+    private func icon(_ key: String) -> Color { key == "quran" && !dark ? p.goldDeep : ring(key) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(d.title).font(sys(17, .heavy)).foregroundColor(p.primary).accessibilityAddTraits(.isHeader)
+            Text(d.message).font(sys(13)).foregroundColor(p.onSurfaceVariant)
+            HStack(alignment: .center, spacing: 10) {
+                DayRingsView(d: d, faint: p.onSurfaceVariant.opacity(0.28), gold: p.gold, color: ring, bloomed: model.starBloomed)
+                    .frame(width: 116, height: 116)
+                    .accessibilityHidden(true)
+                if wide {
+                    HStack(spacing: 8) { lines }
+                } else {
+                    VStack(spacing: 0) { lines }
+                }
+            }
+            .padding(.top, 8)
+        }
+        .padding(.leading, 16).padding(.trailing, 10).padding(.top, 14).padding(.bottom, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(p.surface))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(p.outlineVariant.opacity(0.6), lineWidth: 1))
+    }
+
+    private var lines: some View {
+        ForEach(d.lines) { l in
+            Button { model.open(l.route) } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: symbol(l.key)).font(.system(size: 16, weight: .semibold)).foregroundColor(icon(l.key))
+                        .frame(width: 20).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(l.title).font(sys(15, .bold)).foregroundColor(p.onSurface).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(l.sub).font(sys(13)).foregroundColor(p.onSurfaceVariant).lineLimit(2).multilineTextAlignment(.leading)
+                    }
+                    Spacer(minLength: 0)
+                    if l.done {
+                        Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundColor(icon(l.key)).accessibilityHidden(true)
+                    }
+                }
+                .padding(.horizontal, 8).padding(.vertical, 4)
+                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PressScale())
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+        }
+    }
+
+    private func symbol(_ key: String) -> String {
+        switch key { case "prayers": return "building.columns"; case "quran": return "book"; default: return "sparkles" }
+    }
+}
+
+private struct DayRingsView: View {
+    let d: HomeState.YourDay
+    let faint: Color
+    let gold: Color
+    let color: (String) -> Color
+    let bloomed: () -> Void
+    @State private var grown = UIAccessibility.isReduceMotionEnabled
+    /// تفتّح النجمة: 0 برعم و1 مفتوحة
+    @State private var bloom: CGFloat = 0
+    private let still = UIAccessibility.isReduceMotionEnabled
+
+    var body: some View {
+        ZStack {
+            ForEach(Array(d.rings.enumerated()), id: \.element.id) { i, r in
+                let inset = 5 + CGFloat(i) * 14
+                Circle().stroke(color(r.key).opacity(0.15), lineWidth: 10).padding(inset)
+                Circle().trim(from: 0, to: grown ? CGFloat(min(max(r.value, 0), 1)) : 0)
+                    .stroke(color(r.key), style: StrokeStyle(lineWidth: 10, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .padding(inset)
+                    // طرف الخط المدوّر نقطة حتى عند الصفر
+                    .opacity(r.value > 0.002 ? 1 : 0)
+                    .animation(still ? nil : .easeInOut(duration: 0.9).delay(Double(i) * 0.12), value: grown ? r.value : 0)
+            }
+            Star8().stroke(faint, lineWidth: 1.2).frame(width: 18, height: 18).opacity(d.complete && bloom >= 1 ? 0 : 1)
+            if d.complete {
+                Circle().fill(gold.opacity(0.3 * Double(1 - min(bloom, 1)))).frame(width: 22, height: 22).scaleEffect(1 + 1.6 * bloom)
+                Star8().fill(gold).frame(width: 22, height: 22)
+                    .rotationEffect(.degrees(45 * Double(1 - bloom)))
+                    .scaleEffect(max(bloom, 0.001))
+            }
+        }
+        // الحلقات تمتلئ مع عقارب الساعة في كل اللغات
+        .environment(\.layoutDirection, .leftToRight)
+        .onAppear { grown = true; open() }
+        .onChange(of: d.complete) { _ in open() }
+    }
+
+    private func open() {
+        guard d.complete else { bloom = 0; return }
+        guard bloom == 0 else { return }
+        if d.bloom { bloomed() }
+        if still || !d.bloom { bloom = 1; return }
+        withAnimation(.spring(response: 0.9, dampingFraction: 0.62).delay(0.9)) { bloom = 1 }
     }
 }
 
