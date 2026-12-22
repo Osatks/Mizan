@@ -407,10 +407,11 @@ private fun HeaderIconTile(icon: ImageVector, sharedKey: String?, plain: Boolean
  * الشريط العلوي العائم فوق قائمة يبدأ عنصرها الأول برأس متدرج:
  * شفاف فوق الرأس (زر الرجوع أبيض)، ثم يصير زجاجاً يموّه ما يمر تحته مع عنوان صغير في الوسط حين يمرّ الرأس تحته.
  * كل ذلك يُقرأ أثناء الرسم فقط، فالتمرير لا يعيد بناء الصفحة.
+ * [headerLight]: حروف شريط الحالة فاتحة فوق الرأس (سماء الرئيسية)، ثم تتبع مظهر التطبيق حين يصير الشريط زجاجاً.
  */
 @OptIn(ExperimentalHazeApi::class)
 @Composable
-internal fun GlassTopBar(list: LazyListState, haze: HazeState, title: String, onBack: (() -> Unit)?) {
+internal fun GlassTopBar(list: LazyListState, haze: HazeState, title: String, onBack: (() -> Unit)?, headerLight: Boolean? = null) {
     val density = LocalDensity.current
     val top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
     val barPx = with(density) { (top + TopBarHeight).toPx() }
@@ -430,8 +431,9 @@ internal fun GlassTopBar(list: LazyListState, haze: HazeState, title: String, on
         }
     }
     val shown by remember(glass) { derivedStateOf { glass.value > 0f } }
-    // شريط الحالة يتبع مظهر التطبيق: الرأس فاتح بطراز الرئيسية
-    StatusBarStyle(lightContent = LocalDark.current)
+    // شريط الحالة يتبع مظهر التطبيق: الرأس فاتح بطراز التطبيق، إلا سماء الرئيسية
+    val solid by remember(glass) { derivedStateOf { glass.value > .5f } }
+    StatusBarStyle(lightContent = if (headerLight != null && !solid) headerLight else LocalDark.current)
     val style = glassStyle(if (LocalDark.current) .66f else .72f, 24.dp)
     val hairline = MaterialTheme.colorScheme.outlineVariant
     // العنوان الصغير في وسط المحتوى لا وسط الشاشة حين تشغل القائمة الجانبية جهة البداية
