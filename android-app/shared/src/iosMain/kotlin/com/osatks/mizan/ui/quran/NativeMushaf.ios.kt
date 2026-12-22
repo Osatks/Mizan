@@ -20,6 +20,7 @@ import androidx.compose.ui.viewinterop.UIKitViewController
 import com.osatks.mizan.i18n.LocalStrings
 import com.osatks.mizan.i18n.ScriptText
 import com.osatks.mizan.i18n.pack.Json
+import com.osatks.mizan.quran.AyahNotes
 import com.osatks.mizan.quran.Madinah
 import com.osatks.mizan.quran.PageJourneys
 import com.osatks.mizan.quran.QuranData
@@ -65,6 +66,7 @@ class NativeMushafSession internal constructor() {
 
     internal var turns: NativeTurns? = null
     internal var text: Array<String>? = null
+    internal var palette: MushafPalette? = null
     internal var onTap: (Int) -> Unit = {}
     internal var onLongPress: (Int) -> Unit = {}
     internal var onFrameTap: () -> Unit = {}
@@ -127,6 +129,15 @@ class NativeMushafSession internal constructor() {
 
     fun digits(page: Int): String = arabicDigits(page)
 
+    /**
+     * الآيات المكتوب عليها تدبّر في الصفحة ولون كل منها شفافاً كما يُرسم داخل علامتها: «254:#6b5e8c6a,257:…».
+     * تُقرأ لصفحة ظاهرة حين يتغير «notes» في الحالة، فلا تُرسل تدبّرات المصحف كله معها.
+     */
+    fun noteMarks(page: Int): String {
+        val p = palette ?: return ""
+        return pageNoteMarks(AyahNotes.book, page, p).entries.joinToString(",") { (i, c) -> "$i:${hex(c.copy(alpha = NOTE_MARK_ALPHA))}" }
+    }
+
     /** نص الصفحة لقارئ الشاشة (VoiceOver): الآيات بأرقامها */
     fun pageText(page: Int): String {
         val t = text ?: return ""
@@ -151,6 +162,7 @@ internal actual fun NativeMushafPager(
     val pageTap by rememberUpdatedState(onPageTap)
     session.turns = turns
     session.text = text
+    session.palette = mushafPalette()
     DisposableEffect(session) {
         session.onTap = { tap(it) }
         session.onLongPress = { long(it) }
@@ -185,6 +197,8 @@ internal actual fun NativeMushafPager(
             "hifz" to hifz, "revealed" to revealed.sorted(),
             "fonts" to Madinah.fontsVersion, "failed" to session.failed.toList(),
             "marked" to marked, "read" to read,
+            // التدبّرات: رقم يتغير معها، وعلامات كل صفحة من noteMarks
+            "notes" to AyahNotes.revision,
             // ثلاثي الأبعاد: الكلمات بارزة فوق الورقة تتحرك مع ميل الجهاز (MushafDepthMotion في NativeMushaf.swift)
             "depth" to isDepthTone(QuranPrefs.tone),
             // لون غباش الكلمات: ظل في الفاتح، ووهج ذهبي في الليلي

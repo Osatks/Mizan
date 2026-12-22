@@ -49,6 +49,8 @@ import com.osatks.mizan.i18n.En
 import com.osatks.mizan.i18n.Lang
 import com.osatks.mizan.i18n.LocalLang
 import com.osatks.mizan.i18n.LocalStrings
+import com.osatks.mizan.quran.AyahNotes
+import com.osatks.mizan.quran.NoteSort
 import com.osatks.mizan.quran.QuranData
 import com.osatks.mizan.quran.QuranMeta
 import com.osatks.mizan.quran.QuranPrefs
@@ -66,6 +68,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun QuranScreen(open: (String) -> Unit) {
     QuranPrefs.ensure()
+    AyahNotes.ensure()
     val s = LocalStrings.current
     val lang = LocalLang.current
     var tab by rememberSaveable { mutableStateOf("surahs") }
@@ -91,6 +94,9 @@ fun QuranScreen(open: (String) -> Unit) {
         }.filter { it.second > 0 }.sortedByDescending { it.second }.map { it.first }.take(12)
     }
     val ref = remember(q) { QuranSearch.parseRef(q) }
+    // تدبّرات القارئ التي فيها كلمات البحث (أو على الآية المكتوبة إحالتها)
+    val notes = AyahNotes.book
+    val noteHits = remember(q, notes, s) { if (terms.isEmpty()) emptyList() else notes.list(NoteSort.RECENT, query = q) { s.ayahRef(it) }.take(6) }
 
     // على الشاشة الواسعة: متابعة القراءة والختمة متجاورتان، والسور والأجزاء ونتائج البحث في شبكة بعمودين
     ToolPage(s.quranTitle, s.quranSubtitle, sharedKey = "quran", icon = Icons.AutoMirrored.Filled.MenuBook, spacing = 10.dp, columns = true, plainIcon = true) {
@@ -98,7 +104,7 @@ fun QuranScreen(open: (String) -> Unit) {
         if (q.isBlank()) side(key = "khatma") { KhatmaCard(open) }
         if (q.isBlank()) item(key = "evidence") { com.osatks.mizan.ui.screens.EvidenceCard(com.osatks.mizan.i18n.Evidence.quran) }
         full(key = "search") {
-            QuranSearchField(q) { q = it }
+            QuranSearchField(q, s.searchQuranHint) { q = it }
         }
         if (q.isNotBlank()) {
             if (ref != null) full(key = "ref") { AyahHit(ref, text, open) }
@@ -106,13 +112,17 @@ fun QuranScreen(open: (String) -> Unit) {
                 full(key = "hs") { GroupTitle(s.searchQuranGroup) }
                 cells(surahHits.size, { "s${surahHits[it]}" }) { SurahRow(surahHits[it], lang, open) }
             }
+            if (noteHits.isNotEmpty()) {
+                full(key = "hn") { GroupTitle(s.myNotes) }
+                cells(noteHits.size, { "n${noteHits[it].index}" }) { NoteCard(noteHits[it], text, open) }
+            }
             val hits = ayahHits
             if (hits == null) full(key = "busy") {
                 Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(28.dp)) }
             } else if (hits.isNotEmpty()) {
                 full(key = "ha") { GroupTitle("${s.searchAyahsGroup} (${hits.size})") }
                 cells(hits.size, { "a${hits[it]}" }) { AyahHit(hits[it], text, open) }
-            } else if (surahHits.isEmpty() && ref == null) full(key = "none") { Note(s.searchNoResults(q)) }
+            } else if (surahHits.isEmpty() && noteHits.isEmpty() && ref == null) full(key = "none") { Note(s.searchNoResults(q)) }
         } else {
             full(key = "tabs") {
                 Segmented(listOf("surahs" to s.surahsTab, "juz" to s.juzTab, "pages" to s.pagesTab, "saved" to s.bookmarksTab), tab) { tab = it }
@@ -135,8 +145,13 @@ fun QuranScreen(open: (String) -> Unit) {
                     }
                     full(key = "juzgrid") { JuzPagesGrid(pick) { pick = it } }
                 }
-                else -> if (QuranPrefs.bookmarks.isEmpty()) full(key = "nomarks") { Note(s.noBookmarks) }
-                else QuranPrefs.bookmarks.toList().let { marks -> cells(marks.size, { "b${marks[it]}" }) { AyahHit(marks[it], text, open, bookmarked = true) } }
+                // تدبّرات القارئ أولاً، ثم الآيات المحفوظة
+                else -> {
+                    full(key = "notes") { NotesEntry(open) }
+                    full(key = "marks") { GroupTitle(s.savedAyahs) }
+                    if (QuranPrefs.bookmarks.isEmpty()) full(key = "nomarks") { Note(s.noBookmarks) }
+                    else QuranPrefs.bookmarks.toList().let { marks -> cells(marks.size, { "b${marks[it]}" }) { AyahHit(marks[it], text, open, bookmarked = true) } }
+                }
             }
         }
     }
@@ -144,7 +159,7 @@ fun QuranScreen(open: (String) -> Unit) {
 
 /** حقل البحث بطراز iPhone: بطاقة بيضاء بحافة رفيعة، وعدسة بلون التطبيق، وزر مسح دائري */
 @Composable
-private fun QuranSearchField(q: String, onChange: (String) -> Unit) {
+internal fun QuranSearchField(q: String, hint: String, onChange: (String) -> Unit) {
     val s = LocalStrings.current
     val cs = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(16.dp)
@@ -163,7 +178,7 @@ private fun QuranSearchField(q: String, onChange: (String) -> Unit) {
                 HSpace(10.dp)
                 Box(Modifier.weight(1f).padding(vertical = 12.dp), contentAlignment = Alignment.CenterStart) {
                     if (q.isEmpty()) Text(
-                        s.searchQuranHint, style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant,
+                        hint, style = MaterialTheme.typography.bodyLarge, color = cs.onSurfaceVariant,
                         maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                     inner()

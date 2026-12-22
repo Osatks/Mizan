@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.material3.LocalContentColor
 import com.osatks.mizan.i18n.LocalStrings
 import com.osatks.mizan.platform.Platform
+import com.osatks.mizan.quran.AyahNotes
 import com.osatks.mizan.quran.QuranData
 import com.osatks.mizan.quran.QuranMeta
 import com.osatks.mizan.quran.QuranPrefs
@@ -62,10 +63,12 @@ import com.osatks.mizan.ui.theme.Gold
 
 /**
  * شريط خيارات الآية: يظهر أسفل الشاشة بالضغط المطوّل على آية، وفيه كل ما يُفعل بها:
- * التفسير، والاستماع منها، والحفظ، والنسخ، والمشاركة.
+ * التفسير، والاستماع منها، والتدبّر، والحفظ، والنسخ، والمشاركة.
  */
 @Composable
-internal actual fun AyahActionBar(index: Int, text: Array<String>, onTafsir: () -> Unit, onListen: () -> Unit, onShare: () -> Unit, onClose: () -> Unit) {
+internal actual fun AyahActionBar(
+    index: Int, text: Array<String>, onTafsir: () -> Unit, onListen: () -> Unit, onNote: () -> Unit, onShare: () -> Unit, onClose: () -> Unit,
+) {
     val s = LocalStrings.current
     val clipboard = LocalClipboardManager.current
     val (surah, ayah) = QuranMeta.locate(index)
@@ -90,6 +93,8 @@ internal actual fun AyahActionBar(index: Int, text: Array<String>, onTafsir: () 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Action(Icons.AutoMirrored.Filled.MenuBook, s.tafsirTitle, primary = true, onClick = onTafsir)
                 Action(Icons.Filled.PlayArrow, s.listen, primary = true, onClick = onListen)
+                // الكتابة على الآية؛ الأيقونة بلون ما كُتب عليها من قبل
+                Action(NoteIcon, s.noteAction, tint = AyahNotes.mark(index)?.let { noteColor(it, glassTone() == GlassTone.Dark) }, onClick = onNote)
                 val marked = QuranPrefs.isBookmarked(index)
                 Action(
                     if (marked) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,

@@ -109,6 +109,7 @@ private fun featureIcon(key: String): ImageVector = when (key) {
     "goPage" -> Icons.Filled.FindInPage
     "tafsirs" -> Icons.AutoMirrored.Filled.LibraryBooks
     "khatma" -> Icons.Filled.TaskAlt
+    "reflections" -> com.osatks.mizan.ui.quran.NoteIcon
     "memorize" -> Icons.Filled.Psychology
     "adhkar" -> Icons.Filled.AutoAwesome
     "tasbih" -> Icons.Filled.TouchApp

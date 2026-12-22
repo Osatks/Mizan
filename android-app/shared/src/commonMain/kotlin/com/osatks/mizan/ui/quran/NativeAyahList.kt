@@ -51,6 +51,6 @@ internal expect val nativeAyahListAvailable: Boolean
 internal expect fun NativeAyahListView(
     scroll: NativeAyahScroll, surah: Int, text: Array<String>, translation: Array<String>?, trRtl: Boolean,
     selected: Int, size: Int, bottomInset: Dp,
-    onTap: (Int) -> Unit, onLongPress: (Int) -> Unit, onTafsir: (Int) -> Unit, onScrollUp: () -> Unit, onSurah: (Int) -> Unit,
+    onTap: (Int) -> Unit, onLongPress: (Int) -> Unit, onTafsir: (Int) -> Unit, onNote: (Int) -> Unit, onScrollUp: () -> Unit, onSurah: (Int) -> Unit,
     modifier: Modifier,
 )

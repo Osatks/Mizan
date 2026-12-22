@@ -20,6 +20,7 @@ import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitViewController
 import com.osatks.mizan.i18n.LocalStrings
 import com.osatks.mizan.i18n.pack.Json
+import com.osatks.mizan.quran.AyahNotes
 import com.osatks.mizan.quran.QuranData
 import com.osatks.mizan.quran.QuranMeta
 import com.osatks.mizan.quran.QuranPrefs
@@ -66,6 +67,7 @@ class NativeAyahListSession internal constructor() {
     internal var onTap: (Int) -> Unit = {}
     internal var onLongPress: (Int) -> Unit = {}
     internal var onTafsir: (Int) -> Unit = {}
+    internal var onNote: (Int) -> Unit = {}
     internal var onScrollUp: () -> Unit = {}
     internal var onSurah: (Int) -> Unit = {}
 
@@ -90,6 +92,9 @@ class NativeAyahListSession internal constructor() {
 
     /** إجراء قارئ الشاشة: تفسير الآية مباشرة */
     fun tafsir(index: Int) = onTafsir(index)
+
+    /** لمس علامة التدبّر على الآية (أو إجراء قارئ الشاشة): ورقة الكتابة عليها */
+    fun note(index: Int) = onNote(index)
 
     /** إجراء قارئ الشاشة: حفظ الآية أو إزالتها من المحفوظات */
     fun bookmark(index: Int) {
@@ -130,13 +135,14 @@ private fun hex(c: Color): String = "#" + (c.toArgb().toLong() and 0xFFFFFFFFL).
 internal actual fun NativeAyahListView(
     scroll: NativeAyahScroll, surah: Int, text: Array<String>, translation: Array<String>?, trRtl: Boolean,
     selected: Int, size: Int, bottomInset: Dp,
-    onTap: (Int) -> Unit, onLongPress: (Int) -> Unit, onTafsir: (Int) -> Unit, onScrollUp: () -> Unit, onSurah: (Int) -> Unit,
+    onTap: (Int) -> Unit, onLongPress: (Int) -> Unit, onTafsir: (Int) -> Unit, onNote: (Int) -> Unit, onScrollUp: () -> Unit, onSurah: (Int) -> Unit,
     modifier: Modifier,
 ) {
     val session = remember { NativeAyahListSession() }
     val tap by rememberUpdatedState(onTap)
     val long by rememberUpdatedState(onLongPress)
     val tafsir by rememberUpdatedState(onTafsir)
+    val note by rememberUpdatedState(onNote)
     val up by rememberUpdatedState(onScrollUp)
     val surahTo by rememberUpdatedState(onSurah)
     session.scroll = scroll
@@ -146,10 +152,11 @@ internal actual fun NativeAyahListView(
         session.onTap = { tap(it) }
         session.onLongPress = { long(it) }
         session.onTafsir = { tafsir(it) }
+        session.onNote = { note(it) }
         session.onScrollUp = { up() }
         session.onSurah = { surahTo(it) }
         onDispose {
-            session.onTap = {}; session.onLongPress = {}; session.onTafsir = {}; session.onScrollUp = {}; session.onSurah = {}
+            session.onTap = {}; session.onLongPress = {}; session.onTafsir = {}; session.onNote = {}; session.onScrollUp = {}; session.onSurah = {}
         }
     }
 
@@ -163,6 +170,12 @@ internal actual fun NativeAyahListView(
     val base = QuranMeta.index(surah, 1)
     val range = base until base + count
     val marks = QuranPrefs.bookmarks.filter { it in range }.map { it - base + 1 }.sorted()
+    // الآيات التي كتب عليها القارئ تدبّراً، ولون كل منها
+    val book = AyahNotes.book
+    val notes = remember(book, surah, p) {
+        if (book.size == 0) emptyList()
+        else range.mapNotNull { i -> book[i]?.let { linkedMapOf("a" to i - base + 1, "c" to hex(noteColor(it.color, p))) } }
+    }
     fun nav(n: Int, label: String) = linkedMapOf<String, Any?>("surah" to n, "label" to label, "name" to s.surahName(n))
     val jump = scroll.jump
     val json = Json.write(
@@ -173,6 +186,7 @@ internal actual fun NativeAyahListView(
             "subtitle" to s.quranSubtitle,
             "selected" to (if (selected in range) selected - base + 1 else 0),
             "marks" to marks,
+            "notes" to notes, "noteLabel" to s.noteOnAyah, "noteEdit" to s.noteAction,
             "size" to size, "tr" to (translation != null), "trRtl" to trRtl,
             // تتغير حين تصل ترجمة أخرى (تغيير اللغة أو المصدر): يُعاد Swift قراءة النصوص
             "trKey" to "${translation?.size ?: 0}-${translation?.hashCode() ?: 0}-${text.hashCode()}",

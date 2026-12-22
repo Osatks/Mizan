@@ -6,6 +6,7 @@ import com.osatks.mizan.platform.LiveCountdown
 import com.osatks.mizan.platform.LiveTasbih
 import com.osatks.mizan.platform.Platform
 import com.osatks.mizan.platform.PrayerAlerts
+import com.osatks.mizan.quran.AyahNotes
 import com.osatks.mizan.quran.QuranPrefs
 import com.osatks.mizan.quran.QuranProgress
 import kotlinx.datetime.Clock
@@ -60,7 +61,7 @@ object Backup {
     const val KIND = "mizan-backup"
     /** إصدار الصيغة: يزيد إن تغيّر معنى المستند (لا حين تُضاف مفاتيح)؛ النسخة الأحدث صيغةً تُرفض برسالة واضحة */
     const val FORMAT = 1
-    /** أكبر ملف يُقرأ (النسخة الفعلية بضعة كيلوبايتات) */
+    /** أكبر ملف يُقرأ (النسخة الفعلية بضعة كيلوبايتات، وأقصاها بالتدبّرات دون 900 كيلوبايت: NoteStore.MAX_TOTAL) */
     const val MAX_BYTES = 2 * 1024 * 1024
 
     /**
@@ -207,6 +208,7 @@ object Backup {
         AppSettings.reload()
         QuranPrefs.reload()
         QuranProgress.reload()
+        AyahNotes.reload()
         Tasbih.reload()
         // الصيام وسجل الصلاة وركن الأطفال: حالاتها في الذاكرة تُقرأ من المستعاد
         Fasting.reload()

@@ -483,6 +483,30 @@ interface Strings {
     val prevSurah: String               // "Previous surah"
     val nextSurah: String               // "Next surah"
     val noBookmarks: String             // "No saved ayahs yet. Open an ayah and tap the bookmark to save it."
+    val noteAction: String             // ayah action and the note's name on a button: write a personal reflection on the ayah: "Reflect"
+    val myNotes: String                // screen and guide card: the user's own reflections on ayahs: "My reflections"
+    val myNotesSub: String             // subtitle of that screen: what the user pondered in the ayahs, private to them
+    val notePlaceholder: String        // empty text field in the editor: "What did you reflect on in this ayah?"
+    val noteSaving: String             // autosave state while typing: "Saving…"
+    val noteSaved: String              // autosave state: "Saved"
+    val noteFull: String               // the storage for reflections is full: shorten the text or delete an earlier one
+    val noteDeleteQ: String            // confirmation title: "Delete this reflection?"
+    val noteDeleteBody: String         // confirmation text: it can't be recovered
+    val noteDeleted: String            // toast: "Reflection deleted"
+    /** note colour tags in NoteColor order: no colour, green, blue, rose, violet */
+    val noteColors: List<String>
+    val noteColorLabel: String         // label of the colour tags: "Color"
+    val noteShareLabel: String         // in shared text, above what the user wrote (a personal reflection, not tafsir): "My reflection:"
+    val noteSearchHint: String         // search field: "Search your reflections"
+    val noteSortRecent: String         // sort option: "Most recent"
+    val noteSortMushaf: String         // sort option: "Mushaf order"
+    val noteAllColors: String          // colour filter: "All"
+    val noteEmpty: String              // nothing written yet: "No reflections yet"
+    val noteEmptyHint: String          // how to write one: long-press an ayah and choose noteAction (quote its exact text)
+    val noteNoMatch: String            // search or filter found nothing: "No matching reflections"
+    val noteEdit: String               // accessibility: "Edit reflection"
+    val noteOnAyah: String             // read by screen readers on an ayah with a note: "You wrote a reflection on this ayah"
+    val savedAyahs: String             // heading in the Saved tab above the bookmarked ayahs: "Saved ayahs"
     val quranLoading: String            // "Opening the Mushaf…"
     /** "Hizb 9" */
     fun hizbName(n: Int): String
@@ -683,6 +707,7 @@ interface Strings {
     val guideKhatmaDesc: String        // a khatma plan splits the Quran into a daily portion and tracks the streak
     val guideMemorizeTitle: String     // guide card: "Memorization mode"
     val guideMemorizeDesc: String      // ayahs are hidden to recite from memory; tap one to check it
+    val guideNotesDesc: String         // guide card under myNotes: write what you ponder in an ayah, in a color you choose, and return to it
     val guideHadithTitle: String       // guide card: "Hadith of the day"
     val guideHadithDesc: String        // an authentic hadith every day with its explanation and lessons
     val guideCalcTitle: String         // guide card: "Zakat, inheritance & calculators"
