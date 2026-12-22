@@ -149,8 +149,15 @@ if [ "${ONLY:-}" = "v254" ]; then
   shot prayerlog log-10-dark
   shot prayerlog log-11-en en
   adb shell cmd uimode night no || true; sleep 2
-  WAIT=12 shot "surah/67?ayah=2&from=row" notes-01-list
-  shot quran notes-02-quran; tap_text "المحفوظة"; sleep 4; cap notes-03-saved
+  shot reflections notes-01-empty
+  WAIT=12 shot "surah/67?ayah=2&from=note" notes-02-editor
+  # الكتابة: adb لا يكتب العربية، فيكفي نص لاتيني لحفظ التدبّر ورؤية علامته
+  adb shell input tap 540 1150; sleep 2; adb shell input text "Life%sand%sdeath%sare%sa%stest%sof%sdeeds"; sleep 3; cap notes-03-typed
+  adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 3; cap notes-04-mark
+  shot reflections notes-05-all
+  WAIT=14 shot "surah/67" notes-06-mushaf
+  WAIT=12 shot "surah/67?ayah=2&from=tafsir" notes-07-tafsir-night ar emerald night
+  shot quran notes-08-quran; tap_text "المحفوظة"; sleep 4; cap notes-08-saved
   shot guide guide-01
   adb logcat -d -b crash > "$OUT/logcat-crash.txt" || true
   exit 0
