@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.graphics.Canvas
 import com.osatks.mizan.platform.Lock
 import com.osatks.mizan.platform.locked
+import com.osatks.mizan.quran.AyahNotes
 import com.osatks.mizan.quran.QuranData
 import com.osatks.mizan.quran.QuranMeta
 import com.osatks.mizan.quran.arabicDigits
@@ -301,8 +302,8 @@ internal fun layoutPage(blocks: List<MBlock>, width: Float, height: Float, minSi
 /** علامة نهاية الآية وحدها؛ رقمها يُرسم داخلها بأنفسنا ولا نعتمد على تركيب الخط (لا يجمعهما كل إصدار من أندرويد) */
 internal const val AYAH_END = "\u06DD"
 // مركز الحلقة في خط المصحف نسبةً إلى المقاس: أفقياً من بدايتها، وعمودياً فوق خط الأساس
-private const val RING_CX = 0.64f
-private const val RING_CY = 0.166f
+internal const val RING_CX = 0.64f
+internal const val RING_CY = 0.166f
 
 /** يرسم ۝ عند left على خط الأساس، وفي وسطها تماماً رقم الآية بالأرقام المشرقية */
 internal fun drawAyahEnd(nc: Canvas, paint: GlyphPaint, ayah: Int, left: Float, baseline: Float, size: Float, ringColor: Int, numColor: Int) {
@@ -429,7 +430,7 @@ private fun bannerTitle(paint: GlyphPaint, row: BannerRow, textSize: Float, widt
 }
 
 /** خط الأساس داخل الصف: وسط ما بين أعلى التشكيل (نحو 1.0) وأسفله (نحو -0.5) */
-private fun baseline(top: Float, h: Float, size: Float) = top + h / 2 + size * 0.27f
+internal fun baseline(top: Float, h: Float, size: Float) = top + h / 2 + size * 0.27f
 
 /**
  * نص صفحة المصحف مرسوماً دفعة واحدة على Canvas: أخف بكثير من عنصر لكل كلمة، فيبقى تقليب الصفحات سلساً.
@@ -532,6 +533,9 @@ fun MushafCanvas(
         val paint = remember { mushafPaint() }
         // علامات الآيات وترويسات السور في مصحف المدينة بلون التطبيق
         val accent = androidx.compose.material3.MaterialTheme.colorScheme.primary
+        // الآيات التي كتب عليها القارئ تدبّراً: قلب علامتها بلونه (AyahNoteUi.kt)
+        val book = AyahNotes.book
+        val noteMarks = remember(book, page, p) { pageNoteMarks(book, page, p) }
         // ثلاثي الأبعاد: الكلمات فوق الورقة تتحرك مع ميل الجهاز، وظلها على الورقة يظهر مع الحركة ويتحرك عكسها
         val depth = isDepthTone(com.osatks.mizan.quran.QuranPrefs.tone)
         val tilt = rememberDeviceTilt(depth)
@@ -594,6 +598,7 @@ fun MushafCanvas(
                 .drawBehind {
                     band(l, previous, p.select, 1f - swap.value)
                     band(l, shown, p.select, swap.value)
+                    drawNoteMarks(l, noteMarks, paint, qp)
                     if (interactive) { val a = pressA.value; if (a > 0.01f) band(l, pressed.intValue, p.press, a) }
                 }
                 // ...والنص في طبقة فوقها تُسجَّل مرة واحدة ولا تتأثر بحركة الأشرطة

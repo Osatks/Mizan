@@ -80,6 +80,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.osatks.mizan.i18n.LocalLang
 import com.osatks.mizan.i18n.LocalStrings
+import com.osatks.mizan.quran.AyahNotes
 import com.osatks.mizan.quran.QuranData
 import com.osatks.mizan.quran.QuranMeta
 import com.osatks.mizan.quran.QuranPrefs
@@ -154,7 +155,7 @@ import com.osatks.mizan.ui.gutters
 /**
  * صفحة السورة. عرض المصحف: صفحات مصحف المدينة (604) تُقلَّب يميناً ويساراً، في رأسها السورة والجزء والحزب
  * وفي أسفلها رقم الصفحة، وكل آية تنتهي بعلامة \u06DD برقمها. عرض آية آية: بطاقة لكل آية مع ترجمة المعاني.
- * الضغط المطوّل على أي آية يُظهر خياراتها: التفسير والاستماع والحفظ والنسخ والمشاركة. الصفحة التي يبقى عليها القارئ ثلاث ثوانٍ تُحسب مقروءة في الختمة.
+ * الضغط المطوّل على أي آية يُظهر خياراتها: التفسير والاستماع والتدبّر والحفظ والنسخ والمشاركة. الصفحة التي يبقى عليها القارئ ثلاث ثوانٍ تُحسب مقروءة في الختمة.
  * ومعها التلاوة آية آية، ولون الورق والسطوع للقراءة الليلية، وفي وضع التركيز: تقليب الصفحات بلمس طرفيها،
  * وإخفاء الآيات للحفظ.
  */
@@ -162,6 +163,7 @@ import com.osatks.mizan.ui.gutters
 fun SurahScreen(surah: Int, startAyah: Int, from: String, onBack: () -> Unit, openSurah: (Int) -> Unit, startInFocus: Boolean = false, openLibrary: () -> Unit = {}) {
     QuranPrefs.ensure()
     QuranProgress.ensure()
+    AyahNotes.ensure()
     val s = LocalStrings.current
     val lang = LocalLang.current
     // النص وخط المصحف يُقرآن في الخلفية قبل أول صفحة (إن لم يكونا جاهزين من فهرس المصحف)
@@ -180,6 +182,8 @@ fun SurahScreen(surah: Int, startAyah: Int, from: String, onBack: () -> Unit, op
     var selIdx by rememberSaveable { mutableIntStateOf(if (startAyah > 0 && from != "focus" && from != "page") startIndex else -1) }
     // from=tafsir (آية اليوم في الرئيسية وأداتها): يفتح تفسير الآية مباشرة
     var sheetIdx by remember { mutableStateOf<Int?>(if (from == "tafsir" && startAyah > 0) startIndex else null) }
+    // ورقة الكتابة على آية («تدبّر»)؛ from=note (زر التعديل في «تدبّراتي») يفتحها مع الآية
+    var noteIdx by remember { mutableStateOf<Int?>(if (from == "note" && startAyah > 0) startIndex else null) }
     var listSurah by rememberSaveable { mutableIntStateOf(surah) }
     val list = rememberLazyListState()
     // صفحة واحدة أو صفحتان متقابلتان بحسب النافذة (iPad بالعرض، والشاشة الداخلية لـ iPhone Duo)
@@ -441,6 +445,8 @@ fun SurahScreen(surah: Int, startAyah: Int, from: String, onBack: () -> Unit, op
     }
     // الاستماع: تُفتح إعدادات التلاوة لتبدأ من الآية المختارة
     fun listenFrom(i: Int) { actionIdx = null; sheetIdx = null; selIdx = i; audioSheet = true }
+    // الكتابة على آية: تُغلق ما فُتح لها (الخيارات أو التفسير) وتبقى مظلَّلة خلف الورقة
+    fun writeNote(i: Int) { actionIdx = null; sheetIdx = null; selIdx = i; noteIdx = i }
     // اختيار الصفحة يبدأ من الصفحة الظاهرة (وفي عرض آية آية من صفحة أول آية ظاهرة)
     fun openPagePicker() {
         actionIdx = null
@@ -452,11 +458,11 @@ fun SurahScreen(surah: Int, startAyah: Int, from: String, onBack: () -> Unit, op
     // المشغّل الصغير خارج وضع التركيز يأخذ مكانه أسفل الصفحة فلا يغطي سطورها
     val playerRoom = if (Recitation.active && !focus) 76.dp else 0.dp
     // على الشاشات العريضة: ما يظهر أسفل الشاشة (شريط خيارات الآية والمشغّل والأدوات) يبتعد عن اللوحة الجانبية إن فُتحت
-    val panelRoom = if (window.wide && (sheetIdx != null || audioSheet || displaySheet || pageSheet)) readingPanelWidth() else 0.dp
+    val panelRoom = if (window.wide && (sheetIdx != null || noteIdx != null || audioSheet || displaySheet || pageSheet)) readingPanelWidth() else 0.dp
     // الزجاج العائم في شاشة القراءة (شريط خيارات الآية واللوحات والقوائم) يموّه الصفحة التي تحته وحده؛
     // والصفحة مصدر للتمويه ما دام شيء منها ظاهراً فقط (وقليلاً بعده حتى تكتمل حركة خروجه)، فلا كلفة على التقليب غير ذلك
     val readerHaze = rememberHazeState()
-    val overlays = actionIdx != null || sheetIdx != null || audioSheet || displaySheet || pageSheet
+    val overlays = actionIdx != null || sheetIdx != null || noteIdx != null || audioSheet || displaySheet || pageSheet
     var lingering by remember { mutableStateOf(false) }
     LaunchedEffect(overlays) { if (overlays) lingering = true else { delay(450); lingering = false } }
     // التبديل بين المصحف وعرض آية آية حين يرسم أحدهما النظام نفسه (iOS): شفافية Compose وتكبيره لا يصلان إلى ما يرسمه
@@ -597,7 +603,7 @@ fun SurahScreen(surah: Int, startAyah: Int, from: String, onBack: () -> Unit, op
                 // القائمة من النظام: التمرير والرسم والتظليل واللمس فيها، وما يصل منها كما من LazyColumn
                 NativeAyahListView(
                     ayahs, listSurah, t, trText, translation?.lang?.rtl ?: false, selIdx, size, bottom + playerRoom,
-                    onTap = { tapAyah(it) }, onLongPress = { longPress(it) }, onTafsir = { open(it) },
+                    onTap = { tapAyah(it) }, onLongPress = { longPress(it) }, onTafsir = { open(it) }, onNote = { writeNote(it) },
                     onScrollUp = { if (focus) exitPing++ },
                     onSurah = { n -> listSurah = n; ayahs.go(0, animate = false) },
                     modifier = Modifier.fillMaxSize(),
@@ -633,7 +639,7 @@ fun SurahScreen(surah: Int, startAyah: Int, from: String, onBack: () -> Unit, op
                     items(count, key = { "a${listSurah}_${it + 1}" }) { i ->
                         val a = i + 1
                         val idx = QuranMeta.index(listSurah, a)
-                        AyahItem(listSurah, a, t, trText, translation?.lang?.rtl ?: false, selIdx == idx, size, last = a == count, onLongPress = { longPress(idx) }) { tapAyah(idx) }
+                        AyahItem(listSurah, a, t, trText, translation?.lang?.rtl ?: false, selIdx == idx, size, last = a == count, onLongPress = { longPress(idx) }, onNote = { writeNote(idx) }) { tapAyah(idx) }
                     }
                     item(key = "nav") { SurahNav(listSurah) { n -> listSurah = n; scope.launch { list.scrollToItem(0) } } }
                 }
@@ -747,6 +753,7 @@ fun SurahScreen(surah: Int, startAyah: Int, from: String, onBack: () -> Unit, op
             barIdx, t,
             onTafsir = { open(barIdx) },
             onListen = { listenFrom(barIdx) },
+            onNote = { writeNote(barIdx) },
             onShare = { shareIdx = barIdx; actionIdx = null },
             onClose = { actionIdx = null },
         )
@@ -802,8 +809,15 @@ fun SurahScreen(surah: Int, startAyah: Int, from: String, onBack: () -> Unit, op
                 },
                 onLibrary = { sheetIdx = null; openLibrary() },
                 onListen = { a -> listenFrom(QuranMeta.index(sn, a)) },
+                onNote = { a -> writeNote(QuranMeta.index(sn, a)) },
             )
         }
+    }
+    // الكتابة على الآية: ورقة على ورق المصحف نفسه تعلو مع لوحة المفاتيح
+    var noteShown by remember { mutableIntStateOf(0) }
+    noteIdx?.let { noteShown = it }
+    ReadingPanel(noteIdx != null && t != null, onDismiss = { noteIdx = null }, tall = true) {
+        if (t != null) AyahNoteContent(noteShown, t, onDone = { noteIdx = null })
     }
     }
     }
@@ -964,9 +978,10 @@ private suspend fun PointerInputScope.edgeTaps(left: Boolean = true, right: Bool
 @Composable
 private fun AyahItem(
     surah: Int, ayah: Int, text: Array<String>, translation: Array<String>?, trRtl: Boolean,
-    selected: Boolean, size: Int, last: Boolean, onLongPress: () -> Unit = {}, onTap: () -> Unit,
+    selected: Boolean, size: Int, last: Boolean, onLongPress: () -> Unit = {}, onNote: () -> Unit = {}, onTap: () -> Unit,
 ) {
     val p = mushafPalette()
+    val s = LocalStrings.current
     val index = QuranMeta.index(surah, ayah)
     val bg by animateColorAsState(if (selected) p.select else Color.Transparent, tween(Motion.MEDIUM), label = "ayah")
     val body = remember(index, text, p) {
@@ -982,8 +997,17 @@ private fun AyahItem(
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            if (QuranPrefs.isBookmarked(index)) {
-                Icon(Icons.Filled.Bookmark, null, tint = p.goldDeep, modifier = Modifier.size(18.dp).align(Alignment.End))
+            val marked = QuranPrefs.isBookmarked(index)
+            val note = AyahNotes.mark(index)
+            if (marked || note != null) {
+                Row(Modifier.align(Alignment.End), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    // علامة التدبّر بلونه؛ لمسها يفتحه
+                    if (note != null) Box(
+                        Modifier.size(32.dp).clip(CircleShape).clickable(onClickLabel = s.noteEdit, role = Role.Button, onClick = onNote),
+                        contentAlignment = Alignment.Center,
+                    ) { Icon(NoteIcon, s.noteOnAyah, tint = noteColor(note, p), modifier = Modifier.size(19.dp)) }
+                    if (marked) Icon(Icons.Filled.Bookmark, null, tint = p.goldDeep, modifier = Modifier.size(18.dp))
+                }
             }
             Text(body, Modifier.fillMaxWidth(), style = quranStyle(size), color = p.ink, inlineContent = ayahEndContent(size.sp, p.marker, p.ink))
             if (translation != null) {

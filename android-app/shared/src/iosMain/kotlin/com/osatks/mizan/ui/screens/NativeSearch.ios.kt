@@ -91,6 +91,7 @@ private fun hex(c: Color): String = "#" + (c.toArgb().toLong() and 0xFFFFFFFFL).
 private fun hitIcon(id: String): String = when {
     id.startsWith("t-") -> id.removePrefix("t-")
     id.startsWith("q-") || id.startsWith("v-") -> "quran"
+    id.startsWith("n-") -> "note"
     id.startsWith("p-") || id == "s-24h" -> "time"
     id.startsWith("c-") -> "city"
     id.startsWith("e-") -> "event"

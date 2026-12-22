@@ -52,6 +52,8 @@ internal object GuideTour {
                 Feature("tafsirs", "tafsirs"),
                 Feature("khatma", "quran"),
                 Feature("memorize", "quran"),
+                // «تدبّراتي»: القائمة الفارغة تشرح كيف يُكتب أول تدبّر
+                Feature("reflections", "reflections", new = true),
             )
         ),
         Section(
@@ -124,6 +126,7 @@ internal fun Strings.guideTitle(key: String, ios: Boolean): String = when (key) 
     "tafsirs" -> tafsirLibrary
     "khatma" -> guideKhatmaTitle
     "memorize" -> guideMemorizeTitle
+    "reflections" -> myNotes
     "hadith" -> guideHadithTitle
     "calculators" -> guideCalcTitle
     "widgets" -> if (ios) guideWidgetsIosTitle else guideWidgetsTitle
@@ -143,6 +146,7 @@ internal fun Strings.guideDesc(key: String, ios: Boolean): String = when (key) {
     "tafsirs" -> guideTafsirDesc
     "khatma" -> guideKhatmaDesc
     "memorize" -> guideMemorizeDesc
+    "reflections" -> guideNotesDesc
     "hadith" -> guideHadithDesc
     "calculators" -> guideCalcDesc
     "widgets" -> if (ios) guideWidgetsIosDesc else guideWidgetsDesc

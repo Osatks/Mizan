@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.material3.LocalContentColor
 import com.osatks.mizan.i18n.LocalStrings
 import com.osatks.mizan.platform.Platform
+import com.osatks.mizan.quran.AyahNotes
 import com.osatks.mizan.quran.QuranData
 import com.osatks.mizan.quran.QuranMeta
 import com.osatks.mizan.quran.QuranPrefs
@@ -62,16 +63,18 @@ import com.osatks.mizan.ui.theme.Gold
 
 /**
  * شريط خيارات الآية: يظهر أسفل الشاشة بالضغط المطوّل على آية، وفيه كل ما يُفعل بها:
- * التفسير، والاستماع منها، والحفظ، والنسخ، والمشاركة.
+ * التفسير، والاستماع منها، والتدبّر، والحفظ، والنسخ، والمشاركة.
  */
 @Composable
-internal actual fun AyahActionBar(index: Int, text: Array<String>, onTafsir: () -> Unit, onListen: () -> Unit, onShare: () -> Unit, onClose: () -> Unit) {
+internal actual fun AyahActionBar(
+    index: Int, text: Array<String>, onTafsir: () -> Unit, onListen: () -> Unit, onNote: () -> Unit, onShare: () -> Unit, onClose: () -> Unit,
+) {
     val s = LocalStrings.current
     val clipboard = LocalClipboardManager.current
     val (surah, ayah) = QuranMeta.locate(index)
     val ref = s.surahAyah(s.surahName(surah), ayah)
     val ayahText = QuranData.withoutBismillah(text, index)
-    // كبسولة زجاجية عائمة فوق الصفحة (تموّه ما تحتها وحدها)؛ زوايا الأزرار متّحدة المركز معها (30 − 6 = 24)
+    // كبسولة زجاجية عائمة فوق الصفحة (تموّه ما تحتها وحدها)
     val shape = RoundedCornerShape(BarRadius)
     Column(
         Modifier.fillMaxWidth()
@@ -90,6 +93,8 @@ internal actual fun AyahActionBar(index: Int, text: Array<String>, onTafsir: () 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Action(Icons.AutoMirrored.Filled.MenuBook, s.tafsirTitle, primary = true, onClick = onTafsir)
                 Action(Icons.Filled.PlayArrow, s.listen, primary = true, onClick = onListen)
+                // الكتابة على الآية؛ الأيقونة بلون ما كُتب عليها من قبل
+                Action(NoteIcon, s.noteAction, tint = AyahNotes.mark(index)?.let { noteColor(it, glassTone() == GlassTone.Dark) }, onClick = onNote)
                 val marked = QuranPrefs.isBookmarked(index)
                 Action(
                     if (marked) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder,
@@ -112,13 +117,16 @@ private val BarRadius = 30.dp
 
 private val BarPad = 6.dp
 
+/** زوايا الخيار الواحد: أصغر من زوايا الشريط، فالخيارات الستة ضيقة على الهاتف الصغير وزاوية كبيرة تقصّ طرفي اسمها */
+private val TileRadius = 12.dp
+
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.Action(
     icon: ImageVector, label: String, primary: Boolean = false, tint: Color? = null, onClick: () -> Unit,
 ) {
     val src = remember { MutableInteractionSource() }
     Column(
-        Modifier.weight(1f).squish(src).clip(RoundedCornerShape(BarRadius - BarPad))
+        Modifier.weight(1f).squish(src).clip(RoundedCornerShape(TileRadius))
             .clickable(interactionSource = src, indication = if (IsIos) null else ripple(), onClick = onClick).padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -133,6 +141,6 @@ private fun androidx.compose.foundation.layout.RowScope.Action(
         }
         // الأسماء الطويلة («Поделиться»، «Enregistrer») تصغر قليلاً لتتسع في عرض الشاشة الخارجية لـ iPhone Duo
         val color = LocalContentColor.current
-        com.osatks.mizan.ui.FitLabel(label, { color }, MaterialTheme.typography.labelMedium.copy(textAlign = TextAlign.Center), 9.sp, Modifier.padding(horizontal = 2.dp))
+        com.osatks.mizan.ui.FitLabel(label, { color }, MaterialTheme.typography.labelMedium.copy(textAlign = TextAlign.Center, letterSpacing = 0.sp), 8.sp, Modifier.padding(horizontal = 1.dp))
     }
 }

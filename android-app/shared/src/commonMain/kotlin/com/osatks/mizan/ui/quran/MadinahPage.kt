@@ -98,7 +98,7 @@ internal fun madinahPaints(font: String): MadinahPaints? {
 }
 
 /** خط أساس السطر: حروف خطوط المجمع بين -0.6 و 1.2 من المقاس، فوسطها فوق الخط بـ 0.3 */
-private fun qBaseline(top: Float, h: Float, size: Float) = top + h / 2 + size * 0.3f
+internal fun qBaseline(top: Float, h: Float, size: Float) = top + h / 2 + size * 0.3f
 
 /**
  * يرسم صفحة مصحف المدينة: الترويسة (إطار المجمع واسم السورة) والبسملة بلون التطبيق وحبر المصحف،

@@ -6,6 +6,7 @@ import androidx.compose.ui.Modifier
 import com.osatks.mizan.ui.quran.IosDownloadsScreen
 import com.osatks.mizan.ui.quran.IosTafsirLibraryScreen
 import com.osatks.mizan.ui.quran.NativeQuranView
+import com.osatks.mizan.ui.quran.NativeReflectionsView
 import com.osatks.mizan.ui.screens.IosAdhanScreen
 import com.osatks.mizan.ui.screens.IosAdhkarScreen
 import com.osatks.mizan.ui.screens.IosAgeScreen
@@ -52,6 +53,8 @@ internal actual fun PlatformRoute(route: String, app: AppNav, open: (String) -> 
         "tafsirs" -> IosTafsirLibraryScreen(back)
         // التنزيلات: شاشة مكتبة التفاسير نفسها ببيانات ما نُزّل وما يُنزَّل
         "downloads" -> IosDownloadsScreen(back)
+        // ما كتبه القارئ من تدبّر على الآيات (من قسم «المحفوظة» في فهرس المصحف)
+        "reflections" -> NativeReflectionsView(open, back, Modifier.fillMaxSize())
         // دليل التطبيق: جولة في الميزات بأزرار «جرّبها» تفتح شاشاتها (الرسم في Swift)
         "guide" -> IosGuide(open, back)
         "adhan" -> IosAdhanScreen(back)

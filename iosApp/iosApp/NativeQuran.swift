@@ -9,6 +9,8 @@ import Shared
 enum NativeQuranScreen {
     static func install() {
         NativeQuran.shared.attach { session in QuranTabHostController(session: session) }
+        // و«تدبّراتي» التي تُفتح من قسم «المحفوظة» (NativeNotes.swift)
+        NativeReflectionsScreen.install()
     }
 }
 
@@ -71,6 +73,9 @@ struct QuranTabState: Decodable {
         let ayahTitle: String?
         let busy: Bool
         let ayahs: [Hit]
+        /// تدبّرات القارئ التي فيها كلمات البحث
+        let notesTitle: String
+        let notes: [ReflectionItem]
         let none: String?
     }
     struct Extra: Decodable { let secondary, tertiary, surfaceVariant, secondaryContainer, onSecondaryContainer, onPrimary: String }
@@ -85,6 +90,9 @@ struct QuranTabState: Decodable {
     let surahs: [Surah]
     let juz: [Juz]
     let marks: [Hit]
+    let savedTitle: String
+    /// مدخل «تدبّراتي» في قسم «المحفوظة»
+    let notes: ReflectionsEntry
     /// قسم «الصفحات»: بيانات اختيار الصفحة (ما دام القسم ظاهراً فقط)
     let picker: PagePickerData?
     let search: Search?
@@ -273,6 +281,9 @@ struct QuranTabView: View {
                 QuranTabJuzRow(j: j, p: p, x: x) { model.open(j.route) }
             }
         case "saved":
+            // تدبّرات القارئ أولاً، ثم الآيات المحفوظة
+            ReflectionsEntryCard(e: s.notes, p: p) { model.open(s.notes.route) }
+            QuranTabGroupTitle(text: s.savedTitle, p: p)
             if s.marks.isEmpty {
                 QuranTabNote(text: s.noMarks, p: p)
             } else {
@@ -297,6 +308,13 @@ struct QuranTabView: View {
             QuranTabGroupTitle(text: r.surahTitle, p: p)
             QuranTabCells(items: found, two: s.wide) { sr in
                 QuranTabSurahRow(sr: sr, arabicUi: s.arabicUi, p: p, x: x) { model.open(sr.route) }
+            }
+        }
+        if !r.notes.isEmpty {
+            QuranTabGroupTitle(text: r.notesTitle, p: p)
+            QuranTabCells(items: r.notes, two: s.wide) { n in
+                ReflectionCard(n: n, p: p, editLabel: s.notes.edit) { model.open($0) }
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         if r.busy {
@@ -462,8 +480,8 @@ private struct QuranTabGlassBar: View {
 
 // MARK: - البحث والأقسام
 
-/// حقل البحث: النص يذهب إلى Kotlin فيبحث ويعيد نشر النتائج
-private struct QuranTabSearchField: View {
+/// حقل البحث (هنا وفي «تدبّراتي»): النص يذهب إلى Kotlin فيبحث ويعيد نشر النتائج
+struct QuranTabSearchField: View {
     @Binding var text: String
     let hint: String
     let clear: String

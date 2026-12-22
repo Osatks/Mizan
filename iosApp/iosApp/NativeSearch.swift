@@ -92,6 +92,7 @@ private func searchPageSymbol(_ key: String) -> String {
     case "prayerlog": return "checkmark.circle.fill"
     case "kids": return kidsSymbol()
     case "quran": return "book.fill"
+    case "note": return "square.and.pencil"
     case "time": return "clock"
     case "city": return "building.2.fill"
     case "event": return "calendar"

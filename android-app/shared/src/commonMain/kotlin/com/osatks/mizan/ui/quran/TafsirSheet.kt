@@ -14,6 +14,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -33,6 +35,7 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material.icons.filled.PlayArrow
@@ -49,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.withStyle
@@ -60,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.osatks.mizan.i18n.LocalLang
 import com.osatks.mizan.i18n.LocalStrings
+import com.osatks.mizan.quran.AyahNotes
 import com.osatks.mizan.quran.QuranData
 import com.osatks.mizan.quran.QuranMeta
 import com.osatks.mizan.quran.QuranPrefs
@@ -75,11 +80,31 @@ import com.osatks.mizan.ui.theme.Gold
  * على iPad، وورقة النظام في iPhone (NativeQuranSheets.kt)
  */
 @Composable
-expect fun TafsirContent(surah: Int, ayah: Int, text: Array<String>, onAyah: (Int) -> Unit, onLibrary: () -> Unit = {}, onListen: ((Int) -> Unit)? = null)
+expect fun TafsirContent(
+    surah: Int, ayah: Int, text: Array<String>, onAyah: (Int) -> Unit, onLibrary: () -> Unit = {}, onListen: ((Int) -> Unit)? = null,
+    onNote: ((Int) -> Unit)? = null,
+)
 
-/** التفسير بـ Compose: نص الآية، واختيار المصدر، والانتقال إلى الآية السابقة والتالية، مع الحفظ والنسخ والمشاركة */
+/**
+ * ألوان ما يُكتب على ورق القارئ: إن خالف الورق مظهر التطبيق (ورق ليلي في المظهر الفاتح والعكس) فالألوان ألوان المظهر
+ * الموافق للورق، وإلا كُتب حبر داكن على ورق داكن فلا يُقرأ
+ */
 @Composable
-internal fun TafsirBody(surah: Int, ayah: Int, text: Array<String>, onAyah: (Int) -> Unit, onLibrary: () -> Unit, onListen: ((Int) -> Unit)?) {
+internal fun PaperTheme(content: @Composable () -> Unit) {
+    val night = mushafPalette().paper.luminance() < .4f
+    if (night == com.osatks.mizan.ui.theme.LocalDark.current) return content()
+    val cs = com.osatks.mizan.ui.theme.schemeFor(com.osatks.mizan.ui.theme.LocalAccent.current, night)
+    MaterialTheme(cs, MaterialTheme.shapes, MaterialTheme.typography) {
+        androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides cs.onSurface, content = content)
+    }
+}
+
+/** التفسير بـ Compose: نص الآية، واختيار المصدر، والانتقال إلى الآية السابقة والتالية، مع الحفظ والنسخ والمشاركة والتدبّر */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun TafsirBody(
+    surah: Int, ayah: Int, text: Array<String>, onAyah: (Int) -> Unit, onLibrary: () -> Unit, onListen: ((Int) -> Unit)?, onNote: ((Int) -> Unit)?,
+) {
     val s = LocalStrings.current
     val lang = LocalLang.current
     val clipboard = LocalClipboardManager.current
@@ -153,11 +178,27 @@ internal fun TafsirBody(surah: Int, ayah: Int, text: Array<String>, onAyah: (Int
                     Modifier.fillMaxWidth(), style = quranStyle(24), color = mp.ink, inlineContent = ayahEndContent(24.sp, mp.marker, mp.ink)
                 )
             }
-            // الاستماع: تبدأ التلاوة من هذه الآية وتستمر بعدها
-            if (onListen != null) FilledTonalButton(onClick = { onListen(ayah) }) {
-                Icon(Icons.Filled.PlayArrow, null, Modifier.size(20.dp))
-                Spacer(Modifier.size(6.dp))
-                Text(s.listenFromHere, maxLines = 1)
+            // الاستماع: تبدأ التلاوة من هذه الآية وتستمر بعدها؛ والتدبّر: ورقة الكتابة عليها
+            if (onListen != null || onNote != null) FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp), itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (onListen != null) FilledTonalButton(onClick = { onListen(ayah) }) {
+                    Icon(Icons.Filled.PlayArrow, null, Modifier.size(20.dp))
+                    Spacer(Modifier.size(6.dp))
+                    Text(s.listenFromHere, maxLines = 1)
+                }
+                if (onNote != null) {
+                    val mark = AyahNotes.mark(index)
+                    val paper = mushafPalette()
+                    OutlinedButton(onClick = { onNote(ayah) }, colors = ButtonDefaults.outlinedButtonColors(contentColor = paperAccent(paper))) {
+                        Icon(
+                            NoteIcon, null, Modifier.size(20.dp),
+                            tint = if (mark == null) paperAccent(paper) else noteColor(mark, paper),
+                        )
+                        Spacer(Modifier.size(6.dp))
+                        Text(s.noteAction, maxLines = 1)
+                    }
+                }
             }
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)

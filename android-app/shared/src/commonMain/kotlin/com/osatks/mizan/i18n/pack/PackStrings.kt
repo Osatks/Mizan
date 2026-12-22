@@ -515,6 +515,29 @@ class PackStrings(private val pack: LangPack) : Strings {
     override val prevSurah: String by lazy { s("prevSurah") ?: En.prevSurah }
     override val nextSurah: String by lazy { s("nextSurah") ?: En.nextSurah }
     override val noBookmarks: String by lazy { s("noBookmarks") ?: En.noBookmarks }
+    override val noteAction: String by lazy { s("noteAction") ?: En.noteAction }
+    override val myNotes: String by lazy { s("myNotes") ?: En.myNotes }
+    override val myNotesSub: String by lazy { s("myNotesSub") ?: En.myNotesSub }
+    override val notePlaceholder: String by lazy { s("notePlaceholder") ?: En.notePlaceholder }
+    override val noteSaving: String by lazy { s("noteSaving") ?: En.noteSaving }
+    override val noteSaved: String by lazy { s("noteSaved") ?: En.noteSaved }
+    override val noteFull: String by lazy { s("noteFull") ?: En.noteFull }
+    override val noteDeleteQ: String by lazy { s("noteDeleteQ") ?: En.noteDeleteQ }
+    override val noteDeleteBody: String by lazy { s("noteDeleteBody") ?: En.noteDeleteBody }
+    override val noteDeleted: String by lazy { s("noteDeleted") ?: En.noteDeleted }
+    override val noteColors: List<String> by lazy { list("noteColors", En.noteColors) }
+    override val noteColorLabel: String by lazy { s("noteColorLabel") ?: En.noteColorLabel }
+    override val noteShareLabel: String by lazy { s("noteShareLabel") ?: En.noteShareLabel }
+    override val noteSearchHint: String by lazy { s("noteSearchHint") ?: En.noteSearchHint }
+    override val noteSortRecent: String by lazy { s("noteSortRecent") ?: En.noteSortRecent }
+    override val noteSortMushaf: String by lazy { s("noteSortMushaf") ?: En.noteSortMushaf }
+    override val noteAllColors: String by lazy { s("noteAllColors") ?: En.noteAllColors }
+    override val noteEmpty: String by lazy { s("noteEmpty") ?: En.noteEmpty }
+    override val noteEmptyHint: String by lazy { s("noteEmptyHint") ?: En.noteEmptyHint }
+    override val noteNoMatch: String by lazy { s("noteNoMatch") ?: En.noteNoMatch }
+    override val noteEdit: String by lazy { s("noteEdit") ?: En.noteEdit }
+    override val noteOnAyah: String by lazy { s("noteOnAyah") ?: En.noteOnAyah }
+    override val savedAyahs: String by lazy { s("savedAyahs") ?: En.savedAyahs }
     override val quranLoading: String by lazy { s("quranLoading") ?: En.quranLoading }
     override fun hizbName(n: Int): String = f("hizbName", "n" to n) ?: En.hizbName(n)
     override val khatmaTitle: String by lazy { s("khatmaTitle") ?: En.khatmaTitle }
@@ -711,6 +734,7 @@ class PackStrings(private val pack: LangPack) : Strings {
     override val guideKhatmaDesc: String by lazy { s("guideKhatmaDesc") ?: En.guideKhatmaDesc }
     override val guideMemorizeTitle: String by lazy { s("guideMemorizeTitle") ?: En.guideMemorizeTitle }
     override val guideMemorizeDesc: String by lazy { s("guideMemorizeDesc") ?: En.guideMemorizeDesc }
+    override val guideNotesDesc: String by lazy { s("guideNotesDesc") ?: En.guideNotesDesc }
     override val guideHadithTitle: String by lazy { s("guideHadithTitle") ?: En.guideHadithTitle }
     override val guideHadithDesc: String by lazy { s("guideHadithDesc") ?: En.guideHadithDesc }
     override val guideCalcTitle: String by lazy { s("guideCalcTitle") ?: En.guideCalcTitle }

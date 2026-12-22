@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -67,19 +68,22 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
- * شريط خيارات الآية: يظهر بالضغط المطوّل على آية، وفيه كل ما يُفعل بها: التفسير، والاستماع منها، والحفظ، والنسخ،
+ * شريط خيارات الآية: يظهر بالضغط المطوّل على آية، وفيه كل ما يُفعل بها: التفسير، والاستماع منها، والتدبّر، والحفظ، والنسخ،
  * والمشاركة. في أندرويد كبسولة زجاجية عائمة (AyahActions.android.kt)، وفي iOS ورقة النظام القصيرة (NativeQuranSheets.kt)
  */
 @Composable
-internal expect fun AyahActionBar(index: Int, text: Array<String>, onTafsir: () -> Unit, onListen: () -> Unit, onShare: () -> Unit, onClose: () -> Unit)
+internal expect fun AyahActionBar(
+    index: Int, text: Array<String>, onTafsir: () -> Unit, onListen: () -> Unit, onNote: () -> Unit, onShare: () -> Unit, onClose: () -> Unit,
+)
 
 
 /**
  * لوحة داخل شاشة القراءة نفسها (لا نافذة منفصلة) للتفسير وإعدادات التلاوة والعرض، فتبقى الصفحة خلفها ثابتة كما هي.
- * تُغلق بلمس الخلفية أو بسحبها إلى الأسفل أو بزر الرجوع. [paper]: بلون ورق المصحف (للتفسير).
+ * تُغلق بلمس الخلفية أو بسحبها إلى الأسفل أو بزر الرجوع. [paper]: بلون ورق المصحف (للتفسير)، و[tall]: تعلو حتى شريط
+ * الحالة (ورقة الكتابة فوق لوحة المفاتيح).
  */
 @Composable
-internal fun BoxScope.ReadingPanel(visible: Boolean, onDismiss: () -> Unit, paper: Boolean = true, content: @Composable () -> Unit) {
+internal fun BoxScope.ReadingPanel(visible: Boolean, onDismiss: () -> Unit, paper: Boolean = true, tall: Boolean = false, content: @Composable () -> Unit) {
     BackHandler(enabled = visible) { onDismiss() }
     // في iOS قد يعرض المحتوى ورقة النظام بدل اللوحة (التفسير والمشاركة): فتخفي اللوحة زجاجها وستارها ولمسها،
     // ويبقى المحتوى في مكانه من التركيب نفسه حتى لا تُغلق الورقة وتُفتح من جديد
@@ -109,7 +113,9 @@ internal fun BoxScope.ReadingPanel(visible: Boolean, onDismiss: () -> Unit, pape
         LaunchedEffect(Unit) { drag.snapTo(0f) }
         val shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
         Box(
-            Modifier.fillMaxWidth().heightIn(max = 640.dp).offset { IntOffset(0, drag.value.roundToInt()) }
+            Modifier.fillMaxWidth()
+                .then(if (tall) Modifier.windowInsetsPadding(WindowInsets.statusBars) else Modifier.heightIn(max = 640.dp))
+                .offset { IntOffset(0, drag.value.roundToInt()) }
                 .then(
                     if (native) Modifier
                     else Modifier.floatingGlass(LocalAppHaze.current, shape, panelMaterial(paper), elevation = 16.dp)

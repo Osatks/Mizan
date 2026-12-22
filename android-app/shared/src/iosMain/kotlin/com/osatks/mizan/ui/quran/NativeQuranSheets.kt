@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
@@ -18,6 +19,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.Layout
@@ -39,6 +41,10 @@ import com.osatks.mizan.i18n.pack.Json
 import com.osatks.mizan.platform.Fs
 import com.osatks.mizan.platform.Platform
 import com.osatks.mizan.platform.encodePng
+import com.osatks.mizan.quran.AyahNotes
+import com.osatks.mizan.quran.DraftStatus
+import com.osatks.mizan.quran.NoteColor
+import com.osatks.mizan.quran.NoteDraft
 import com.osatks.mizan.quran.QuranData
 import com.osatks.mizan.quran.QuranMeta
 import com.osatks.mizan.quran.QuranPages
@@ -47,6 +53,7 @@ import com.osatks.mizan.quran.QuranProgress
 import com.osatks.mizan.quran.Sources
 import com.osatks.mizan.quran.TafsirEntry
 import com.osatks.mizan.quran.arabicDigits
+import com.osatks.mizan.quran.noteShareText
 import com.osatks.mizan.ui.screens.NativeSheetHost
 import com.osatks.mizan.ui.shareText
 import com.osatks.mizan.ui.theme.BrandGreen
@@ -57,6 +64,7 @@ import com.osatks.mizan.ui.theme.LocalAccent
 import com.osatks.mizan.ui.theme.LocalDark
 import com.osatks.mizan.ui.theme.recolor
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.SideEffect
 import com.osatks.mizan.ui.LocalWindowLayout
@@ -64,7 +72,7 @@ import platform.UIKit.UIAccessibilityIsReduceMotionEnabled
 
 /*
  * أوراق القرآن من النظام في iOS (iosApp/iosApp/NativeQuranSheets.swift و NativeShareSheet.swift عبر NativeSheetHost):
- * التفسير ("tafsir")، وخيارات الآية ("ayahActions")، ومشاركة الآية والقصة صورةً ("shareCard")، واختيار الصفحة ("pagePicker").
+ * التفسير ("tafsir")، وخيارات الآية ("ayahActions")، والكتابة على الآية ("ayahNote")، ومشاركة الآية والقصة صورةً ("shareCard")، واختيار الصفحة ("pagePicker").
  * المنطق كله والنصوص هنا كما في أوراق Compose نفسها؛ و Swift يرسم الحالة ويعيد اللمسات.
  */
 
@@ -86,6 +94,22 @@ private fun quranSheetTheme(): Map<String, Any?> {
         ),
         "onPrimary" to hex(cs.onPrimary), "secondary" to hex(cs.secondary),
     )
+}
+
+/**
+ * ألوان ورقة تُكتب على ورق القارئ [mp]: إن خالف الورق مظهر التطبيق (ورق ليلي في المظهر الفاتح والعكس) فالنصوص والأيقونات
+ * والمظهر من الورق، فلا يُكتب حبر داكن على ورق داكن (OnPaper في أندرويد)
+ */
+@Composable
+private fun paperSheetTheme(mp: MushafPalette): Map<String, Any?> {
+    val base = quranSheetTheme()
+    val night = mp.paper.luminance() < .4f
+    if (night == LocalDark.current) return base
+    val c = (base["c"] as Map<*, *>).entries.associate { (k, v) -> k.toString() to v } + mapOf(
+        "onSurface" to hex(mp.ink), "onSurfaceVariant" to hex(mp.muted), "primary" to hex(mp.goldDeep),
+        "surface" to hex(mp.fill), "background" to hex(mp.paper), "outlineVariant" to hex(mp.gold.copy(alpha = .4f)),
+    )
+    return base + mapOf("dark" to night, "c" to c)
 }
 
 // ---------- التفسير ----------
@@ -110,7 +134,7 @@ private fun quotedSegments(text: String): List<Map<String, Any?>> {
 @Composable
 internal fun NativeTafsirSheet(
     surah: Int, ayah: Int, text: Array<String>, onAyah: (Int) -> Unit, onLibrary: () -> Unit,
-    onListen: ((Int) -> Unit)?, onDismiss: () -> Unit,
+    onListen: ((Int) -> Unit)?, onNote: ((Int) -> Unit)?, onDismiss: () -> Unit,
 ) {
     val s = LocalStrings.current
     val lang = LocalLang.current
@@ -129,7 +153,7 @@ internal fun NativeTafsirSheet(
         entry?.text?.split(Regex("\\n\\s*\\n"))?.filter { it.isNotBlank() }?.map { quotedSegments(it.trim()) }.orEmpty()
     }
     val json = Json.write(
-        quranSheetTheme() + linkedMapOf(
+        paperSheetTheme(mp) + linkedMapOf(
             "paper" to hex(mp.paper), "ink" to hex(mp.ink), "marker" to hex(mp.marker),
             "title" to s.tafsirTitle, "close" to s.close,
             "ayah" to ayah, "num" to arabicDigits(ayah), "ref" to ref,
@@ -139,6 +163,9 @@ internal fun NativeTafsirSheet(
             // علامة نهاية الآية برقمها (۝ والأرقام المشرقية يرسمها خط المصحف حلقةً) كما في بطاقة المشاركة
             "verse" to ayahText, "end" to "۝${arabicDigits(ayah)}",
             "listen" to (if (onListen != null) s.listenFromHere else null),
+            // الكتابة على الآية؛ الأيقونة بلون ما كُتب عليها من قبل
+            "note" to (if (onNote != null) s.noteAction else null), "noteColor" to AyahNotes.mark(index)?.let { hex(noteColor(it, mp)) },
+            "noteTint" to hex(paperAccent(mp)),
             "sources" to Sources.visible(lang).map { o ->
                 linkedMapOf("id" to o.id, "label" to Sources.label(o, s, lang), "selected" to (o.id == src.id))
             },
@@ -162,6 +189,7 @@ internal fun NativeTafsirSheet(
             "share" -> shareText(s, "﴿$ayahText﴾\n[$ref]\n\n${Sources.label(src, s, lang)}:\n${entry?.text.orEmpty()}")
             // الاستماع يفتح إعدادات التلاوة في الصفحة: تُغلق الورقة أولاً حتى لا تغطيها
             "listen" -> { onListen?.let { l -> close { l(ayah); onDismiss() } } }
+            "note" -> { onNote?.let { n -> close { n(ayah); onDismiss() } } }
             "source" -> QuranPrefs.updateSource(arg)
             "library" -> close { onLibrary(); onDismiss() }
             "prev" -> { if (ayah > 1) onAyah(ayah - 1) }
@@ -174,10 +202,10 @@ internal fun NativeTafsirSheet(
 
 // ---------- خيارات الآية ----------
 
-/** خيارات الآية من النظام: ما في [AyahActionBar] نفسه (التفسير، والاستماع، والحفظ، والنسخ، والمشاركة) */
+/** خيارات الآية من النظام: ما في [AyahActionBar] نفسه (التفسير، والاستماع، والتدبّر، والحفظ، والنسخ، والمشاركة) */
 @Composable
 internal fun NativeAyahActions(
-    index: Int, text: Array<String>, onTafsir: () -> Unit, onListen: () -> Unit, onShare: () -> Unit, onClose: () -> Unit,
+    index: Int, text: Array<String>, onTafsir: () -> Unit, onListen: () -> Unit, onNote: () -> Unit, onShare: () -> Unit, onClose: () -> Unit,
 ) {
     val s = LocalStrings.current
     val clipboard = LocalClipboardManager.current
@@ -190,6 +218,7 @@ internal fun NativeAyahActions(
             "num" to arabicDigits(ayah), "ref" to ref, "close" to s.close,
             "tafsir" to s.tafsirTitle, "listen" to s.listen, "save" to (if (marked) s.saved else s.save),
             "copy" to s.copy, "share" to s.share, "marked" to marked,
+            "note" to s.noteAction, "noteColor" to AyahNotes.mark(index)?.let { hex(noteColor(it, LocalDark.current)) },
         )
     )
     NativeSheetHost("ayahActions", json, startLarge = false, onDismiss = onClose) { action, _ ->
@@ -197,6 +226,7 @@ internal fun NativeAyahActions(
         when (action) {
             "tafsir" -> close(onTafsir)
             "listen" -> close(onListen)
+            "note" -> close(onNote)
             "share" -> close(onShare)
             "bookmark" -> QuranPrefs.toggleBookmark(index)
             "copy" -> {
@@ -369,7 +399,9 @@ private fun NativeShareCard(
 
 /** التفسير داخل لوحة القراءة: ورقة النظام في iPhone، وعلى الشاشات العريضة (iPad) اللوحة الجانبية من Compose */
 @Composable
-actual fun TafsirContent(surah: Int, ayah: Int, text: Array<String>, onAyah: (Int) -> Unit, onLibrary: () -> Unit, onListen: ((Int) -> Unit)?) {
+actual fun TafsirContent(
+    surah: Int, ayah: Int, text: Array<String>, onAyah: (Int) -> Unit, onLibrary: () -> Unit, onListen: ((Int) -> Unit)?, onNote: ((Int) -> Unit)?,
+) {
     // ورقة النظام بدل اللوحة (تخفي اللوحة زجاجها)، وسحبها لإغلاقها يغلق اللوحة. وعلى الشاشات العريضة تبقى اللوحة
     // الجانبية: لا تحجب الصفحة، ويتبع التفسير الآية الملموسة
     val slot = LocalReadingPanel.current
@@ -377,17 +409,18 @@ actual fun TafsirContent(surah: Int, ayah: Int, text: Array<String>, onAyah: (In
         val native = !LocalWindowLayout.current.wide
         SideEffect { slot.native = native }
         if (native) {
-            NativeTafsirSheet(surah, ayah, text, onAyah, onLibrary, onListen, onDismiss = { slot.dismiss() })
+            NativeTafsirSheet(surah, ayah, text, onAyah, onLibrary, onListen, onNote, onDismiss = { slot.dismiss() })
             return
         }
     }
-    TafsirBody(surah, ayah, text, onAyah, onLibrary, onListen)
+    PaperTheme { TafsirBody(surah, ayah, text, onAyah, onLibrary, onListen, onNote) }
 }
 
 /** خيارات الآية: ورقة النظام القصيرة بالخيارات نفسها، فلا يُرسم في الصفحة شيء */
 @Composable
-internal actual fun AyahActionBar(index: Int, text: Array<String>, onTafsir: () -> Unit, onListen: () -> Unit, onShare: () -> Unit, onClose: () -> Unit) =
-    NativeAyahActions(index, text, onTafsir, onListen, onShare, onClose)
+internal actual fun AyahActionBar(
+    index: Int, text: Array<String>, onTafsir: () -> Unit, onListen: () -> Unit, onNote: () -> Unit, onShare: () -> Unit, onClose: () -> Unit,
+) = NativeAyahActions(index, text, onTafsir, onListen, onNote, onShare, onClose)
 
 /** مشاركة الآية داخل لوحة القراءة: ورقة النظام بمعاينة البطاقة نفسها (ترسمها Compose خارج الشاشة) وقائمة المشاركة */
 @Composable
@@ -395,6 +428,59 @@ internal actual fun AyahShareContent(index: Int, text: Array<String>, onDone: ()
     val slot = LocalReadingPanel.current ?: return
     SideEffect { slot.native = true }
     NativeAyahShare(index, text, onDone, onDismiss = { slot.dismiss() })
+}
+
+// ---------- الكتابة على الآية ----------
+
+/**
+ * ورقة «تدبّر» من النظام (NativeNotes.swift): الآية على ورق القارئ، وحقل الكتابة، والألوان، والمشاركة والحذف.
+ * النص يصل من Swift مع كل حرف، ويُحفظ هنا بعد هدوء قصير وعند الإغلاق ([NoteDraft])؛ ويُرسل النص المحفوظ مرة واحدة حين
+ * تُفتح الورقة، وبعدها حال الحفظ وحدها، فلا يُكتب فوق ما يكتبه القارئ.
+ */
+@Composable
+internal actual fun AyahNoteContent(index: Int, text: Array<String>, onDone: () -> Unit) {
+    val slot = LocalReadingPanel.current ?: return
+    SideEffect { slot.native = true }
+    val s = LocalStrings.current
+    val mp = mushafPalette()
+    val draft = remember(index) { AyahNotes.draft(index) }
+    val initial = remember(draft) { draft.text }
+    val (surah, ayah) = QuranMeta.locate(index)
+    val ayahText = QuranData.withoutBismillah(text, index)
+    val ref = s.surahAyah(s.surahName(surah), ayah)
+    LaunchedEffect(draft, draft.text, draft.color) {
+        if (draft.status == DraftStatus.PENDING) { delay(NoteDraft.DEBOUNCE_MS); draft.flush() }
+    }
+    val deleted by rememberUpdatedState(s.noteDeleted)
+    DisposableEffect(draft) { onDispose { if (draft.finish()) Platform.toast(deleted) } }
+    val json = Json.write(
+        paperSheetTheme(mp) + linkedMapOf(
+            "paper" to hex(mp.paper), "paperEdge" to hex(mp.paperEdge), "ink" to hex(mp.ink), "muted" to hex(mp.muted),
+            "paperGold" to hex(mp.gold), "marker" to hex(mp.marker),
+            "title" to s.noteAction, "close" to s.close, "num" to arabicDigits(ayah), "ref" to ref,
+            "verse" to ayahText, "end" to "۝${arabicDigits(ayah)}",
+            "text" to initial, "placeholder" to s.notePlaceholder, "limit" to draft.limit, "counterFrom" to NoteDraft.COUNTER_FROM,
+            "status" to draft.status.name.lowercase(), "stored" to draft.stored,
+            "saving" to s.noteSaving, "saved" to s.noteSaved, "full" to s.noteFull,
+            "colorLabel" to s.noteColorLabel,
+            "colors" to NoteColor.entries.map { c ->
+                linkedMapOf("key" to c.name, "label" to s.noteColors[c.ordinal], "hex" to hex(noteColor(c, mp)), "on" to (c == draft.color))
+            },
+            "share" to s.share, "delete" to s.delete, "deleteQ" to s.noteDeleteQ, "deleteBody" to s.noteDeleteBody, "cancel" to s.cancel,
+        )
+    )
+    NativeSheetHost("ayahNote", json, startLarge = true, onDismiss = { slot.dismiss() }) { action, arg ->
+        when (action) {
+            "text" -> draft.type(arg)
+            "color" -> NoteColor.entries.firstOrNull { it.name == arg }?.let { if (it != draft.color) draft.tag(it) }
+            // مغادرة التطبيق: يُحفظ ما لم يُحفظ بعد
+            "flush" -> draft.flush()
+            "share" -> { draft.flush(); shareText(s, noteShareText(s, ayahText, ref, draft.text)) }
+            "delete" -> close { draft.delete(); Platform.toast(s.noteDeleted); onDone() }
+            "close" -> close(onDone)
+            else -> {}
+        }
+    }
 }
 
 // ---------- اختيار الصفحة ----------

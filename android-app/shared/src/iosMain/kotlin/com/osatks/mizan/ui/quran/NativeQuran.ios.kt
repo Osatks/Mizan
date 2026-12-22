@@ -34,6 +34,8 @@ import com.osatks.mizan.i18n.Lang
 import com.osatks.mizan.i18n.LocalLang
 import com.osatks.mizan.i18n.LocalStrings
 import com.osatks.mizan.i18n.pack.Json
+import com.osatks.mizan.quran.AyahNotes
+import com.osatks.mizan.quran.NoteSort
 import com.osatks.mizan.quran.QuranData
 import com.osatks.mizan.quran.QuranMeta
 import com.osatks.mizan.quran.QuranPages
@@ -42,6 +44,7 @@ import com.osatks.mizan.quran.QuranProgress
 import com.osatks.mizan.quran.QuranSearch
 import com.osatks.mizan.quran.Sources
 import com.osatks.mizan.quran.arabicDigits
+import com.osatks.mizan.quran.noteExcerpt
 import com.osatks.mizan.ui.LocalBottomInset
 import com.osatks.mizan.ui.LocalLeadingInset
 import com.osatks.mizan.ui.SplitMax
@@ -135,6 +138,7 @@ private fun hex(c: Color): String = "#" + (c.toArgb().toLong() and 0xFFFFFFFFL).
 internal fun NativeQuranView(open: (String) -> Unit, modifier: Modifier) {
     QuranPrefs.ensure()
     QuranProgress.ensure()
+    AyahNotes.ensure()
     val session = remember { NativeQuranSession() }
     if (session.picked == 0) session.pick(if (QuranPrefs.last >= 0) QuranMeta.pageOf(QuranPrefs.last) else 1)
     val openS by rememberUpdatedState(open)
@@ -171,6 +175,13 @@ internal fun NativeQuranView(open: (String) -> Unit, modifier: Modifier) {
         }.filter { it.second > 0 }.sortedByDescending { it.second }.map { it.first }.take(12)
     }
     val ref = remember(q) { QuranSearch.parseRef(q) }
+    // تدبّرات القارئ: مدخلها في قسم «المحفوظة»، وما فيه كلمات البحث منها
+    val notes = AyahNotes.book
+    val noteHits = remember(q, notes, s, text, dark) {
+        if (Search.terms(q).isEmpty()) emptyList()
+        else notes.list(NoteSort.RECENT, query = q) { s.ayahRef(it) }.take(6).map { reflectionItem(s, it, text, dark) }
+    }
+    val latestNote = remember(notes) { notes.list(NoteSort.RECENT).firstOrNull() }
 
     // الأدلة: نص الآية من المصحف، وترجمة معانيها بلغة الواجهة
     val trSource = remember(lang) { if (lang == Lang.AR) null else Sources.translationFor(lang) }
@@ -289,7 +300,8 @@ internal fun NativeQuranView(open: (String) -> Unit, modifier: Modifier) {
             "ayahTitle" to hits?.takeIf { it.isNotEmpty() }?.let { "${s.searchAyahsGroup} (${it.size})" },
             "busy" to (hits == null),
             "ayahs" to hits.orEmpty().map { hit("a", it) },
-            "none" to if (hits != null && hits.isEmpty() && surahHits.isEmpty() && ref == null) s.searchNoResults(q) else null,
+            "notesTitle" to s.myNotes, "notes" to noteHits,
+            "none" to if (hits != null && hits.isEmpty() && surahHits.isEmpty() && noteHits.isEmpty() && ref == null) s.searchNoResults(q) else null,
         )
 
         val json = Json.write(
@@ -315,6 +327,11 @@ internal fun NativeQuranView(open: (String) -> Unit, modifier: Modifier) {
                 "surahs" to surahs,
                 "juz" to juz,
                 "marks" to QuranPrefs.bookmarks.toList().map { hit("b", it, mark = true) },
+                "savedTitle" to s.savedAyahs,
+                "notes" to linkedMapOf(
+                    "title" to s.myNotes, "count" to notes.size, "route" to REFLECTIONS_ROUTE, "edit" to s.noteEdit,
+                    "sub" to (latestNote?.let { noteExcerpt(it.text, 120) } ?: s.guideNotesDesc),
+                ),
                 "picker" to picker,
                 "search" to search,
                 "c" to linkedMapOf(

@@ -253,6 +253,7 @@ object AppSettings {
     fun putInt(k: String, v: Int) = sp.edit().putInt(k, v).apply()
     fun getString(k: String, d: String = "") = sp.getString(k) ?: d
     fun putString(k: String, v: String) = sp.edit().putString(k, v).apply()
+    fun remove(k: String) = sp.edit().remove(k).apply()
     fun getBool(k: String, d: Boolean) = sp.getBool(k, d)
     fun putBool(k: String, v: Boolean) = sp.edit().putBoolean(k, v).apply()
 }

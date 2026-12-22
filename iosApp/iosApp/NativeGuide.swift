@@ -99,6 +99,7 @@ private func guideFeatureSymbol(_ key: String) -> String {
     case "goPage": return "doc.text.magnifyingglass"
     case "tafsirs": return "books.vertical.fill"
     case "khatma": return "checkmark.seal.fill"
+    case "reflections": return "square.and.pencil"
     case "memorize": return "brain.head.profile"
     case "adhkar": return "sparkles"
     case "tasbih": return "hand.tap.fill"

@@ -13,14 +13,15 @@ import androidx.compose.runtime.Composable
 @Composable
 fun TafsirSheet(
     surah: Int, ayah: Int, text: Array<String>, onAyah: (Int) -> Unit, onDismiss: () -> Unit, onLibrary: () -> Unit = {},
-    onListen: ((Int) -> Unit)? = null,
+    onListen: ((Int) -> Unit)? = null, onNote: ((Int) -> Unit)? = null,
 ) {
     val sheet = rememberModalBottomSheetState()
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = mushafPalette().paper) {
-        TafsirContent(surah, ayah, text, onAyah, onLibrary, onListen)
+        TafsirContent(surah, ayah, text, onAyah, onLibrary, onListen, onNote)
     }
 }
 
 @Composable
-actual fun TafsirContent(surah: Int, ayah: Int, text: Array<String>, onAyah: (Int) -> Unit, onLibrary: () -> Unit, onListen: ((Int) -> Unit)?) =
-    TafsirBody(surah, ayah, text, onAyah, onLibrary, onListen)
+actual fun TafsirContent(
+    surah: Int, ayah: Int, text: Array<String>, onAyah: (Int) -> Unit, onLibrary: () -> Unit, onListen: ((Int) -> Unit)?, onNote: ((Int) -> Unit)?,
+) = PaperTheme { TafsirBody(surah, ayah, text, onAyah, onLibrary, onListen, onNote) }

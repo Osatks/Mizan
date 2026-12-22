@@ -3,6 +3,7 @@ package com.osatks.mizan
 import androidx.compose.runtime.Composable
 import com.osatks.mizan.ui.quran.DownloadsScreen
 import com.osatks.mizan.ui.quran.QuranScreen
+import com.osatks.mizan.ui.quran.ReflectionsScreen
 import com.osatks.mizan.ui.quran.TafsirLibraryScreen
 import com.osatks.mizan.ui.screens.AdhanScreen
 import com.osatks.mizan.ui.screens.AdhkarScreen
@@ -43,6 +44,8 @@ internal actual fun PlatformRoute(route: String, app: AppNav, open: (String) -> 
         "settings" -> SettingsScreen(open = open)
         "tafsirs" -> TafsirLibraryScreen(back)
         "downloads" -> DownloadsScreen(back)
+        // ما كتبه القارئ من تدبّر على الآيات (من قسم «المحفوظة» في فهرس المصحف)
+        "reflections" -> ReflectionsScreen(open, back)
         // دليل التطبيق: جولة في الميزات بأزرار «جرّبها» تفتح شاشاتها
         "guide" -> GuideScreen(open, back)
         "adhan" -> AdhanScreen(back)

@@ -18,9 +18,13 @@ import com.osatks.mizan.i18n.country
 import com.osatks.mizan.i18n.prayer
 import com.osatks.mizan.i18n.time
 import com.osatks.mizan.platform.PrayerAlerts
+import com.osatks.mizan.quran.AyahNotes
+import com.osatks.mizan.quran.NoteSort
 import com.osatks.mizan.quran.QuranData
 import com.osatks.mizan.quran.QuranMeta
 import com.osatks.mizan.quran.QuranSearch
+import com.osatks.mizan.quran.noteExcerpt
+import com.osatks.mizan.ui.quran.NoteIcon
 import com.osatks.mizan.ui.quran.ayahRef
 import com.osatks.mizan.ui.quran.surahName
 import com.osatks.mizan.ui.quran.surahRoute
@@ -72,6 +76,12 @@ internal fun searchHits(
             val sub = quran?.let { QuranData.withoutBismillah(it, i) } ?: ""
             out += SearchHit(s.searchAyahsGroup, "v-$i", s.ayahRef(i), sub, Icons.AutoMirrored.Filled.MenuBook, 40 - k) { open(surahRoute(sn, an, "hit")) }
         }
+        // تدبّرات القارئ (في البحث داخل التطبيق وحده: لا تُفهرس في بحث النظام)؛ لمسها يفتح الآية
+        AyahNotes.ensure()
+        AyahNotes.book.list(NoteSort.RECENT, query = q) { s.ayahRef(it) }.take(6).forEachIndexed { k, n ->
+            val (sn, an) = QuranMeta.locate(n.index)
+            out += SearchHit(s.myNotes, "n-${n.index}", s.ayahRef(n.index), noteExcerpt(n.text), NoteIcon, 24 - k) { open(surahRoute(sn, an, "hit")) }
+        }
         val today = PrayerUtil.times(PrayerUtil.now().date)
         PrayTimes.PRAYERS.forEach { k ->
             add(s.searchPrayersGroup, "p-$k", s.prayer(k), s.time(today[k]), Icons.Filled.AccessTime,
@@ -95,7 +105,7 @@ internal fun searchHits(
         }
         settingsEntries(s, lang).forEach { e -> if (e.id == "s-lang") addEntry(e) { showLanguage() } else addEntry(e) }
     }
-    val order = listOf(s.searchToolsGroup, s.searchQuranGroup, s.searchAyahsGroup, s.searchPrayersGroup, s.searchCitiesGroup, s.searchEventsGroup, s.searchDhikrGroup, s.searchSettingsGroup)
+    val order = listOf(s.searchToolsGroup, s.searchQuranGroup, s.searchAyahsGroup, s.myNotes, s.searchPrayersGroup, s.searchCitiesGroup, s.searchEventsGroup, s.searchDhikrGroup, s.searchSettingsGroup)
     // أفضل مجموعة أولاً (بحسب أعلى نتيجة فيها)، وداخلها الأعلى درجة
     val groups = out.groupBy { it.group }
     return groups.keys.sortedWith(compareByDescending<String> { g -> groups.getValue(g).maxOf { it.score } }.thenBy { order.indexOf(it) })
