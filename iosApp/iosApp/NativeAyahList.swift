@@ -40,6 +40,8 @@ final class AyahListHostController: UIHostingController<AyahListRoot> {
 
 struct AyahListState: Decodable {
     struct Nav: Decodable { let surah: Int; let label, name: String }
+    /// آية كتب عليها القارئ تدبّراً (رقمها في السورة) ولونه
+    struct Note: Decodable { let a: Int; let c: String }
 
     let surah, count, base: Int
     let title: String
@@ -48,6 +50,9 @@ struct AyahListState: Decodable {
     /// رقم الآية المختارة في هذه السورة، أو 0
     let selected: Int
     let marks: [Int]
+    let notes: [Note]
+    /// وصف العلامة لقارئ الشاشة، واسم إجرائها
+    let noteLabel, noteEdit: String
     let size: Double
     let tr, trRtl: Bool
     let trKey: String
@@ -159,6 +164,7 @@ final class AyahListModel: ObservableObject {
     func tap(_ index: Int) { session.tap(index: Int32(index)) }
     func longPress(_ index: Int) { session.longPress(index: Int32(index)) }
     func tafsir(_ index: Int) { session.tafsir(index: Int32(index)) }
+    func note(_ index: Int) { session.note(index: Int32(index)) }
     func bookmark(_ index: Int) { session.bookmark(index: Int32(index)) }
     func openSurah(_ n: Int) { session.openSurah(surah: Int32(n)) }
 
@@ -322,6 +328,7 @@ struct AyahListView: View {
         let size = ayahListScaled(CGFloat(s.size))
         let gap = ayahListGap(size)
         let marks = Set(s.marks)
+        let notes = Dictionary(s.notes.map { ($0.a, $0.c) }, uniquingKeysWith: { $1 })
         GeometryReader { outer in
             ScrollViewReader { proxy in
                 ScrollView(.vertical) {
@@ -334,6 +341,7 @@ struct AyahListView: View {
                             AyahListRow(
                                 ayah: a, index: s.base + a - 1, text: t, size: size, gap: gap,
                                 selected: s.selected == a, marked: marks.contains(a), trRtl: s.trRtl, last: a == s.count,
+                                note: notes[a], noteLabel: s.noteLabel, noteEdit: s.noteEdit,
                                 c: c, hint: s.hint, tafsir: s.tafsir, mark: marks.contains(a) ? s.unsave : s.save, model: model
                             )
                             .equatable()
@@ -495,6 +503,9 @@ private struct AyahListRow: View, Equatable {
     let marked: Bool
     let trRtl: Bool
     let last: Bool
+    /// لون التدبّر على الآية، أو nil
+    let note: String?
+    let noteLabel, noteEdit: String
     let c: AyahListColors
     let hint: String
     let tafsir: String
@@ -504,18 +515,33 @@ private struct AyahListRow: View, Equatable {
     static func == (a: AyahListRow, b: AyahListRow) -> Bool {
         a.ayah == b.ayah && a.index == b.index && a.text.words == b.text.words && a.text.tr == b.text.tr
             && a.size == b.size && a.selected == b.selected && a.marked == b.marked && a.trRtl == b.trRtl
-            && a.last == b.last && a.c == b.c && a.hint == b.hint && a.tafsir == b.tafsir && a.mark == b.mark
+            && a.last == b.last && a.note == b.note && a.noteEdit == b.noteEdit && a.c == b.c && a.hint == b.hint && a.tafsir == b.tafsir && a.mark == b.mark
     }
 
     var body: some View {
         VStack(spacing: 0) {
             VStack(alignment: .leading, spacing: 8) {
-                if marked {
-                    Image(systemName: "bookmark.fill")
-                        .font(.system(size: 15))
-                        .foregroundColor(c.goldDeep)
-                        .frame(maxWidth: .infinity, alignment: .trailing)
-                        .accessibilityHidden(true)
+                if marked || note != nil {
+                    HStack(spacing: 6) {
+                        Spacer(minLength: 0)
+                        // علامة التدبّر بلونه؛ لمسها يفتحه
+                        if let n = note {
+                            Button { model.note(index) } label: {
+                                Image(systemName: "square.and.pencil")
+                                    .font(.system(size: 15, weight: .semibold))
+                                    .foregroundColor(HomePalette.color(n))
+                                    .frame(width: 34, height: 30)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(PressScale(scale: 0.88))
+                        }
+                        if marked {
+                            Image(systemName: "bookmark.fill")
+                                .font(.system(size: 15))
+                                .foregroundColor(c.goldDeep)
+                        }
+                    }
+                    .accessibilityHidden(true)
                 }
                 quran
                 if let tr = text.tr {
@@ -546,6 +572,7 @@ private struct AyahListRow: View, Equatable {
             .accessibilityAddTraits(traits)
             .accessibilityAction { model.tap(index) }
             .accessibilityAction(named: Text(verbatim: tafsir)) { model.tafsir(index) }
+            .accessibilityAction(named: Text(verbatim: noteEdit)) { model.note(index) }
             .accessibilityAction(named: Text(verbatim: mark)) { model.bookmark(index) }
             if !last { AyahListOrnament(c: c).padding(.vertical, 2) }
         }
@@ -568,6 +595,7 @@ private struct AyahListRow: View, Equatable {
     private var label: String {
         var l = text.words + " (" + text.digits + ")"
         if let tr = text.tr { l += "\n" + tr }
+        if note != nil { l += "\n" + noteLabel }
         return l
     }
 }

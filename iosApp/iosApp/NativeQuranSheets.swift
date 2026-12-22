@@ -19,6 +19,10 @@ enum QuranSheets {
                 guard let s = model.state else { return nil }
                 return AnyView(AyahActionsContent(s: s, model: model).fixedSize(horizontal: false, vertical: true))
             })
+        case "ayahNote":
+            // «تدبّر»: الكتابة على الآية (NativeNotes.swift)
+            let model = SheetModel<AyahNoteState>(session: session)
+            return SheetHostController(model: model, root: AnyView(AyahNoteView(model: model)))
         case "shareCard":
             let model = SheetModel<ShareCardState>(session: session)
             return SheetHostController(model: model, root: AnyView(ShareCardView(model: model)))
@@ -151,6 +155,8 @@ struct TafsirSheetState: SheetStyled {
     let bookmarkLabel, copyLabel, copiedLabel, shareLabel: String
     let verse, end: String
     let listen: String?
+    /// زر «تدبّر»، ولون ما كُتب على الآية من قبل (أيقونته)
+    let note, noteColor: String?
     let sources: [Source]
     let more, meta: String
     let loading: Bool
@@ -192,7 +198,12 @@ struct TafsirSheetBody: View {
                     VStack(alignment: .leading, spacing: 14) {
                         header.id("tafsir-top")
                         verse
-                        if let l = s.listen { listenButton(l) }
+                        if s.listen != nil || s.note != nil {
+                            HStack(spacing: 10) {
+                                if let l = s.listen { listenButton(l) }
+                                if let n = s.note { noteButton(n) }
+                            }
+                        }
                         Rectangle().fill(p.outlineVariant).frame(height: 0.5)
                         sourceChips
                         Text(s.meta).font(sys(12, .bold)).foregroundColor(secondary)
@@ -284,12 +295,28 @@ struct TafsirSheetBody: View {
         Button { model.send("listen") } label: {
             HStack(spacing: 6) {
                 Image(systemName: "play.fill").font(sys(14, .semibold)).accessibilityHidden(true)
-                Text(label).font(sys(15, .semibold)).lineLimit(1)
+                Text(label).font(sys(15, .semibold)).lineLimit(1).minimumScaleFactor(0.8)
             }
             .foregroundColor(p.onPrimaryContainer)
             .padding(.horizontal, 18)
             .padding(.vertical, 10)
             .background(Capsule().fill(p.primaryContainer))
+        }
+        .buttonStyle(PressScale())
+    }
+
+    private func noteButton(_ label: String) -> some View {
+        Button { model.send("note") } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "square.and.pencil").font(sys(14, .semibold))
+                    .foregroundColor(s.noteColor.map { HomePalette.color($0) } ?? p.primary)
+                    .accessibilityHidden(true)
+                Text(label).font(sys(15, .semibold)).foregroundColor(p.primary).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .padding(.horizontal, 18)
+            .padding(.vertical, 10)
+            .background(Capsule().strokeBorder(p.outlineVariant, lineWidth: 1))
+            .contentShape(Capsule())
         }
         .buttonStyle(PressScale())
     }
@@ -385,7 +412,9 @@ struct AyahActionsState: SheetStyled {
     let c: HomeState.Colors
     let onPrimary: String
     let num, ref, close: String
-    let tafsir, listen, save, copy, share: String
+    let tafsir, listen, note, save, copy, share: String
+    /// لون ما كُتب على الآية من قبل، أو null
+    let noteColor: String?
     let marked: Bool
 }
 
@@ -404,7 +433,7 @@ struct AyahActionsView: View {
     }
 }
 
-/// رقم الآية وموضعها وزر الإغلاق، ثم الخيارات: التفسير والاستماع (بلون التطبيق)، والحفظ، والنسخ، والمشاركة
+/// رقم الآية وموضعها وزر الإغلاق، ثم الخيارات: التفسير والاستماع (بلون التطبيق)، والتدبّر، والحفظ، والنسخ، والمشاركة
 struct AyahActionsContent: View {
     let s: AyahActionsState
     let model: SheetModel<AyahActionsState>
@@ -422,6 +451,7 @@ struct AyahActionsContent: View {
             HStack(alignment: .top, spacing: 4) {
                 tile("book", s.tafsir, primary: true, p: p) { model.send("tafsir") }
                 tile("play.fill", s.listen, primary: true, p: p) { model.send("listen") }
+                tile("square.and.pencil", s.note, primary: false, tint: s.noteColor.map { HomePalette.color($0) }, p: p) { model.send("note") }
                 tile(s.marked ? "bookmark.fill" : "bookmark", s.save, primary: false, tint: s.marked ? p.gold : nil, p: p) {
                     model.send("bookmark")
                 }
@@ -443,7 +473,8 @@ struct AyahActionsContent: View {
             VStack(spacing: 6) {
                 Image(systemName: symbol).font(sys(19, .semibold))
                     .foregroundColor(tint ?? (primary ? HomePalette.color(s.onPrimary) : p.onSurfaceVariant))
-                    .frame(width: 50, height: 50)
+                    // ستة خيارات: على الشاشات الضيقة تضيق المربعات قليلاً فلا تتداخل
+                    .frame(maxWidth: 50).frame(height: 50)
                     .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .fill(primary ? p.primary : p.onSurface.opacity(0.08)))
                     .accessibilityHidden(true)

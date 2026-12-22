@@ -64,6 +64,8 @@ struct MushafState: Decodable {
     var goToPage: String?
     /// رحلة الانتقال إلى صفحة اختارها القارئ، مع الانتقال المطلوب نفسه (seq): MushafJourneyPlayer
     var journey: MushafJourney?
+    /// يتغير مع تدبّرات القارئ: تُقرأ بعده علامات كل صفحة ظاهرة (session.noteMarks)
+    var notes: Int?
 
     /// عدد صفحات المصحف
     var totalPages: Int { max(pages ?? 604, 1) }
@@ -658,6 +660,8 @@ final class PageGlyphView: UIView {
     var colors: MushafColors?
     var hifz = false
     var revealed: Set<Int> = []
+    /// آيات كتب عليها القارئ تدبّراً ولون كل منها: يملأ قلب علامتها خلف الحلقة والرقم، فلا يُزاد على الصفحة حبر
+    var notes: [Int: UIColor] = [:]
     /// لون واحد لكل ما يُرسم: نسخة ظل الكلمات على الورقة في الوضع ثلاثي الأبعاد (بلا إطار الفاتحة ولا أشرطة الحفظ)
     var tint: UIColor?
 
@@ -690,6 +694,11 @@ final class PageGlyphView: UIView {
                         roundRect(ctx, CGRect(x: g.left + inset, y: y - l.textSize * 0.52, width: max(g.right - g.left - 2 * inset, 1), height: bh),
                                   radius: bh / 2, fill: p.ink.withAlphaComponent(0.16))
                     } else {
+                        if g.end, tint == nil, let c = notes[g.ayah] {
+                            // مركز علامة المجمع من حدودها الفعلية (تختلف قليلاً من صفحة إلى أخرى)، والقرص داخل حلقتها
+                            let b = CTLineGetBoundsWithOptions(g.line, .useGlyphPathBounds)
+                            circle(ctx, CGPoint(x: g.left + g.dx + b.midX, y: y - b.midY), l.textSize * 0.36, fill: c)
+                        }
                         paint(g.line, ctx, x: g.left + g.dx, y: y, color: g.end ? accent : ink)
                     }
                 }
@@ -772,6 +781,7 @@ final class MushafPageView: UIView {
     private var layoutSize: CGSize = .zero
     private var cardSide: MushafSide?
     private var shownSelection = -2
+    private var noteText = ""
     private var pressTimer: Timer?
     private var pressStart: CGPoint?
     /// تغيّر المقاس يُطبَّق فوراً (إعداد الخلية، أو تغيّر الحالة كظهور مشغّل التلاوة) لا بعد أن يستقر
@@ -952,8 +962,24 @@ final class MushafPageView: UIView {
             cancelPress()
         }
         refreshChrome()
+        refreshNotes()
         refreshText(animated: false)
         updateSelection(animated: false)
+    }
+
+    /// علامات التدبّر في الصفحة «254:#6b5e8c6a,257:…»: تُعاد الأسطر حين تتغير فقط
+    func refreshNotes() {
+        guard let host = host, page > 0 else { return }
+        let text = host.session.noteMarks(page: Int32(page))
+        guard text != noteText else { return }
+        noteText = text
+        var marks: [Int: UIColor] = [:]
+        for part in text.split(separator: ",") {
+            let kv = part.split(separator: ":")
+            if kv.count == 2, let i = Int(kv[0]) { marks[i] = MushafColors.color(String(kv[1])) }
+        }
+        glyphs.notes = marks
+        glyphs.setNeedsDisplay()
     }
 
     func refreshChrome() {
@@ -1443,6 +1469,7 @@ final class MushafReaderController: UIViewController, UICollectionViewDataSource
                 if o.depth != s.depth { v.updateLift() }
                 else if o.haze != s.haze { v.refreshText(animated: false) }
                 if colorsChanged || o.marked != s.marked || o.read != s.read { v.refreshChrome() }
+                if colorsChanged || o.notes != s.notes { v.refreshNotes() }
                 if colorsChanged || o.hifz != s.hifz || o.revealed != s.revealed || o.fonts != s.fonts || o.failed != s.failed {
                     v.refreshText(animated: true)
                 }
