@@ -49,6 +49,40 @@ tap_text() {
 swipe_up() { adb shell input swipe 540 1900 540 700 500; sleep 2; }
 cap() { adb exec-out screencap -p > "$OUT/$1.png"; echo "captured $1"; }
 # ONLY=pages: اختيار رقم الصفحة (تبويب «الصفحات» ولوحة «انتقل إلى صفحة» في المصحف)
+# ONLY=v254: سجل الصلاة، وسماء الرئيسية في أوقات اليوم، و«يومك»، وتدبّراتي
+if [ "${ONLY:-}" = "v254" ]; then
+  # موقع الإصدار التجريبي ثابت (المدينة المنورة)؛ ساعة الجهاز تُغيَّر لتُرى السماء في أوقات اليوم
+  adb root > /dev/null 2>&1; sleep 3; adb wait-for-device
+  adb shell settings put global auto_time 0; adb shell settings put global auto_time_zone 0
+  adb shell setprop persist.sys.timezone Asia/Riyadh
+  at() { adb shell "date $1" > /dev/null 2>&1; adb shell am broadcast -a android.intent.action.TIME_SET > /dev/null 2>&1; sleep 1; }
+  adb shell cmd uimode night no || true
+  at 122014302026.00
+  shot prayerlog log-01-empty
+  tap_text "الفجر"; sleep 2; tap_text "الظهر"; sleep 2; cap log-02-two
+  swipe_up; cap log-03-progress; swipe_up; cap log-04-qada
+  shot prayer log-05-prayer
+  i=0
+  for t in 0330 0545 0650 1000 1210 1530 1725 1745 1830 2200; do
+    i=$((i+1)); at "1220${t}2026.00"; shot home "sky-$(printf %02d $i)-$t"
+  done
+  at 122017252026.00
+  shot home sky-20-en en
+  shot home sky-21-pink ar pink
+  shot home sky-22-scrolled; swipe_up; cap sky-22-scrolled
+  adb shell cmd uimode night yes || true; sleep 2
+  shot home sky-30-dark-sunset
+  at 122010002026.00; shot home sky-31-dark-day
+  shot prayerlog log-10-dark
+  shot prayerlog log-11-en en
+  adb shell cmd uimode night no || true; sleep 2
+  WAIT=12 shot "surah/67?ayah=2&from=row" notes-01-list
+  shot quran notes-02-quran; tap_text "المحفوظة"; sleep 4; cap notes-03-saved
+  shot guide guide-01
+  adb logcat -d -b crash > "$OUT/logcat-crash.txt" || true
+  exit 0
+fi
+
 # ONLY=guide: دليل التطبيق الجديد في الإعدادات
 if [ "${ONLY:-}" = "guide" ]; then
   adb shell cmd uimode night no || true
