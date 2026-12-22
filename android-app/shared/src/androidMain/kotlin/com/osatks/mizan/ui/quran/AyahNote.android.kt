@@ -33,6 +33,8 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -53,6 +55,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -89,6 +92,7 @@ import com.osatks.mizan.quran.AyahNotes
 import com.osatks.mizan.quran.DraftStatus
 import com.osatks.mizan.quran.NoteColor
 import com.osatks.mizan.quran.NoteDraft
+import com.osatks.mizan.quran.NoteStore
 import com.osatks.mizan.quran.QuranData
 import com.osatks.mizan.quran.QuranMeta
 import com.osatks.mizan.quran.noteShareText
@@ -116,15 +120,20 @@ internal actual fun AyahNoteContent(index: Int, text: Array<String>, onDone: () 
     var confirm by remember(index) { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
 
+    // النص في حالة الحقل نفسها (TextFieldState)، والمسودة تتبعه: لوحة المفاتيح تكتب فيها مباشرة، فلا يضيع حرف من كتابة سريعة
+    // إن تأخرت الواجهة إطاراً أو حُفظ ما كُتب في أثنائها
+    val field = remember(draft) { TextFieldState(draft.text) }
+    val sync = { draft.type(field.text.toString()) }
+    LaunchedEffect(draft, field) { snapshotFlow { field.text.toString() }.collect { draft.type(it) } }
     LaunchedEffect(draft, draft.text, draft.color) {
         if (draft.status == DraftStatus.PENDING) { delay(NoteDraft.DEBOUNCE_MS); draft.flush() }
     }
     val deleted by rememberUpdatedState(s.noteDeleted)
-    DisposableEffect(draft) { onDispose { if (draft.finish()) Platform.toast(deleted) } }
+    DisposableEffect(draft) { onDispose { sync(); if (draft.finish()) Platform.toast(deleted) } }
     // مغادرة التطبيق: يُحفظ ما لم يُحفظ بعد
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     DisposableEffect(lifecycle, draft) {
-        val observer = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) draft.flush() }
+        val observer = LifecycleEventObserver { _, e -> if (e == Lifecycle.Event.ON_PAUSE) { sync(); draft.flush() } }
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
@@ -142,7 +151,7 @@ internal actual fun AyahNoteContent(index: Int, text: Array<String>, onDone: () 
             SaveState(draft.status)
             // المشاركة والحذف لما كُتب فقط
             AnimatedVisibility(draft.text.isNotBlank(), enter = fadeIn(), exit = fadeOut()) {
-                IconButton(onClick = { draft.flush(); shareText(s, noteShareText(s, ayahText, ref, draft.text)) }) {
+                IconButton(onClick = { sync(); draft.flush(); shareText(s, noteShareText(s, ayahText, ref, draft.text)) }) {
                     Icon(Icons.Filled.Share, s.share, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
@@ -157,7 +166,7 @@ internal actual fun AyahNoteContent(index: Int, text: Array<String>, onDone: () 
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             AyahPaper(ayah, ayahText, p)
-            NotePaper(draft, p, focus)
+            NotePaper(field, draft.limit, p, focus)
             if (draft.status == DraftStatus.FULL) Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) { Note(s.noteFull, warn = true) }
         }
         Row(
@@ -181,7 +190,7 @@ internal actual fun AyahNoteContent(index: Int, text: Array<String>, onDone: () 
         title = s.noteDeleteQ, message = s.noteDeleteBody,
         actions = listOf(
             DialogAction(s.cancel, ActionRole.Cancel) { confirm = false },
-            DialogAction(s.delete, ActionRole.Destructive) { confirm = false; draft.delete(); Platform.toast(s.noteDeleted); onDone() },
+            DialogAction(s.delete, ActionRole.Destructive) { confirm = false; field.clearText(); draft.delete(); Platform.toast(s.noteDeleted); onDone() },
         ),
     )
 }
@@ -236,7 +245,7 @@ private fun AyahPaper(ayah: Int, ayahText: String, p: MushafPalette) {
 
 /** ورقة الكتابة: أسطرها مسطّرة بذهب خافت كصفحة دفتر، تتبع أسطر النص نفسها */
 @Composable
-private fun NotePaper(draft: NoteDraft, p: MushafPalette, focus: FocusRequester) {
+private fun NotePaper(field: TextFieldState, limit: Int, p: MushafPalette, focus: FocusRequester) {
     val s = LocalStrings.current
     var lines by remember { mutableStateOf<TextLayoutResult?>(null) }
     val style = MaterialTheme.typography.bodyLarge.copy(
@@ -245,12 +254,14 @@ private fun NotePaper(draft: NoteDraft, p: MushafPalette, focus: FocusRequester)
     )
     val rule = p.gold.copy(alpha = .28f)
     BasicTextField(
-        value = draft.text, onValueChange = { draft.type(it) },
+        state = field,
+        // ما زاد على الحد يُقصّ من آخره (ولصق نص طويل يبقى أوله)
+        inputTransformation = { if (length > limit) replace(NoteStore.cut(asCharSequence().toString(), limit).length, length, "") },
         textStyle = style, cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-        onTextLayout = { lines = it },
+        onTextLayout = { result -> lines = result() },
         modifier = Modifier.fillMaxWidth().focusRequester(focus),
-        decorationBox = { inner ->
+        decorator = { inner ->
             Box(
                 Modifier.fillMaxWidth().heightIn(min = (LINE * 5).dp).drawBehind {
                     val step = LINE.sp.toPx()
@@ -260,7 +271,7 @@ private fun NotePaper(draft: NoteDraft, p: MushafPalette, focus: FocusRequester)
                     while (y + step <= size.height + 1f) { y += step; drawLine(rule, Offset(0f, y), Offset(size.width, y), 1.dp.toPx()) }
                 },
             ) {
-                if (draft.text.isEmpty()) Text(s.notePlaceholder, style = style, color = p.muted.copy(alpha = .8f))
+                if (field.text.isEmpty()) Text(s.notePlaceholder, style = style, color = p.muted.copy(alpha = .8f))
                 inner()
             }
         },

@@ -121,6 +121,19 @@ perf() {
   echo "  Mushaf (10 pages):"; perf_frames
   echo "  memory: $(adb shell dumpsys meminfo $PKG | tr -d '\r' | grep -m1 -E 'TOTAL PSS|TOTAL ' | tr -s ' ')"
 }
+# نص حقل الكتابة الظاهر
+field() { adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb exec-out cat /sdcard/ui.xml | grep -o 'text="[^"]*"[^>]*class="android.widget.EditText"' | head -1 | cut -d'"' -f2; }
+# ONLY=typing: كتابة سريعة دفعة واحدة في محرر التدبّر، وفي البحث للمقارنة: لا يضيع حرف
+if [ "${ONLY:-}" = "typing" ]; then
+  BURST="one%stwo%sthree%sfour%sfive%ssix%sseven%seight%snine%sten%seleven%stwelve"
+  for n in 1 2 3; do
+    WAIT=12 shot "surah/67?ayah=$n&from=note" typing-note-$n; adb shell input tap 540 1150; sleep 2; adb logcat -c
+    adb shell input text "$BURST"; sleep 5; echo "note $n: $(field)" | tee -a "$OUT/typing.txt"; adb logcat -d > "$OUT/typing-log-$n.txt"; cap typing-note-$n
+  done
+  shot search typing-search; adb shell input tap 540 420; sleep 2; adb shell input text "$BURST"; sleep 5; echo "search: $(field)" | tee -a "$OUT/typing.txt"
+  shot reflections typing-all
+  exit 0
+fi
 # ONLY=trace: ما يشغل خيط الواجهة في فتح الرئيسية وتمريرها (عيّنات ART من نسخة debug، تُفتح في Android Studio أو perfetto)
 if [ "${ONLY:-}" = "trace" ]; then
   size=$(adb shell wm size | tr -d '\r' | grep -o '[0-9]*x[0-9]*' | tail -1); W=${size%x*}; H=${size#*x}
@@ -183,7 +196,6 @@ if [ "${ONLY:-}" = "v254" ]; then
   adb shell input tap 540 1150; sleep 2
   # كلمة كلمة مع وقفات تتجاوز مهلة الحفظ التلقائي: لا يضيع حرف حين يُحفظ في أثناء الكتابة
   for w in Life and death are a test of deeds; do adb shell input text "$w%s"; sleep 0.8; done; sleep 3; cap notes-03-typed
-  field() { adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb exec-out cat /sdcard/ui.xml | grep -o 'text="[^"]*"[^>]*class="android.widget.EditText"' | head -1 | cut -d'"' -f2; }
   { echo "note, word by word: $(field)"
     # ودفعة واحدة، وفي حقل بحث التطبيق للمقارنة: إن ضاع فيهما معاً فمن لوحة مفاتيح المحاكي
     adb shell input text "one%stwo%sthree%sfour%sfive%ssix%sseven%seight%snine%sten"; sleep 4; echo "note, in one burst: $(field)"; } > "$OUT/typing.txt"

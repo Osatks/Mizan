@@ -14,6 +14,7 @@ import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.GridView
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.selected
@@ -43,7 +44,7 @@ internal fun FitLabel(text: String, color: () -> Color, style: TextStyle, minSiz
     BasicText(
         text, modifier, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis,
         color = { color() },
-        autoSize = TextAutoSize.StepBased(minFontSize = minSize, maxFontSize = style.fontSize, stepSize = 0.5.sp),
+        autoSize = remember(minSize, style.fontSize) { FitSize(minSize, style.fontSize) },
     )
 }
 
@@ -65,3 +66,20 @@ internal fun tabBarStateJson(s: Strings, current: String?, visible: Boolean, rtl
     )
 
 // ---------- قائمة التنقل الجانبية ----------
+
+/**
+ * المقاس الكامل إن اتسع له المكان (وهو الغالب: قياس واحد)، وإلا أكبر مقاس يتسع بنصف نقطة. والمقاس التلقائي في Compose
+ * (StepBased) يبحث في كل المقاسات دائماً: ستة قياسات أو أكثر لكل نص، فتتعثر الرئيسية حين تعود ترويستها وشبكتها إلى الشاشة.
+ */
+private data class FitSize(private val min: TextUnit, private val max: TextUnit) : TextAutoSize {
+    override fun androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope.getFontSize(
+        constraints: androidx.compose.ui.unit.Constraints, text: androidx.compose.ui.text.AnnotatedString,
+    ): TextUnit {
+        fun fits(size: TextUnit) = !performLayout(constraints, text, size).hasVisualOverflow
+        if (fits(max)) return max
+        // بين أصغر مقاس (يُقبل ولو لم يتسع) وأكبر مقاس لم يتسع
+        var lo = 0; var hi = ((max.value - min.value) * 2).toInt()
+        while (hi - lo > 1) { val mid = (lo + hi) / 2; if (fits((min.value + mid / 2f).sp)) lo = mid else hi = mid }
+        return (min.value + lo / 2f).sp
+    }
+}
