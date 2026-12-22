@@ -146,7 +146,7 @@ if [ "${ONLY:-}" = "v254" ]; then
   at 122014302026.00
   shot prayerlog log-01-empty
   tap_text "الفجر"; sleep 2; tap_text "الظهر"; sleep 2; cap log-02-two
-  swipe_up; cap log-03-progress; swipe_up; cap log-04-qada
+  swipe_up; cap log-03-progress; swipe_up; swipe_up; cap log-04-qada
   shot prayer log-05-prayer
   i=0
   for t in 0330 0545 0650 1000 1210 1530 1725 1745 1830 2200; do
@@ -165,12 +165,20 @@ if [ "${ONLY:-}" = "v254" ]; then
   shot reflections notes-01-empty
   WAIT=12 shot "surah/67?ayah=2&from=note" notes-02-editor
   # الكتابة: adb لا يكتب العربية، فيكفي نص لاتيني لحفظ التدبّر ورؤية علامته
-  adb shell input tap 540 1150; sleep 2; adb shell input text "Life%sand%sdeath%sare%sa%stest%sof%sdeeds"; sleep 3; cap notes-03-typed
+  adb shell input tap 540 1150; sleep 2
+  # كلمة كلمة مع وقفات تتجاوز مهلة الحفظ التلقائي: لا يضيع حرف حين يُحفظ في أثناء الكتابة
+  for w in Life and death are a test of deeds; do adb shell input text "$w%s"; sleep 0.8; done; sleep 3; cap notes-03-typed
+  field() { adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb exec-out cat /sdcard/ui.xml | grep -o 'text="[^"]*"[^>]*class="android.widget.EditText"' | head -1 | cut -d'"' -f2; }
+  { echo "note, word by word: $(field)"
+    # ودفعة واحدة، وفي حقل بحث التطبيق للمقارنة: إن ضاع فيهما معاً فمن لوحة مفاتيح المحاكي
+    adb shell input text "one%stwo%sthree%sfour%sfive%ssix%sseven%seight%snine%sten"; sleep 4; echo "note, in one burst: $(field)"; } > "$OUT/typing.txt"
   adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 3; cap notes-04-mark
   shot reflections notes-05-all
   WAIT=14 shot "surah/67" notes-06-mushaf
   WAIT=12 shot "surah/67?ayah=2&from=tafsir" notes-07-tafsir-night ar emerald night
   shot quran notes-08-quran; tap_text "المحفوظة"; sleep 4; cap notes-08-saved
+  shot search typing-search; adb shell input tap 540 420; sleep 2
+  adb shell input text "one%stwo%sthree%sfour%sfive%ssix%sseven%seight%snine%sten"; sleep 4; cap typing-search-2; echo "search, in one burst: $(field)" >> "$OUT/typing.txt"
   shot guide guide-01
   adb logcat -d -b crash > "$OUT/logcat-crash.txt" || true
   exit 0

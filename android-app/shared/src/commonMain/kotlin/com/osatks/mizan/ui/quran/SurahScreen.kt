@@ -334,8 +334,8 @@ fun SurahScreen(surah: Int, startAyah: Int, from: String, onBack: () -> Unit, op
     var revealed by remember { mutableStateOf(emptySet<Int>()) }
     val hifzOn = hifz && focus && mode == "mushaf"
     FocusEffects(focus)
-    // الرأس الأخضر تحت شريط الحالة: نصه فاتح؛ وفي وضع التركيز يُخفى (iOS؛ وفي أندرويد يخفيه FocusEffects)
-    StatusBarStyle(lightContent = true, hidden = focus)
+    // رأس الصفحة بلون المظهر (فاتح في الفاتح)، فحروف شريط الحالة تتبعه؛ وفي وضع التركيز يُخفى (iOS؛ وفي أندرويد يخفيه FocusEffects)
+    StatusBarStyle(lightContent = com.osatks.mizan.ui.theme.LocalDark.current, hidden = focus)
     ReadingBrightness()
     RecitationLifecycle()
     BackHandler(enabled = focus) { focus = false }
@@ -510,11 +510,13 @@ fun SurahScreen(surah: Int, startAyah: Int, from: String, onBack: () -> Unit, op
             "${if (QuranMeta.isMedinan(headSurah)) s.medinan else s.meccan} · ${s.ayahCount(QuranMeta.COUNTS[headSurah - 1])} · ${s.juzName(head.second)}",
             onBack, cardKey = "$from-$surah"
         ) {
-            IconButton(onClick = { enterFocus() }) { Icon(Icons.Filled.Fullscreen, s.focusMode, tint = Color.White) }
+            // رأس الصفحة فاتح في المظهر الفاتح (كالأدوات كلها): الأزرار بلون التطبيق لا بيضاء فلا تُرى
+            val tools = MaterialTheme.colorScheme.primary
+            IconButton(onClick = { enterFocus() }) { Icon(Icons.Filled.Fullscreen, s.focusMode, tint = tools) }
             // الانتقال إلى صفحة: يختار رقمها في لوحة (وفي عرض آية آية يفتح المصحف على الصفحة المختارة)
-            IconButton(onClick = { openPagePicker() }) { Icon(Icons.Filled.FindInPage, s.goToPage, tint = Color.White) }
+            IconButton(onClick = { openPagePicker() }) { Icon(Icons.Filled.FindInPage, s.goToPage, tint = tools) }
             // لون الصفحة والسطوع (ومقاس الخط في عرض آية آية؛ صفحة المصحف تختار مقاسها لتملأ الصفحة)
-            IconButton(onClick = { displaySheet = true }) { Icon(Icons.Filled.FormatSize, s.displayTitle, tint = Color.White) }
+            IconButton(onClick = { displaySheet = true }) { Icon(Icons.Filled.FormatSize, s.displayTitle, tint = tools) }
             IconButton(onClick = {
                 val i = currentIndex()
                 if (mode == "mushaf") {
@@ -528,7 +530,7 @@ fun SurahScreen(surah: Int, startAyah: Int, from: String, onBack: () -> Unit, op
                 }
             }) {
                 Icon(if (mode == "mushaf") Icons.Filled.ViewAgenda else Icons.AutoMirrored.Filled.MenuBook,
-                    if (mode == "mushaf") s.ayahView else s.mushafView, tint = Color.White)
+                    if (mode == "mushaf") s.ayahView else s.mushafView, tint = tools)
             }
         }
         }
