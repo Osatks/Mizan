@@ -56,6 +56,16 @@ stats() { sort -n | awk '{ v[NR]=$1 } END { if (!NR) { print "no data"; exit } m
 perf_start() { adb shell am start -W -S -n $PKG/com.osatks.mizan.MainActivity --es route "'$1'" --es lang ar --ez demo true | tr -d '\r'; }
 perf_frames() {
   adb shell dumpsys gfxinfo $PKG | tr -d '\r' | grep -E '^(Total frames rendered|Janky frames|50th percentile|90th percentile|95th percentile|99th percentile|Number Missed Vsync|Number Slow UI thread|Number Slow issue draw commands|Number Frame deadline missed)' | sed 's/^/    /'
+  # عمل خيط الواجهة لكل إطار: لا يتأثر برسم المحاكي (GPU برمجي يُبطئ كل الإطارات، فأرقام التقطّع فوقه لا تُقارن بجهاز)
+  adb shell dumpsys gfxinfo $PKG framestats | tr -d '\r' | python3 -c '
+import sys
+h=None; v=[]
+for l in sys.stdin:
+    c=l.strip().rstrip(",").split(",")
+    if "HandleInputStart" in c and "SyncQueued" in c: h=(c.index("HandleInputStart"),c.index("SyncQueued"),c.index("Flags")); continue
+    if h and len(c)>max(h) and c[0].isdigit() and c[h[2]]=="0": v.append((int(c[h[1]])-int(c[h[0]]))/1e6)
+v.sort()
+print("    UI thread work per frame (ms): median %.1f  90%% %.1f  max %.1f  (n=%d)"%(v[len(v)//2],v[int(len(v)*.9)],v[-1],len(v)) if v else "    UI thread work per frame: no data")'
 }
 # نسخة بلا توقيع لا تُثبَّت: تُوقَّع بمفتاح تجريبي (الأداتان من Android SDK و JDK)
 perf_install() {
@@ -67,7 +77,8 @@ perf_install() {
     "$signer" sign --ks "$ks" --ks-pass pass:android --out "$OUT/perf-signed.apk" "$apk" && apk="$OUT/perf-signed.apk"
   fi
   adb uninstall $PKG > /dev/null 2>&1 || true
-  adb install "$apk"
+  # بلا تثبيت تدريجي: الحزمة المثبتة تدريجياً لا تُترجم (status=run-from-apk) فتبدو أبطأ وليست كذلك
+  adb install --no-incremental "$apk"
   adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1 || true
 }
 perf() {
@@ -78,6 +89,7 @@ perf() {
   adb shell am broadcast -a androidx.profileinstaller.action.INSTALL_PROFILE -n $PKG/androidx.profileinstaller.ProfileInstallReceiver > /dev/null 2>&1
   sleep 2; adb shell am force-stop $PKG
   echo "  compile: $(adb shell cmd package compile -f -m speed-profile $PKG | tr -d '\r' | tail -1), $(adb shell dumpsys package dexopt | tr -d '\r' | grep -A3 "\[$PKG\]" | grep -m1 -o 'status=[^]]*')"
+  adb shell dumpsys package dexopt | tr -d '\r' | grep -A3 "\[$PKG\]" | grep -q 'status=speed-profile' || echo "  !! غير مترجمة: لا تُقارن بغيرها"
   # أول فتح بعد الترجمة لا يُحسب
   perf_start home > /dev/null; sleep 5
   : > "$OUT/perf-times.txt"
@@ -112,7 +124,8 @@ perf() {
 if [ "${ONLY:-}" = "perf" ]; then
   adb shell cmd uimode night no > /dev/null 2>&1 || true
   if [ -n "${PERF_APKS:-}" ]; then
-    for a in $PERF_APKS; do perf_install "$a"; perf "$a"; done
+    # مرتين بالتناوب: فروق المحاكي مع الوقت لا تُحسب لإحدى النسختين
+    for a in $PERF_APKS $PERF_APKS; do perf_install "$a"; perf "$a"; done
   else perf "installed"; fi | tee "$OUT/perf.txt"
   rm -f "$OUT/perf-times.txt" "$OUT/perf-signed.apk" "$OUT/perf.keystore"
   exit 0

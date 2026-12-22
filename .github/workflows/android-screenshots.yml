@@ -40,6 +40,7 @@ jobs:
           gradle-version: "8.14.3"
 
       - name: Build debug APK
+        if: inputs.only != 'perf'
         working-directory: android-app
         run: gradle assembleDebug --no-daemon
 
