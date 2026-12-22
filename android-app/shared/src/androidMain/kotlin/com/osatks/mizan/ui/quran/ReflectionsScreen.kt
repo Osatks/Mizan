@@ -185,7 +185,7 @@ internal fun NoteCard(n: AyahNote, text: Array<String>?, open: (String) -> Unit)
                     style = quranStyle(18), color = cs.onSurface.copy(alpha = .82f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    noteExcerpt(n.text), Modifier.fillMaxWidth().padding(end = 8.dp),
+                    noteExcerpt(n.text), Modifier.fillMaxWidth().padding(top = 2.dp, end = 8.dp),
                     style = MaterialTheme.typography.bodyLarge.copy(textDirection = TextDirection.Content, lineHeight = 25.sp),
                     color = cs.onSurface, maxLines = 4, overflow = TextOverflow.Ellipsis,
                 )

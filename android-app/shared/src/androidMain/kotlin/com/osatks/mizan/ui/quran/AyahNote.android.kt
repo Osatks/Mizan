@@ -131,7 +131,7 @@ internal actual fun AyahNoteContent(index: Int, text: Array<String>, onDone: () 
     // تدبّر جديد: لوحة المفاتيح تظهر بعد أن تكتمل حركة الورقة؛ والمكتوب من قبل يُقرأ أولاً
     LaunchedEffect(draft) { if (!draft.stored) { delay(Motion.MEDIUM + 60L); runCatching { focus.requestFocus() } } }
 
-    Column(Modifier.fillMaxWidth().imePadding()) {
+    OnPaper(p) { Column(Modifier.fillMaxWidth().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 10.dp), verticalAlignment = Alignment.CenterVertically) {
             AyahMarker(ayah, Modifier.size(40.dp), 14.sp)
             Spacer(Modifier.width(10.dp))
@@ -174,7 +174,7 @@ internal actual fun AyahNoteContent(index: Int, text: Array<String>, onDone: () 
                 color = if (draft.text.length >= draft.limit) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-    }
+    } }
 
     if (confirm) PlatformDialog(
         onDismissRequest = { confirm = false },
@@ -214,11 +214,13 @@ private fun AyahPaper(ayah: Int, ayahText: String, p: MushafPalette) {
     val shape = RoundedCornerShape(20.dp)
     var open by remember(ayah, ayahText) { mutableStateOf(false) }
     var cut by remember(ayah, ayahText) { mutableStateOf(false) }
+    // الحركة مع اللمس وحده: أول عرض للآية بمقاسه النهائي
+    var touched by remember(ayah, ayahText) { mutableStateOf(false) }
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     Column(
         Modifier.fillMaxWidth().clip(shape).drawBehind { drawPaper(p) }.border(1.dp, p.gold.copy(alpha = .55f), shape)
-            .clickable(enabled = cut || open) { open = !open }
-            .then(if (Motion.reduced) Modifier else Modifier.animateContentSize(tween(Motion.MEDIUM, easing = Motion.Emphasized)))
+            .clickable(enabled = cut || open) { touched = true; open = !open }
+            .then(if (Motion.reduced || !touched) Modifier else Modifier.animateContentSize(tween(Motion.MEDIUM, easing = Motion.Emphasized)))
             .padding(horizontal = 16.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

@@ -2,7 +2,10 @@ package com.osatks.mizan.ui.quran
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.HistoryEdu
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -16,6 +19,7 @@ import com.osatks.mizan.quran.AyahNote
 import com.osatks.mizan.quran.NoteBook
 import com.osatks.mizan.quran.NoteColor
 import com.osatks.mizan.quran.QuranMeta
+import com.osatks.mizan.ui.theme.LocalDark
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -37,20 +41,36 @@ fun noteRoute(index: Int): String = QuranMeta.locate(index).let { (surah, ayah) 
 internal expect fun AyahNoteContent(index: Int, text: Array<String>, onDone: () -> Unit)
 
 /** لون التدبّر على ورق [p] (الفاتح أو الليلي) */
-internal fun noteColor(c: NoteColor, p: MushafPalette): Color = noteColor(c, p.paper.luminance() < .4f)
+internal fun noteColor(c: NoteColor, p: MushafPalette): Color = noteColor(c, p.night)
 
 internal fun noteColor(c: NoteColor, onDark: Boolean): Color = Color(c.argb(onDark))
 
-/** ألوان علامات الآيات المكتوب عليها في الصفحة [page] */
-internal fun pageNoteMarks(book: NoteBook, page: Int, p: MushafPalette): Map<Int, Color> {
-    if (book.size == 0) return emptyMap()
-    val out = HashMap<Int, Color>()
-    for (i in QuranMeta.pageRange(page)) book[i]?.let { out[i] = noteColor(it.color, p) }
-    return out
+private val MushafPalette.night: Boolean get() = paper.luminance() < .4f
+
+/**
+ * لون الإبراز على ورق القارئ: لون التطبيق ما وافق الورق مظهره، وذهب المصحف إن خالفه (ورق ليلي في المظهر الفاتح والعكس)
+ * فيبقى مقروءاً
+ */
+@Composable
+internal fun paperAccent(p: MushafPalette): Color = if (p.night == LocalDark.current) MaterialTheme.colorScheme.primary else p.goldDeep
+
+/** ما يُكتب على ورق القارئ [p]: نصوصه وأيقوناته بحبر الورق لا بألوان مظهر التطبيق */
+@Composable
+internal fun OnPaper(p: MushafPalette, content: @Composable () -> Unit) {
+    val cs = MaterialTheme.colorScheme.copy(onSurface = p.ink, onSurfaceVariant = p.muted, primary = paperAccent(p))
+    MaterialTheme(cs, MaterialTheme.shapes, MaterialTheme.typography) {
+        CompositionLocalProvider(LocalContentColor provides p.ink, content = content)
+    }
 }
 
-/** شفافية لون التدبّر داخل علامة الآية: يُرى اللون ويبقى الرقم واضحاً فوقه */
-internal const val NOTE_MARK_ALPHA = 0.42f
+/** ألوان علامات الآيات المكتوب عليها في الصفحة [page]، شفافةً كما تُرسم داخل علامة الآية: يُرى اللون ويبقى الرقم واضحاً فوقه */
+internal fun pageNoteMarks(book: NoteBook, page: Int, p: MushafPalette): Map<Int, Color> {
+    if (book.size == 0) return emptyMap()
+    val out = LinkedHashMap<Int, Color>()
+    val alpha = if (p.night) .30f else .42f
+    for (i in QuranMeta.pageRange(page)) book[i]?.let { out[i] = noteColor(it.color, p).copy(alpha = alpha) }
+    return out
+}
 
 /**
  * علامة التدبّر في صفحة المصحف: قلب علامة نهاية الآية يتلوّن بلونه خلف حلقتها ورقمها، فلا يُزاد على الصفحة حبر
@@ -64,7 +84,7 @@ internal fun DrawScope.drawNoteMarks(l: PageLayout, marks: Map<Int, Color>, pain
         if (row !is TextRow) continue
         for (pl in row.words) {
             if (pl.word.marker == null) continue
-            val c = marks[pl.word.index]?.copy(alpha = NOTE_MARK_ALPHA) ?: continue
+            val c = marks[pl.word.index] ?: continue
             if (madinah) {
                 // مركز علامة المجمع من حدودها الفعلية (تختلف قليلاً من صفحة إلى أخرى)، والقرص داخل حلقتها
                 val y = qBaseline(row.top, row.height, l.textSize)

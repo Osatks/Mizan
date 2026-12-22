@@ -135,7 +135,7 @@ class NativeMushafSession internal constructor() {
      */
     fun noteMarks(page: Int): String {
         val p = palette ?: return ""
-        return pageNoteMarks(AyahNotes.book, page, p).entries.joinToString(",") { (i, c) -> "$i:${hex(c.copy(alpha = NOTE_MARK_ALPHA))}" }
+        return pageNoteMarks(AyahNotes.book, page, p).entries.joinToString(",") { (i, c) -> "$i:${hex(c)}" }
     }
 
     /** نص الصفحة لقارئ الشاشة (VoiceOver): الآيات بأرقامها */

@@ -74,7 +74,7 @@ internal actual fun AyahActionBar(
     val (surah, ayah) = QuranMeta.locate(index)
     val ref = s.surahAyah(s.surahName(surah), ayah)
     val ayahText = QuranData.withoutBismillah(text, index)
-    // كبسولة زجاجية عائمة فوق الصفحة (تموّه ما تحتها وحدها)؛ زوايا الأزرار متّحدة المركز معها (30 − 6 = 24)
+    // كبسولة زجاجية عائمة فوق الصفحة (تموّه ما تحتها وحدها)
     val shape = RoundedCornerShape(BarRadius)
     Column(
         Modifier.fillMaxWidth()
@@ -117,13 +117,16 @@ private val BarRadius = 30.dp
 
 private val BarPad = 6.dp
 
+/** زوايا الخيار الواحد: أصغر من زوايا الشريط، فالخيارات الستة ضيقة على الهاتف الصغير وزاوية كبيرة تقصّ طرفي اسمها */
+private val TileRadius = 12.dp
+
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.Action(
     icon: ImageVector, label: String, primary: Boolean = false, tint: Color? = null, onClick: () -> Unit,
 ) {
     val src = remember { MutableInteractionSource() }
     Column(
-        Modifier.weight(1f).squish(src).clip(RoundedCornerShape(BarRadius - BarPad))
+        Modifier.weight(1f).squish(src).clip(RoundedCornerShape(TileRadius))
             .clickable(interactionSource = src, indication = if (IsIos) null else ripple(), onClick = onClick).padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
@@ -138,6 +141,6 @@ private fun androidx.compose.foundation.layout.RowScope.Action(
         }
         // الأسماء الطويلة («Поделиться»، «Enregistrer») تصغر قليلاً لتتسع في عرض الشاشة الخارجية لـ iPhone Duo
         val color = LocalContentColor.current
-        com.osatks.mizan.ui.FitLabel(label, { color }, MaterialTheme.typography.labelMedium.copy(textAlign = TextAlign.Center), 9.sp, Modifier.padding(horizontal = 2.dp))
+        com.osatks.mizan.ui.FitLabel(label, { color }, MaterialTheme.typography.labelMedium.copy(textAlign = TextAlign.Center, letterSpacing = 0.sp), 8.sp, Modifier.padding(horizontal = 1.dp))
     }
 }

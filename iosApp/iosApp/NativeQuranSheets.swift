@@ -157,6 +157,8 @@ struct TafsirSheetState: SheetStyled {
     let listen: String?
     /// زر «تدبّر»، ولون ما كُتب على الآية من قبل (أيقونته)
     let note, noteColor: String?
+    /// لون الزر: لون التطبيق، أو ذهب المصحف على ورق يخالف مظهر التطبيق
+    let noteTint: String
     let sources: [Source]
     let more, meta: String
     let loading: Bool
@@ -309,9 +311,9 @@ struct TafsirSheetBody: View {
         Button { model.send("note") } label: {
             HStack(spacing: 6) {
                 Image(systemName: "square.and.pencil").font(sys(14, .semibold))
-                    .foregroundColor(s.noteColor.map { HomePalette.color($0) } ?? p.primary)
+                    .foregroundColor(HomePalette.color(s.noteColor ?? s.noteTint))
                     .accessibilityHidden(true)
-                Text(label).font(sys(15, .semibold)).foregroundColor(p.primary).lineLimit(1).minimumScaleFactor(0.8)
+                Text(label).font(sys(15, .semibold)).foregroundColor(HomePalette.color(s.noteTint)).lineLimit(1).minimumScaleFactor(0.8)
             }
             .padding(.horizontal, 18)
             .padding(.vertical, 10)
@@ -479,7 +481,7 @@ struct AyahActionsContent: View {
                         .fill(primary ? p.primary : p.onSurface.opacity(0.08)))
                     .accessibilityHidden(true)
                 Text(label).font(sys(12, .medium)).foregroundColor(p.onSurface)
-                    .lineLimit(1).minimumScaleFactor(0.7)
+                    .lineLimit(1).minimumScaleFactor(0.6)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 4)

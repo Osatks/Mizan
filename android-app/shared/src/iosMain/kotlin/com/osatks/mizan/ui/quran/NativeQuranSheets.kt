@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.layer.GraphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.Layout
@@ -95,6 +96,22 @@ private fun quranSheetTheme(): Map<String, Any?> {
     )
 }
 
+/**
+ * ألوان ورقة تُكتب على ورق القارئ [mp]: إن خالف الورق مظهر التطبيق (ورق ليلي في المظهر الفاتح والعكس) فالنصوص والأيقونات
+ * والمظهر من الورق، فلا يُكتب حبر داكن على ورق داكن (OnPaper في أندرويد)
+ */
+@Composable
+private fun paperSheetTheme(mp: MushafPalette): Map<String, Any?> {
+    val base = quranSheetTheme()
+    val night = mp.paper.luminance() < .4f
+    if (night == LocalDark.current) return base
+    val c = (base["c"] as Map<*, *>).entries.associate { (k, v) -> k.toString() to v } + mapOf(
+        "onSurface" to hex(mp.ink), "onSurfaceVariant" to hex(mp.muted), "primary" to hex(mp.goldDeep),
+        "surface" to hex(mp.fill), "background" to hex(mp.paper), "outlineVariant" to hex(mp.gold.copy(alpha = .4f)),
+    )
+    return base + mapOf("dark" to night, "c" to c)
+}
+
 // ---------- التفسير ----------
 
 /** أجزاء الفقرة: الآيات المقتبسة ﴿...﴾ تُكتب بخط المصحف ولون مميز (quotedAyahs في TafsirSheet.kt) */
@@ -148,6 +165,7 @@ internal fun NativeTafsirSheet(
             "listen" to (if (onListen != null) s.listenFromHere else null),
             // الكتابة على الآية؛ الأيقونة بلون ما كُتب عليها من قبل
             "note" to (if (onNote != null) s.noteAction else null), "noteColor" to AyahNotes.mark(index)?.let { hex(noteColor(it, mp)) },
+            "noteTint" to hex(paperAccent(mp)),
             "sources" to Sources.visible(lang).map { o ->
                 linkedMapOf("id" to o.id, "label" to Sources.label(o, s, lang), "selected" to (o.id == src.id))
             },
@@ -436,7 +454,7 @@ internal actual fun AyahNoteContent(index: Int, text: Array<String>, onDone: () 
     val deleted by rememberUpdatedState(s.noteDeleted)
     DisposableEffect(draft) { onDispose { if (draft.finish()) Platform.toast(deleted) } }
     val json = Json.write(
-        quranSheetTheme() + linkedMapOf(
+        paperSheetTheme(mp) + linkedMapOf(
             "paper" to hex(mp.paper), "paperEdge" to hex(mp.paperEdge), "ink" to hex(mp.ink), "muted" to hex(mp.muted),
             "paperGold" to hex(mp.gold), "marker" to hex(mp.marker),
             "title" to s.noteAction, "close" to s.close, "num" to arabicDigits(ayah), "ref" to ref,

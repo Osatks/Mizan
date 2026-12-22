@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material.icons.filled.PlayArrow
@@ -173,10 +174,11 @@ internal fun TafsirBody(
                 }
                 if (onNote != null) {
                     val mark = AyahNotes.mark(index)
-                    OutlinedButton(onClick = { onNote(ayah) }) {
+                    val paper = mushafPalette()
+                    OutlinedButton(onClick = { onNote(ayah) }, colors = ButtonDefaults.outlinedButtonColors(contentColor = paperAccent(paper))) {
                         Icon(
                             NoteIcon, null, Modifier.size(20.dp),
-                            tint = if (mark == null) MaterialTheme.colorScheme.primary else noteColor(mark, mushafPalette()),
+                            tint = if (mark == null) paperAccent(paper) else noteColor(mark, paper),
                         )
                         Spacer(Modifier.size(6.dp))
                         Text(s.noteAction, maxLines = 1)
