@@ -30,6 +30,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -105,11 +107,12 @@ fun FastingScreen(onBack: () -> Unit) {
     val code = LocalLang.current.code
     remember { Fasting.ensure() }
     val st = Fasting.state
-    // الوقت بالموقع المختار، كل ثانية والصفحة ظاهرة (للعدّ إلى السحور والإفطار)
-    var now by remember { mutableStateOf(Fasting.now()) }
+    // الوقت بالموقع المختار، كل ثانية والصفحة ظاهرة (للعدّ إلى السحور والإفطار). تقرؤه بطاقة العدّ وحدها، واليوم مشتق منه:
+    // لا تُعاد الصفحة كلها كل ثانية
+    val now = remember { mutableStateOf(Fasting.now()) }
     val active = LocalPageActive.current
-    LaunchedEffect(active) { while (true) { now = Fasting.now(); if (!active) break; delay(1000L) } }
-    val today = now.date
+    LaunchedEffect(active) { while (true) { now.value = Fasting.now(); if (!active) break; delay(1000L) } }
+    val today by remember { derivedStateOf { now.value.date } }
     val offset = Fasting.offset()
     val place = AppSettings.place
     val method = AppSettings.method
@@ -143,7 +146,8 @@ fun FastingScreen(onBack: () -> Unit) {
 
 /** بطاقة الصائم بتدرج لون التطبيق: العدّ إلى نهاية السحور (الفجر) ثم إلى الإفطار (المغرب) بمواقيت الموقع المختار */
 @Composable
-private fun FastingHero(s: Strings, lt: LiveText, t: PrayerTimes, today: LocalDate, now: LocalDateTime) {
+private fun FastingHero(s: Strings, lt: LiveText, t: PrayerTimes, today: LocalDate, clock: State<LocalDateTime>) {
+    val now by clock
     val fajr = PrayerUtil.at(today, t["fajr"])
     val maghrib = PrayerUtil.at(today, t["maghrib"])
     val fajrOk = !t["fajr"].isNaN()

@@ -1,6 +1,11 @@
 package com.osatks.mizan.platform
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.osatks.mizan.core.Place
 
 /** تنبيهات الأذان: تُعاد جدولتها بعد أي تغيير في الموقع أو طريقة الحساب أو الإعداد */
@@ -34,8 +39,19 @@ expect fun rememberNotifyToggle(onResult: (Boolean) -> Unit): (Boolean) -> Unit
 @Composable
 expect fun systemLanguageTag(): String
 
-/** اتجاه الجهاز من الشمال الحقيقي بالدرجات (للقبلة) */
-class Compass(val heading: Float, val available: Boolean, val accuracyLow: Boolean)
+/**
+ * اتجاه الجهاز من الشمال الحقيقي بالدرجات (للقبلة). القيم حالةٌ تتغير في مكانها: الاتجاه يصل عشرات المرات في الثانية،
+ * فلا يُعاد به إلا ما يقرؤه (رسم البوصلة، ورقم الاتجاه) لا الشاشة التي طلبتها
+ */
+@Stable
+class Compass(available: Boolean) {
+    var heading by mutableFloatStateOf(0f)
+        internal set
+    var available by mutableStateOf(available)
+        internal set
+    var accuracyLow by mutableStateOf(false)
+        internal set
+}
 
 @Composable
 expect fun rememberCompass(lat: Double, lng: Double): Compass

@@ -65,6 +65,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -129,6 +130,9 @@ fun AdhkarScreen(onBack: () -> Unit, start: String = com.osatks.mizan.widget.Wid
     var open by rememberSaveable { mutableStateOf(start) }
     val sections by produceState(Adhkar.loaded()) { if (value == null) value = withContext(Dispatchers.IO) { Adhkar.sections() } }
     val list = sections
+    // ترجمة الأذكار تُقرأ مع الأقسام في الخلفية، فلا ينتظرها فتح أول قسم
+    val lang = LocalLang.current
+    LaunchedEffect(lang, com.osatks.mizan.content.ContentStore.version) { withContext(Dispatchers.IO) { runCatching { Adhkar.tr(lang).items } } }
     // القسم صفحة فوق الأقسام (رجوع بالزر أو بسحب الحافة الذي يتبع الإصبع)؛ تحميل الأقسام لا يحرّك الصفحة
     com.osatks.mizan.ui.SubPages(open, root = "", onBack = { open = "" }) { id ->
         val ready = list != null

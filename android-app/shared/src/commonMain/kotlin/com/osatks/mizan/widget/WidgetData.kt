@@ -17,6 +17,7 @@ import com.osatks.mizan.core.PrayTimes
 import com.osatks.mizan.core.PrayerTimes
 import com.osatks.mizan.core.atStartOfDay
 import com.osatks.mizan.core.plusDays
+import com.osatks.mizan.core.zoneOf
 import com.osatks.mizan.i18n.Lang
 import com.osatks.mizan.i18n.Strings
 import com.osatks.mizan.i18n.greg
@@ -74,7 +75,7 @@ object WidgetData {
     /** نافذة الأذكار الآن في موقع المستخدم */
     fun window(now: LocalDateTime = PrayerUtil.now()): AdhkarWindow = AdhkarClock.at(now, ::times, ::hijri)
 
-    fun zone(): TimeZone = runCatching { TimeZone.of(AppSettings.place.tz) }.getOrElse { TimeZone.currentSystemDefault() }
+    fun zone(): TimeZone = zoneOf(AppSettings.place.tz)
 
     /** عنوان النافذة بلغة الواجهة */
     fun title(w: AdhkarWindow, lang: Lang, wt: WidgetText, tr: AdhkarTr): String = when (w.kind) {
@@ -86,7 +87,7 @@ object WidgetData {
         "afterPrayer" -> wt.after
         else -> {
             val id = if (w.kind == "night") "sleep" else w.kind
-            if (lang == Lang.AR) Adhkar.section(id)?.titleAr ?: id else tr.sections[id]?.first ?: Adhkar.section(id)?.titleAr ?: id
+            if (lang == Lang.AR) Adhkar.titleAr(id) ?: id else tr.sections[id]?.first ?: Adhkar.titleAr(id) ?: id
         }
     }
 
@@ -235,14 +236,17 @@ object WidgetData {
         val s = lang.strings
         val wt = WidgetText.of(lang.code)
         val tr = Adhkar.tr(lang)
-        val z = runCatching { TimeZone.of(place.tz) }.getOrElse { TimeZone.currentSystemDefault() }
+        val z = zoneOf(place.tz)
         val today = now.date
         val c = WidgetColors.of(accent)
         val times = { d: LocalDate -> PrayTimes.compute(d, place.lat, place.lng, place.tz, method, hanafi, place.elev) }
         fun time(h: Double) = PrayTimes.format(h, h24, s.am, s.pm)
 
         val quran = runCatching { QuranData.uthmani() }.getOrNull()
-        val meaning = Sources.translationFor(lang)?.let { src -> QuranData.sourceOrNull(src.id) }
+        // معنى آية كل يوم وحده، لا الترجمة كلها
+        val meaning = if (quran == null) null else Sources.translationFor(lang)?.let { src ->
+            QuranData.pick(src.id, (0 until days).map { ayahOfDay(quran, today.plusDays(it)) })
+        }
 
         val dayList = (0 until days).map { i ->
             val d = today.plusDays(i)
@@ -254,7 +258,7 @@ object WidgetData {
                 mapOf(
                     "text" to QuranData.withoutBismillah(q, idx),
                     "ref" to s.surahAyah(s.surahName(sn), an),
-                    "meaning" to meaning?.getOrNull(idx),
+                    "meaning" to meaning?.get(idx),
                     // آية اليوم: لمسها يفتح تفسيرها
                     "route" to surahRoute(sn, an, "tafsir"),
                 )

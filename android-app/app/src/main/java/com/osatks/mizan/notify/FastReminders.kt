@@ -35,6 +35,7 @@ object FastReminders {
         return PendingIntent.getBroadcast(ctx, REQ, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
+    @Synchronized
     fun schedule(ctx: Context) {
         AppSettings.init(ctx)
         Fasting.ensure()

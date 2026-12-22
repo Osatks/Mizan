@@ -141,7 +141,7 @@ object LanguagePacks {
             withContext(Dispatchers.IO) {
                 val dir = root ?: error("LanguagePacks.init was not called")
                 val json = fetch(base + r.file) { progress[r.code] = it / 10 }.decodeToString()
-                val pack = LangPack.parse(json)
+                val pack = LangPack.parse(json).also { it.check() }
                 require(pack.code == r.code) { "code mismatch" }
                 pack.quran?.let { q ->
                     // موجودة: منزَّلة مع الحزمة، أو مضمّنة، أو منزَّلة من محتوى الموقع (ContentStore)

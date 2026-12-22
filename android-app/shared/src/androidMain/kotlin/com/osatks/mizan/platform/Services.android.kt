@@ -10,8 +10,6 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import com.osatks.mizan.core.AppSettings
@@ -71,13 +69,11 @@ actual fun systemLanguageTag(): String = androidx.compose.ui.platform.LocalConfi
 @Composable
 actual fun rememberCompass(lat: Double, lng: Double): Compass {
     val ctx = LocalContext.current
-    var heading by androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
-    var has by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(true) }
-    var low by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val compass = androidx.compose.runtime.remember { Compass(available = true) }
     androidx.compose.runtime.DisposableEffect(lat, lng) {
         val sm = ctx.getSystemService(Context.SENSOR_SERVICE) as? android.hardware.SensorManager
         val sensor = sm?.getDefaultSensor(android.hardware.Sensor.TYPE_ROTATION_VECTOR)
-        if (sm == null || sensor == null) { has = false; return@DisposableEffect onDispose { } }
+        if (sm == null || sensor == null) { compass.available = false; return@DisposableEffect onDispose { } }
         val declination = android.hardware.GeomagneticField(lat.toFloat(), lng.toFloat(), 0f, System.currentTimeMillis()).declination
         val rot = FloatArray(9); val orient = FloatArray(3)
         var smooth = Float.NaN
@@ -90,14 +86,14 @@ actual fun rememberCompass(lat: Double, lng: Double): Compass {
                     val d = ((az - smooth + 540f) % 360f) - 180f
                     (smooth + d * 0.15f + 360f) % 360f
                 }
-                heading = smooth
+                compass.heading = smooth
             }
             override fun onAccuracyChanged(s: android.hardware.Sensor?, accuracy: Int) {
-                low = accuracy <= android.hardware.SensorManager.SENSOR_STATUS_ACCURACY_LOW
+                compass.accuracyLow = accuracy <= android.hardware.SensorManager.SENSOR_STATUS_ACCURACY_LOW
             }
         }
         sm.registerListener(listener, sensor, android.hardware.SensorManager.SENSOR_DELAY_UI)
         onDispose { sm.unregisterListener(listener) }
     }
-    return Compass(heading, has, low)
+    return compass
 }

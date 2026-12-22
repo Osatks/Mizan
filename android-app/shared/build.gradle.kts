@@ -49,6 +49,11 @@ kotlin {
     }
 }
 
+// التخطي القوي (strong skipping) مفعّل افتراضياً منذ Kotlin 2.0.20؛ وهذه أنواع من مكتبات تُقارَن بقيمتها فيُتخطى ما لم يتغير
+composeCompiler {
+    stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("compose-stability.conf"))
+}
+
 android {
     namespace = "com.osatks.mizan.shared"
     compileSdk = 36

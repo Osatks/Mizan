@@ -155,36 +155,87 @@ object QuranData {
     const val UTHMANI = "quran/uthmani.txt"
     const val CLEAN = "quran/clean.txt"
 
+    /**
+     * ملف "سورة|آية|نص" ← نص كل آية في موضعها. يُقرأ من البايتات مباشرة سطراً سطراً: الأرقام بلا نصوص مؤقتة، ولا يُفك
+     * من الترميز إلا نص الآية نفسه، فلا تُنسخ الملفات (ميغابايت ونصف للمصحف) مرتين في الذاكرة
+     */
     fun parse(bytes: ByteArray): Array<String> {
         val out = arrayOfNulls<String>(QuranMeta.AYAHS)
-        bytes.decodeToString().lineSequence().let { lines ->
-            lines.forEach { line ->
-                if (line.isEmpty() || line[0] == '#') return@forEach
-                val a = line.indexOf('|')
-                val b = line.indexOf('|', a + 1)
-                if (a <= 0 || b <= a) return@forEach
-                val surah = line.substring(0, a).toIntOrNull() ?: return@forEach
-                val ayah = line.substring(a + 1, b).toIntOrNull() ?: return@forEach
-                if (surah !in 1..QuranMeta.SURAHS || ayah !in 1..QuranMeta.COUNTS[surah - 1]) return@forEach
-                out[QuranMeta.index(surah, ayah)] = line.substring(b + 1).trim()
-            }
-        }
+        eachAyah(bytes) { index, from, to -> out[index] = bytes.decodeToString(from, to).trim() }
         return Array(QuranMeta.AYAHS) { out[it] ?: "" }
     }
+
+    /** يمر على آيات الملف: موضعها في المصحف، وحدود نصها في البايتات */
+    private inline fun eachAyah(bytes: ByteArray, use: (index: Int, from: Int, to: Int) -> Unit) {
+        val n = bytes.size
+        var start = 0
+        while (start < n) {
+            var end = start
+            while (end < n && bytes[end] != LF && bytes[end] != CR) end++
+            // رقم السورة ثم الآية، وكل منهما ينتهي بـ |؛ وما سواه (تعليق، سطر فارغ) يُتجاوز
+            var p = start
+            var surah = 0
+            while (p < end && p - start < 4 && bytes[p] in ZERO..NINE) surah = surah * 10 + (bytes[p++] - ZERO)
+            val bar = p
+            if (bar > start && bar < end && bytes[bar] == BAR) {
+                p++
+                var ayah = 0
+                while (p < end && p - bar < 5 && bytes[p] in ZERO..NINE) ayah = ayah * 10 + (bytes[p++] - ZERO)
+                if (p > bar + 1 && p < end && bytes[p] == BAR && surah in 1..QuranMeta.SURAHS && ayah in 1..QuranMeta.COUNTS[surah - 1]) {
+                    use(QuranMeta.index(surah, ayah), p + 1, end)
+                }
+            }
+            start = end + 1
+        }
+    }
+
+    /**
+     * نص آيات قليلة من ترجمة أو تفسير ([indexes])، أو null إن لم يكن على الجهاز. من النص المحمَّل إن وُجد، وإلا تُقرأ وحدها
+     * من الملف ولا يبقى في الذاكرة: الأدوات تعرض معنى آية اليوم وحدها، ونص الترجمة كاملاً ميغابايتان
+     */
+    suspend fun pick(id: String, indexes: Collection<Int>): Map<Int, String>? {
+        val path = "tafsir/$id.txt"
+        cache[path]?.let { all -> return indexes.associateWith { all[it] } }
+        return withContext(Dispatchers.IO) {
+            val bytes = runCatching { open(path) }.getOrNull() ?: return@withContext null
+            val out = HashMap<Int, String>()
+            for (i in indexes) out[i] = ""
+            eachAyah(bytes) { index, from, to -> if (index in out) out[index] = script(path, bytes.decodeToString(from, to).trim()) }
+            out
+        }
+    }
+
+    /** النص بالخط الذي يُعرض به (ترجمة الأوزبكية الكيريلية تُعرض باللاتينية) */
+    private fun script(path: String, text: String): String =
+        QuranTranslit.map[path.substringAfterLast('/').removeSuffix(".txt")]?.let { Translit.apply(it, text) } ?: text
+
+    private const val LF = '\n'.code.toByte()
+    private const val CR = '\r'.code.toByte()
+    private const val BAR = '|'.code.toByte()
+    private const val ZERO = '0'.code.toByte()
+    private const val NINE = '9'.code.toByte()
 
     /**
      * في نص تنزيل تبدأ الآية الأولى من كل سورة بالبسملة (عدا الفاتحة، فهي آيتها الأولى، والتوبة بلا بسملة).
      * تُعرض البسملة زخرفةً مستقلة فوق السورة، وتُعرض الآية بدونها.
      */
     fun withoutBismillah(text: Array<String>, index: Int): String {
-        val (surah, ayah) = QuranMeta.locate(index)
         val t = text[index]
-        if (ayah != 1 || surah == 1 || surah == 9) return t
+        val at = bismillahEnd(text, index)
+        return if (at == 0) t else t.substring(at)
+    }
+
+    /** أول حرف من نص الآية بعد البسملة (صفر إن لم تبدأ بها) */
+    internal fun bismillahEnd(text: Array<String>, index: Int): Int {
+        // الفاتحة آيتها الأولى البسملة، والتوبة بلا بسملة
+        if (index == 0 || index == QuranMeta.STARTS[8] || !QuranMeta.isSurahStart(index)) return 0
+        val t = text[index]
         // البسملة أربع كلمات؛ قد تختلف علامات تشكيلها (في التين والقدر: بِّسْمِ)، فتُقارن بلا تشكيل
-        val words = t.split(' ')
-        if (words.size <= 4) return t
-        val head = words.take(4).joinToString(" ")
-        return if (Search.normalize(head) == Search.normalize(text[0])) words.drop(4).joinToString(" ") else t
+        var end = -1
+        repeat(4) { end = t.indexOf(' ', end + 1); if (end < 0) return 0 }
+        val first = text[0]
+        val same = t.length > first.length && end == first.length && t.startsWith(first)
+        return if (same || Search.normalize(t.substring(0, end)) == Search.normalize(first)) end + 1 else 0
     }
 
     fun hasBismillahHeader(surah: Int) = surah != 1 && surah != 9
@@ -318,7 +369,11 @@ object QuranSearch {
     private suspend fun norm(path: String, load: suspend () -> Array<String>): Array<String> =
         normalized[path] ?: withContext(Dispatchers.Default) {
             val src = load()
-            Array(src.size) { Search.normalize(src[it]) }.also { normalized[path] = it }
+            Array(src.size) { Search.normalize(src[it]) }.also {
+                normalized[path] = it
+                // النص بلا تشكيل للبحث وحده: يكفيه المطبَّع بعد الآن
+                if (path == QuranData.CLEAN) QuranData.forget(path)
+            }
         }
 
     /** "2:255" أو "2 255" أو "٢:٢٥٥" ← فهرس الآية */

@@ -31,6 +31,7 @@ import com.osatks.mizan.core.Fasting
 import com.osatks.mizan.core.Fmt
 import com.osatks.mizan.core.Hijri
 import com.osatks.mizan.core.daysBetween
+import com.osatks.mizan.core.zoneOf
 import com.osatks.mizan.i18n.LocalLang
 import com.osatks.mizan.i18n.LocalStrings
 import com.osatks.mizan.i18n.greg
@@ -60,7 +61,6 @@ import com.osatks.mizan.widget.LiveText
 import kotlinx.coroutines.delay
 import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import platform.Foundation.NSNotificationCenter
 import platform.UIKit.UIViewController
@@ -164,7 +164,7 @@ internal fun NativeFastingView(onBack: (() -> Unit)?, modifier: Modifier) {
     val now = remember(minute, active, place) { Fasting.now() }
     val today = now.date
     val offset = Fasting.offset()
-    val zone = remember(place) { runCatching { TimeZone.of(place.tz) }.getOrElse { TimeZone.currentSystemDefault() } }
+    val zone = remember(place) { zoneOf(place.tz) }
     val t = remember(today, place, method, hanafi) { PrayerUtil.times(today) }
     val h = remember(today, offset) { FastCalendar.hijri(today, offset) }
     val year = remember(today, offset) { FastCalendar.ramadanYear(today, offset) }

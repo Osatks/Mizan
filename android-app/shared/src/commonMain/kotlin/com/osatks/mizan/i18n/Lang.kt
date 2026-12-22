@@ -121,7 +121,9 @@ fun Strings.placeName(p: Place): String {
 }
 
 /** رمز لغة هذه النصوص (null إن لم تكن لغة معروفة) */
-private fun Strings.langCode(): String? = Lang.entries.firstOrNull { it.strings === this }?.code
+private fun Strings.langCode(): String? =
+    // لغة الواجهة أولاً: المرور على اللغات كلها ينشئ نصوص كل لغة قبلها في القائمة
+    (Lang.current.takeIf { it.strings === this } ?: Lang.entries.firstOrNull { it.strings === this })?.code
 
 /** رمز دولة الموقع: دولة المدينة المختارة، ولموقع GPS دولته من محدد المواقع أو دولة المدينة القريبة */
 fun placeCountryCode(p: Place): String? =

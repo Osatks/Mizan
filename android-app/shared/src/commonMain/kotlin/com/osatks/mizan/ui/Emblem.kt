@@ -17,7 +17,7 @@ import androidx.compose.runtime.withFrameMillis
 import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -33,7 +33,10 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /** نجمة ثمانية (ربع الحزب): مربعان متراكبان، شعار ميزان الزخرفي */
-fun DrawScope.drawStar8(center: Offset, radius: Float, color: Color, stroke: Float, rings: Boolean = true) {
+fun DrawScope.drawStar8(center: Offset, radius: Float, color: Color, stroke: Float, rings: Boolean = true) =
+    drawStar8(star8Path(center, radius), center, radius, color, stroke, rings)
+
+private fun star8Path(center: Offset, radius: Float): Path {
     val path = Path()
     for (sq in 0..1) {
         for (i in 0..3) {
@@ -44,12 +47,19 @@ fun DrawScope.drawStar8(center: Offset, radius: Float, color: Color, stroke: Flo
         }
         path.close()
     }
+    return path
+}
+
+private fun DrawScope.drawStar8(path: Path, center: Offset, radius: Float, color: Color, stroke: Float, rings: Boolean) {
     drawPath(path, color, style = Stroke(stroke))
     if (rings) {
         drawCircle(color, radius * 0.52f, center, style = Stroke(stroke * 0.8f))
         drawCircle(color, radius * 0.18f, center, style = Stroke(stroke * 0.8f))
     }
 }
+
+/** بين خطوتين من دوران النجوم البطيء بالملي ثانية */
+private const val STAR_STEP = 48L
 
 /**
  * زاوية الدوران الزخرفي. الدورة السريعة (مؤشر التحميل) تتقدم مع كل إطار. أما الدورة البطيئة (دقيقة ونصف مثلاً)
@@ -69,11 +79,13 @@ private fun rotationAngle(periodMs: Int, label: String): State<Float> {
     val active = LocalPageActive.current
     LaunchedEffect(periodMs, active) {
         if (Motion.reduced || IsIos || !active) return@LaunchedEffect
-        val step = (periodMs / 2400L).coerceIn(16L, 60L)
         val start = withFrameMillis { it }
+        var now = start
         while (true) {
-            delay(step)
-            withFrameMillis { now -> angle.floatValue = ((now - start) % periodMs) * 360f / periodMs }
+            // النجوم كلها على ساعة واحدة: خطوة كل ستة إطارات من 120 (ثلاثة من 60) في الإطار نفسه. في الرئيسية نجمتان أو ثلاث،
+            // وكل خطوة تعيد رسم الصفحة وتمويه ما تحت الشريطين، فلا تتفرق خطواتها على إطارات متعددة
+            delay(STAR_STEP - now % STAR_STEP)
+            withFrameMillis { now = it; angle.floatValue = ((it - start) % periodMs) * 360f / periodMs }
         }
     }
     return angle
@@ -95,10 +107,13 @@ fun SlowStar(modifier: Modifier, color: Color, periodMs: Int = 60_000, stroke: F
 @Composable
 fun Modifier.starBackdrop(color: Color, radius: Dp, anchor: Alignment, dx: Dp, dy: Dp, periodMs: Int, stroke: Float = 3f): Modifier {
     val angle = rotationAngle(periodMs, "backdrop")
-    return drawBehind {
+    // شكل النجمة يُبنى مرة لكل مقاس، والدوران وحده يُقرأ في الرسم
+    return drawWithCache {
         val p = anchor.align(IntSize.Zero, IntSize(size.width.toInt(), size.height.toInt()), layoutDirection)
         val sign = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f
         val c = Offset(p.x + sign * dx.toPx(), p.y + dy.toPx())
-        rotate(if (Motion.reduced) 0f else angle.value, c) { drawStar8(c, radius.toPx(), color, stroke) }
+        val r = radius.toPx()
+        val path = star8Path(c, r)
+        onDrawBehind { rotate(if (Motion.reduced) 0f else angle.value, c) { drawStar8(path, c, r, color, stroke, rings = true) } }
     }
 }

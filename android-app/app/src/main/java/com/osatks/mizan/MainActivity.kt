@@ -33,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -82,8 +83,13 @@ import com.osatks.mizan.ui.screens.SettingsScreen
 import com.osatks.mizan.ui.screens.TasbihScreen
 import com.osatks.mizan.ui.screens.ZakatScreen
 import com.osatks.mizan.ui.theme.MizanTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
+    /** جدولة الأذان وقنوات الإشعارات مع هذا الفتح: بعد أول إطار، أو عند المغادرة قبله */
+    private var launchWork: LaunchWork? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppSettings.init(this)
@@ -98,13 +104,13 @@ class MainActivity : ComponentActivity() {
         // للقطات الشاشة والاختبار: --es lang en
         intent?.getStringExtra("lang")?.let { if (it == Lang.SYSTEM || Lang.of(it) != null) LocaleSync.choose(it) }
         LocaleSync.pull(this)
-        PrayerAlarms.ensureChannel(this)
-        PrayerAlarms.scheduleNext(this)
         enableEdgeToEdge()
         // فتح شاشة محددة عند التشغيل (للاختصارات ولقطات الشاشة): --es route prayer؛ و«تابع القراءة» آخر آية قُرئت
         val startRoute = intent?.getStringExtra("route")?.let { if (it == CONTINUE_ROUTE) continueRoute() else it }
-        // فُتح من اختصار أيقونة التطبيق: يُبلَّغ المشغّل فيرتّب الاختصارات بحسب الاستعمال
-        AppShortcuts.reportUsed(this, intent)
+        // القنوات والمنبّهات في الخلفية بعد أول إطار (LaunchWork). ومعها إن فُتح من اختصار أيقونة التطبيق: يُبلَّغ المشغّل
+        // فيرتّب الاختصارات بحسب الاستعمال
+        val opened = intent
+        launchWork = LaunchWork.start(this) { AppShortcuts.reportUsed(applicationContext, opened) }
         // أداة أذكار الوقت تفتح قسم الأذكار المناسب للوقت
         intent?.getStringExtra("section")?.let { com.osatks.mizan.widget.WidgetLaunch.adhkarSection = it }
         Demo.enabled = intent?.getBooleanExtra("demo", false) == true
@@ -119,7 +125,8 @@ class MainActivity : ComponentActivity() {
             LanguageHost {
                 // اختصارات أيقونة التطبيق بلغة الواجهة: تُنشر أول مرة، ومن جديد كلما تغيّرت اللغة (AppShortcuts.kt)
                 val lang = LocalLang.current
-                LaunchedEffect(lang) { AppShortcuts.publish(applicationContext, lang) }
+                LaunchedEffect(lang) { withContext(Dispatchers.Default) { AppShortcuts.publish(applicationContext, lang) } }
+                LaunchedEffect(Unit) { withFrameNanos { }; launchWork?.go() }
                 MizanTheme { MizanApp(startRoute) }
             }
         }
@@ -141,6 +148,7 @@ class MainActivity : ComponentActivity() {
     // تُحدَّث أدوات الشاشة الرئيسية بما تغير (الختمة، المدينة، اللغة) عند مغادرة التطبيق
     override fun onStop() {
         super.onStop()
+        launchWork?.go()
         com.osatks.mizan.widget.Widgets.updateAll(this)
     }
 

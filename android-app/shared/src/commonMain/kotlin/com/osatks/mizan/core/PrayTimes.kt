@@ -1,5 +1,7 @@
 package com.osatks.mizan.core
 
+import com.osatks.mizan.platform.Lock
+import com.osatks.mizan.platform.locked
 import kotlin.math.PI
 import kotlinx.datetime.LocalDate
 import kotlin.math.abs
@@ -241,8 +243,30 @@ object PrayTimes {
     }
 
     /** [elev]: ارتفاع المكان عن البحر بالأمتار، يُحسب به الشروق والغروب في الطرق التي تعتمده ([Method.elevation]) */
-    fun compute(date: LocalDate, lat: Double, lng: Double, tz: String, methodKey: String, hanafi: Boolean, elev: Int = 0): PrayerTimes =
-        compute(date, lat, lng, tz, method(methodKey), hanafi, elev)
+    fun compute(date: LocalDate, lat: Double, lng: Double, tz: String, methodKey: String, hanafi: Boolean, elev: Int = 0): PrayerTimes {
+        // المواقيت نفسها تُطلب مراراً: العدّ التنازلي كل ثانية، ونوافذ الأذكار، والأدوات، والتنبيهات؛ فيُحفظ آخر ما حُسب
+        val slot = date.toEpochDays().mod(RECENT)
+        lock.locked { recent[slot] }?.let { if (it.isFor(date, lat, lng, tz, methodKey, hanafi, elev)) return it.times }
+        val t = compute(date, lat, lng, tz, method(methodKey), hanafi, elev)
+        // منطقة غير معروفة تُحسب بمنطقة الجهاز، وقد تتغير والتطبيق مفتوح
+        if (knownZone(tz) != null) lock.locked { recent[slot] = Computed(date, lat, lng, tz, methodKey, hanafi, elev, t) }
+        return t
+    }
+
+    /** مواقيت يوم محسوبة بمعطياتها */
+    private class Computed(
+        val date: LocalDate, val lat: Double, val lng: Double, val tz: String, val method: String, val hanafi: Boolean, val elev: Int,
+        val times: PrayerTimes,
+    ) {
+        fun isFor(date: LocalDate, lat: Double, lng: Double, tz: String, method: String, hanafi: Boolean, elev: Int) =
+            this.date == date && this.lat == lat && this.lng == lng && this.hanafi == hanafi && this.elev == elev &&
+                this.method == method && this.tz == tz
+    }
+
+    /** أيام متتالية بعددها تُحفظ معاً (شهر كامل)، كل يوم في خانته */
+    private const val RECENT = 32
+    private val recent = arrayOfNulls<Computed>(RECENT)
+    private val lock = Lock()
 
     fun compute(date: LocalDate, lat: Double, lng: Double, tz: String, m: Method, hanafi: Boolean, elev: Int = 0): PrayerTimes {
         // الأفق: 0.833° (انكسار الضوء ونصف قرص الشمس)، ويزيد بانخفاض الأفق للمرتفع: 0.0347° × جذر الارتفاع بالأمتار
@@ -255,8 +279,8 @@ object PrayTimes {
 
         fun midDay(t: Double) = fixHour(12 - sun(t).second)
         fun sunAngleTime(angle: Double, t: Double, ccw: Boolean = false): Double {
-            val decl = sun(t).first
-            val noon = midDay(t)
+            val (decl, eqt) = sun(t)
+            val noon = fixHour(12 - eqt)
             val x = (-dsin(angle) - dsin(decl) * dsin(lat)) / (dcos(decl) * dcos(lat))
             if (x < -1 || x > 1) return Double.NaN
             val tt = rtd(acos(x)) / 15.0

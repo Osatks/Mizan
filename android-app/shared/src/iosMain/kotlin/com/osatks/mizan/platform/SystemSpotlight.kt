@@ -2,6 +2,7 @@
 
 package com.osatks.mizan.platform
 
+import com.osatks.mizan.content.ContentStore
 import com.osatks.mizan.core.AppSettings
 import com.osatks.mizan.core.Search
 import com.osatks.mizan.i18n.Lang
@@ -31,6 +32,7 @@ import platform.CoreSpotlight.setAlternateNames
 import platform.CoreSpotlight.setContentDescription
 import platform.CoreSpotlight.setKeywords
 import platform.CoreSpotlight.setTitle
+import platform.Foundation.NSBundle
 import platform.Foundation.NSDate
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.distantFuture
@@ -67,6 +69,7 @@ internal object SystemSpotlight {
     private const val AYAH_KEY = "device_spotlight_ayahs"
     private const val AYAH_PROGRESS = "device_spotlight_ayahs_at"
     private const val APP_KEY = "device_spotlight_app"
+    private const val APP_FROM = "device_spotlight_app_from"
     /** آيات كل دفعة، والمهلة بين دفعتين */
     private const val BATCH = 200
     private const val PAUSE_MS = 150L
@@ -85,7 +88,7 @@ internal object SystemSpotlight {
     /** فهرسة جارية (يُقرأ ويُكتب على الخيط الرئيسي وحده) */
     private var running = false
 
-    private class Stamps(val surah: String, val app: String, val ayah: String, val progress: String)
+    private class Stamps(val surah: String, val app: String, val from: String, val ayah: String, val progress: String)
 
     /** عند الإقلاع وعند العودة إلى التطبيق (IosLive)، على الخيط الرئيسي: لا يغيّر شيئاً إن كانت الفهارس على حالها */
     fun refresh() {
@@ -95,7 +98,7 @@ internal object SystemSpotlight {
             if (!CSSearchableIndex.isIndexingAvailable()) return
             val lang = Lang.current
             val stamps = Stamps(
-                AppSettings.getString(SURAH_KEY), AppSettings.getString(APP_KEY),
+                AppSettings.getString(SURAH_KEY), AppSettings.getString(APP_KEY), AppSettings.getString(APP_FROM),
                 AppSettings.getString(AYAH_KEY), AppSettings.getString(AYAH_PROGRESS),
             )
             running = true
@@ -120,12 +123,24 @@ internal object SystemSpotlight {
             save(SURAH_KEY, surahStamp)
             runOnMain { NSNotificationCenter.defaultCenter.postNotificationName(INDEXED, null) }
         }
-        // محتوى التطبيق: يتغير بتغير اللغة، وبما يُضاف في التحديثات أو يُنزَّل (الأحاديث)
-        val entries = toolEntries(s) + adhkarEntries(s, lang) + hadithEntries(lang) + eventEntries(s) + settingsEntries(s, lang)
-        val appStamp = "$APP_VERSION:${lang.code}:${entries.size}:${entries.joinToString("|") { "${it.link}=${it.title}" }.hashCode()}"
-        if (st.app != appStamp && index.replace(APP_DOMAIN, entries.map(::entryItem))) save(APP_KEY, appStamp)
+        // محتوى التطبيق: يتغير بتغير اللغة، وبما يُضاف في التحديثات أو يُنزَّل (الأحاديث). لا تُبنى عناصره (وفيها ٣٦٦ حديثاً
+        // والأذكار كلها) إلا إن تغيّر ما تُبنى منه: هذه الفهرسة تُطلب مع كل فتح للتطبيق وكل عودة إليه
+        val from = sources(lang)
+        if (st.app.isEmpty() || st.from != from) {
+            val entries = toolEntries(s) + adhkarEntries(s, lang) + hadithEntries(lang) + eventEntries(s) + settingsEntries(s, lang)
+            val appStamp = "$APP_VERSION:${lang.code}:${entries.size}:${entries.joinToString("|") { "${it.link}=${it.title}" }.hashCode()}"
+            val done = st.app == appStamp || index.replace(APP_DOMAIN, entries.map(::entryItem))
+            if (done) { save(APP_KEY, appStamp); save(APP_FROM, from) }
+        }
         // الآيات
         ayahs(index, lang, s, st)
+    }
+
+    /** ما تُبنى منه عناصر التطبيق: نسخته، واللغة وإصدار حزمتها، وملفات محتواها المنزَّلة بأحجامها */
+    private fun sources(lang: Lang): String {
+        val build = NSBundle.mainBundle.infoDictionary?.get("CFBundleVersion")
+        val files = ContentStore.essentials(lang).joinToString(",") { "${it.key}=${ContentStore.file(it)?.let(Fs::size) ?: 0}" }
+        return "$APP_VERSION:${Platform.versionName()}:$build:${lang.code}:${lang.pack?.version ?: 0}:$files"
     }
 
     // ---------- الآيات ----------
