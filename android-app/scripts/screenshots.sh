@@ -123,14 +123,30 @@ perf() {
 }
 # نص حقل الكتابة الظاهر
 field() { adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb exec-out cat /sdcard/ui.xml | grep -o 'text="[^"]*"[^>]*class="android.widget.EditText"' | head -1 | cut -d'"' -f2; }
-# ONLY=typing: كتابة سريعة دفعة واحدة في محرر التدبّر، وفي البحث للمقارنة: لا يضيع حرف
+# لمس أزرار لوحة المفاتيح نفسها كما يكتب المستخدم (Gboard على شاشة 1080×2400): «adb input text» يصل كلوحة مفاتيح
+# خارجية فيعيد Compose تشغيل لوحة المفاتيح بعد كل حرف، وليس ذلك ما يحدث للمستخدم
+keys() { python3 - "$1" <<'PY'
+import sys
+xy={' ':(590,2180)}
+for row,x0,y in (("qwertyuiop",66,1730),("asdfghjkl",112,1885),("zxcvbnm",227,2035)):
+    for i,c in enumerate(row): xy[c]=(x0+round(i*107.3),y)
+print(";".join("input tap %d %d"%xy[c] for c in sys.argv[1]))
+PY
+}
+restarts() { grep -c 'LatinIme.onActivate()' "$1" || true; }
+# ONLY=typing: كتابة متصلة بلا توقف في محرر التدبّر، وفي البحث للمقارنة: لا يضيع حرف
 if [ "${ONLY:-}" = "typing" ]; then
-  BURST="one%stwo%sthree%sfour%sfive%ssix%sseven%seight%snine%sten%seleven%stwelve"
+  LINE="one two three four five six seven eight nine ten eleven twelve"
+  report() { echo "$1 | $(field) | keyboard restarts: $(restarts "$OUT/typing-log.txt"), stale: $(grep -c 'event because it is stale' "$OUT/typing-log.txt" || true)" | tee -a "$OUT/typing.txt"; }
+  echo "typed | $LINE" | tee "$OUT/typing.txt"
   for n in 1 2 3; do
-    WAIT=12 shot "surah/67?ayah=$n&from=note" typing-note-$n; adb shell input tap 540 1150; sleep 2; adb logcat -c
-    adb shell input text "$BURST"; sleep 5; echo "note $n: $(field)" | tee -a "$OUT/typing.txt"; adb logcat -d > "$OUT/typing-log-$n.txt"; cap typing-note-$n
+    WAIT=14 shot "surah/67?ayah=$n&from=note" typing-note-$n; adb logcat -c
+    t=$(date +%s%N); adb shell "$(keys "$LINE")"; ms=$((($(date +%s%N) - t) / 1000000)); sleep 4
+    adb logcat -d > "$OUT/typing-log.txt"; adb exec-out screencap -p > "$OUT/typing-note-$n-after.png"; report "note $n touch ($((ms / ${#LINE})) ms/key)"
   done
-  shot search typing-search; adb shell input tap 540 420; sleep 2; adb shell input text "$BURST"; sleep 5; echo "search: $(field)" | tee -a "$OUT/typing.txt"
+  WAIT=14 shot search typing-search; adb logcat -c; adb shell "$(keys "$LINE")"; sleep 4; adb logcat -d > "$OUT/typing-log.txt"; report "search touch"
+  # لوحة مفاتيح خارجية: دفعة واحدة أسرع من أي كاتب، للمعرفة لا للحكم
+  WAIT=14 shot "surah/67?ayah=5&from=note" typing-note-5; adb logcat -c; adb shell input text "$(echo "$LINE" | sed 's/ /%s/g')"; sleep 6; adb logcat -d > "$OUT/typing-log.txt"; report "note hardware burst"
   shot reflections typing-all
   exit 0
 fi

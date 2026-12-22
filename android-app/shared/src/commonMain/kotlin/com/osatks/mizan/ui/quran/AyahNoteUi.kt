@@ -5,6 +5,7 @@ import androidx.compose.material.icons.filled.HistoryEdu
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -57,7 +58,10 @@ internal fun paperAccent(p: MushafPalette): Color = if (p.night == LocalDark.cur
 /** ما يُكتب على ورق القارئ [p]: نصوصه وأيقوناته بحبر الورق لا بألوان مظهر التطبيق */
 @Composable
 internal fun OnPaper(p: MushafPalette, content: @Composable () -> Unit) {
-    val cs = MaterialTheme.colorScheme.copy(onSurface = p.ink, onSurfaceVariant = p.muted, primary = paperAccent(p))
+    val base = MaterialTheme.colorScheme
+    val accent = paperAccent(p)
+    // نفس الألوان نفس النسخة: نسخة جديدة في كل مرة تعيد بناء ما تحتها كله
+    val cs = remember(base, p, accent) { base.copy(onSurface = p.ink, onSurfaceVariant = p.muted, primary = accent) }
     MaterialTheme(cs, MaterialTheme.shapes, MaterialTheme.typography) {
         CompositionLocalProvider(LocalContentColor provides p.ink, content = content)
     }

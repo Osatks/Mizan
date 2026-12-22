@@ -50,6 +50,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -104,6 +105,7 @@ import com.osatks.mizan.ui.PlatformDialog
 import com.osatks.mizan.ui.pressScale
 import com.osatks.mizan.ui.shareText
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 
 /**
  * ورقة الكتابة على آية: رأسها (علامة الآية وموضعها، وحال الحفظ، والمشاركة والحذف)، ثم الآية بخط المصحف على ورق القارئ،
@@ -120,14 +122,17 @@ internal actual fun AyahNoteContent(index: Int, text: Array<String>, onDone: () 
     var confirm by remember(index) { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
 
-    // النص في حالة الحقل نفسها (TextFieldState)، والمسودة تتبعه: لوحة المفاتيح تكتب فيها مباشرة، فلا يضيع حرف من كتابة سريعة
-    // إن تأخرت الواجهة إطاراً أو حُفظ ما كُتب في أثنائها
+    // النص في حالة الحقل نفسها (TextFieldState)، والمسودة تتبعه ثم تُحفظ بعد هدوء قصير. ولا يُقرأ نصها هنا مباشرة:
+    // كل حرف يعيد حينها بناء الورقة كلها، وفيها آية بخط المصحف
     val field = remember(draft) { TextFieldState(draft.text) }
     val sync = { draft.type(field.text.toString()) }
-    LaunchedEffect(draft, field) { snapshotFlow { field.text.toString() }.collect { draft.type(it) } }
-    LaunchedEffect(draft, draft.text, draft.color) {
-        if (draft.status == DraftStatus.PENDING) { delay(NoteDraft.DEBOUNCE_MS); draft.flush() }
+    LaunchedEffect(draft, field) {
+        snapshotFlow { field.text.toString() to draft.color }.collectLatest { (t, _) ->
+            draft.type(t)
+            if (draft.status == DraftStatus.PENDING) { delay(NoteDraft.DEBOUNCE_MS); draft.flush() }
+        }
     }
+    val written by remember(draft) { derivedStateOf { draft.text.isNotBlank() } }
     val deleted by rememberUpdatedState(s.noteDeleted)
     DisposableEffect(draft) { onDispose { sync(); if (draft.finish()) Platform.toast(deleted) } }
     // مغادرة التطبيق: يُحفظ ما لم يُحفظ بعد
@@ -150,7 +155,7 @@ internal actual fun AyahNoteContent(index: Int, text: Array<String>, onDone: () 
             }
             SaveState(draft.status)
             // المشاركة والحذف لما كُتب فقط
-            AnimatedVisibility(draft.text.isNotBlank(), enter = fadeIn(), exit = fadeOut()) {
+            AnimatedVisibility(written, enter = fadeIn(), exit = fadeOut()) {
                 IconButton(onClick = { sync(); draft.flush(); shareText(s, noteShareText(s, ayahText, ref, draft.text)) }) {
                     Icon(Icons.Filled.Share, s.share, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
@@ -176,12 +181,7 @@ internal actual fun AyahNoteContent(index: Int, text: Array<String>, onDone: () 
             Row(Modifier.weight(1f).selectableGroup().semantics { contentDescription = s.noteColorLabel }) {
                 NoteColor.entries.forEach { c -> NoteSwatch(c, noteColor(c, p), draft.color == c) { if (c != draft.color) draft.tag(c) } }
             }
-            // العدّاد حين يقترب النص من حدّه فقط
-            if (draft.text.length >= NoteDraft.COUNTER_FROM) Text(
-                "${draft.text.length} / ${draft.limit}",
-                style = MaterialTheme.typography.labelMedium.copy(textDirection = TextDirection.Ltr),
-                color = if (draft.text.length >= draft.limit) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            NoteCounter(draft)
         }
     } }
 
@@ -192,6 +192,17 @@ internal actual fun AyahNoteContent(index: Int, text: Array<String>, onDone: () 
             DialogAction(s.cancel, ActionRole.Cancel) { confirm = false },
             DialogAction(s.delete, ActionRole.Destructive) { confirm = false; field.clearText(); draft.delete(); Platform.toast(s.noteDeleted); onDone() },
         ),
+    )
+}
+
+/** عدّاد الحروف، حين يقترب النص من حدّه فقط */
+@Composable
+private fun NoteCounter(draft: NoteDraft) {
+    val near by remember(draft) { derivedStateOf { draft.text.length >= NoteDraft.COUNTER_FROM } }
+    if (near) Text(
+        "${draft.text.length} / ${draft.limit}",
+        style = MaterialTheme.typography.labelMedium.copy(textDirection = TextDirection.Ltr),
+        color = if (draft.text.length >= draft.limit) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.onSurfaceVariant,
     )
 }
 
