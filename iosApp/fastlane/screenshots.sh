@@ -96,6 +96,12 @@ NATIVE_CHECK=(
   "n16_guide:guide"
   "n17_licenses:licenses"
   "n18_spread_check:surah/18?ayah=0&from=row"
+  "n19_home:home"
+  "n20_prayer:prayer"
+  "n21_prayerlog:prayerlog"
+  "n22_reflections:reflections"
+  "n23_note:surah/67?ayah=2&from=note"
+  "n24_tools:tools"
 )
 CHECK_OUT="${CHECK_OUT:-$OUT/../screenshots-check}"
 # فتح الأذكار والرجوع، ثم التبويبات الثلاثة، ثم المصحف والرجوع، ثم أداة (الزكاة) والرجوع
