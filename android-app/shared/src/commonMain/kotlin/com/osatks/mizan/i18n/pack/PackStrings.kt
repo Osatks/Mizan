@@ -496,6 +496,15 @@ class PackStrings(private val pack: LangPack) : Strings {
     override val newKhatma: String by lazy { s("newKhatma") ?: En.newKhatma }
     override fun khatmasCompleted(n: Int): String = f("khatmasCompleted", "n" to n) ?: En.khatmasCompleted(n)
     override val continuePortion: String by lazy { s("continuePortion") ?: En.continuePortion }
+    override val pagesTab: String by lazy { s("pagesTab") ?: En.pagesTab }
+    override val goToPage: String by lazy { s("goToPage") ?: En.goToPage }
+    override val openPage: String by lazy { s("openPage") ?: En.openPage }
+    override val goButton: String by lazy { s("goButton") ?: En.goButton }
+    override val lastReadChip: String by lazy { s("lastReadChip") ?: En.lastReadChip }
+    override val prevPage: String by lazy { s("prevPage") ?: En.prevPage }
+    override val nextPage: String by lazy { s("nextPage") ?: En.nextPage }
+    override val typePageHint: String by lazy { s("typePageHint") ?: En.typePageHint }
+    override fun pageSpan(from: Int, to: Int): String = f("pageSpan", "from" to from, "to" to to) ?: En.pageSpan(from, to)
     override val ayahOfDay: String by lazy { s("ayahOfDay") ?: En.ayahOfDay }
     override val focusMode: String by lazy { s("focusMode") ?: En.focusMode }
     override val exitFocus: String by lazy { s("exitFocus") ?: En.exitFocus }
@@ -650,7 +659,46 @@ class PackStrings(private val pack: LangPack) : Strings {
     override val locationNeeded: String by lazy { s("locationNeeded") ?: En.locationNeeded }
     override val appGuide: String by lazy { s("appGuide") ?: En.appGuide }
     override val appGuideSub: String by lazy { s("appGuideSub") ?: En.appGuideSub }
-    override val onboarding: List<Pair<String, String>> by lazy { pairs("onboarding", En.onboarding) }
+    override fun guideProgress(done: Int, total: Int): String = f("guideProgress", "done" to done, "total" to total) ?: En.guideProgress(done, total)
+    override val guideTry: String by lazy { s("guideTry") ?: En.guideTry }
+    override val guideTried: String by lazy { s("guideTried") ?: En.guideTried }
+    override val guideNew: String by lazy { s("guideNew") ?: En.guideNew }
+    override val guideWhatsNew: String by lazy { s("guideWhatsNew") ?: En.guideWhatsNew }
+    override val guideSecWorship: String by lazy { s("guideSecWorship") ?: En.guideSecWorship }
+    override val guideSecQuran: String by lazy { s("guideSecQuran") ?: En.guideSecQuran }
+    override val guideSecTools: String by lazy { s("guideSecTools") ?: En.guideSecTools }
+    override val guideSecMore: String by lazy { s("guideSecMore") ?: En.guideSecMore }
+    override val guideGotIt: String by lazy { s("guideGotIt") ?: En.guideGotIt }
+    override val guideEndDesc: String by lazy { s("guideEndDesc") ?: En.guideEndDesc }
+    override val guideMushafTitle: String by lazy { s("guideMushafTitle") ?: En.guideMushafTitle }
+    override val guideMushafDesc: String by lazy { s("guideMushafDesc") ?: En.guideMushafDesc }
+    override val guidePageDesc: String by lazy { s("guidePageDesc") ?: En.guidePageDesc }
+    override val guideTafsirDesc: String by lazy { s("guideTafsirDesc") ?: En.guideTafsirDesc }
+    override val guideKhatmaTitle: String by lazy { s("guideKhatmaTitle") ?: En.guideKhatmaTitle }
+    override val guideKhatmaDesc: String by lazy { s("guideKhatmaDesc") ?: En.guideKhatmaDesc }
+    override val guideMemorizeTitle: String by lazy { s("guideMemorizeTitle") ?: En.guideMemorizeTitle }
+    override val guideMemorizeDesc: String by lazy { s("guideMemorizeDesc") ?: En.guideMemorizeDesc }
+    override val guideHadithTitle: String by lazy { s("guideHadithTitle") ?: En.guideHadithTitle }
+    override val guideHadithDesc: String by lazy { s("guideHadithDesc") ?: En.guideHadithDesc }
+    override val guideCalcTitle: String by lazy { s("guideCalcTitle") ?: En.guideCalcTitle }
+    override val guideCalcDesc: String by lazy { s("guideCalcDesc") ?: En.guideCalcDesc }
+    override val guideWidgetsTitle: String by lazy { s("guideWidgetsTitle") ?: En.guideWidgetsTitle }
+    override val guideWidgetsDesc: String by lazy { s("guideWidgetsDesc") ?: En.guideWidgetsDesc }
+    override val guideWidgetsIosTitle: String by lazy { s("guideWidgetsIosTitle") ?: En.guideWidgetsIosTitle }
+    override val guideWidgetsIosDesc: String by lazy { s("guideWidgetsIosDesc") ?: En.guideWidgetsIosDesc }
+    override val guideSpotlightTitle: String by lazy { s("guideSpotlightTitle") ?: En.guideSpotlightTitle }
+    override val guideSpotlightDesc: String by lazy { s("guideSpotlightDesc") ?: En.guideSpotlightDesc }
+    override val guideShortcutsTitle: String by lazy { s("guideShortcutsTitle") ?: En.guideShortcutsTitle }
+    override val guideShortcutsDesc: String by lazy { s("guideShortcutsDesc") ?: En.guideShortcutsDesc }
+    override val guideBackupDesc: String by lazy { s("guideBackupDesc") ?: En.guideBackupDesc }
+    override val guideBackupIosDesc: String by lazy { s("guideBackupIosDesc") ?: En.guideBackupIosDesc }
+    override val guideShareTitle: String by lazy { s("guideShareTitle") ?: En.guideShareTitle }
+    override val guideShareDesc: String by lazy { s("guideShareDesc") ?: En.guideShareDesc }
+    override val guideWidgetSteps: List<String> by lazy { list("guideWidgetSteps", En.guideWidgetSteps) }
+    override val guideWidgetIosSteps: List<String> by lazy { list("guideWidgetIosSteps", En.guideWidgetIosSteps) }
+    override val guideSpotlightSteps: List<String> by lazy { list("guideSpotlightSteps", En.guideSpotlightSteps) }
+    override val guideShortcutSteps: List<String> by lazy { list("guideShortcutSteps", En.guideShortcutSteps) }
+    override val guideShareSteps: List<String> by lazy { list("guideShareSteps", En.guideShareSteps) }
     override val quranSources: String by lazy { s("quranSources") ?: En.quranSources }
     override val settingsTitle: String by lazy { s("settingsTitle") ?: En.settingsTitle }
     override val appearance: String by lazy { s("appearance") ?: En.appearance }

@@ -48,6 +48,68 @@ tap_text() {
 # ONLY=new: لقطات ميزات 2.5.0 وحدها (Actions ← Android Screenshots ← only=new)
 swipe_up() { adb shell input swipe 540 1900 540 700 500; sleep 2; }
 cap() { adb exec-out screencap -p > "$OUT/$1.png"; echo "captured $1"; }
+# ONLY=pages: اختيار رقم الصفحة (تبويب «الصفحات» ولوحة «انتقل إلى صفحة» في المصحف)
+# ONLY=guide: دليل التطبيق الجديد في الإعدادات
+if [ "${ONLY:-}" = "guide" ]; then
+  adb shell cmd uimode night no || true
+  shot guide guide-01
+  swipe_up; cap guide-02
+  swipe_up; cap guide-03
+  swipe_up; cap guide-04
+  shot guide guide-05-try
+  tap_text "جرّبها"; sleep 5; cap guide-06-opened
+  adb shell input keyevent KEYCODE_BACK; sleep 3; cap guide-07-back-tried
+  adb shell cmd uimode night yes || true; sleep 2
+  shot guide guide-08-dark
+  shot guide guide-09-en en
+  adb logcat -d -b crash > "$OUT/logcat-crash.txt" || true
+  exit 0
+fi
+
+if [ "${ONLY:-}" = "pages" ]; then
+  adb shell cmd uimode night no || true
+  shot quran pages-01-quran-tab
+  tap_text "الصفحات"; sleep 4; cap pages-02-pages-tab
+  swipe_up; cap pages-03-pages-tab-juz-grid
+  WAIT=14 shot "surah/7?ayah=171" pages-04-mushaf
+  tap_desc "انتقل إلى صفحة"; sleep 4; cap pages-05-mushaf-sheet
+  # رحلة الانتقال: اختيار جزء بعيد ثم «اذهب»، ولقطات أثناء التقليب وبعد الوصول
+  tap_text "الجزء 11"; sleep 2; cap pages-05b-sheet-juz11
+  tap_text "اذهب"; sleep 0.35; cap pages-05c-journey-a
+  sleep 0.35; cap pages-05d-journey-b
+  sleep 2; cap pages-05e-arrived
+  # الرحلة كاملة: المحاكي يبدأ بالحركة مطفأة (فيعدّها التطبيق «تقليل الحركة»)، نشغّلها ونسجّل فيديو قصيراً
+  adb shell settings put global animator_duration_scale 1
+  adb shell settings put global transition_animation_scale 1
+  adb shell settings put global window_animation_scale 1
+  WAIT=14 shot "surah/7?ayah=171" pages-06a-mushaf-anim
+  tap_desc "انتقل إلى صفحة"; sleep 5
+  tap_text "الجزء 11"; sleep 3
+  tap_text "الجزء 11"; sleep 2
+  cap pages-06a2-sheet-before-go
+  adb shell screenrecord --time-limit 8 --bit-rate 6000000 /sdcard/journey.mp4 &
+  REC=$!
+  sleep 1
+  tap_text "اذهب"
+  for i in 1 2 3 4 5 6; do sleep 0.2; cap "pages-06b-journey-$i"; done
+  wait $REC 2>/dev/null || sleep 7
+  adb pull /sdcard/journey.mp4 "$OUT/journey.mp4" || true
+  adb shell settings put global animator_duration_scale 0
+  adb shell settings put global transition_animation_scale 0
+  adb shell settings put global window_animation_scale 0
+  adb shell cmd uimode night yes || true
+  sleep 2
+  shot quran pages-06-quran-tab-dark
+  tap_text "الصفحات"; sleep 4; cap pages-07-pages-tab-dark
+  WAIT=14 shot "surah/7?ayah=171" pages-08-mushaf-dark
+  tap_desc "انتقل إلى صفحة"; sleep 4; cap pages-09-mushaf-sheet-dark
+  shot quran pages-10-quran-en en
+  tap_text "Pages"; sleep 4; cap pages-11-pages-tab-en
+  adb logcat -d -b crash > "$OUT/logcat-crash.txt" || true
+  ls -la "$OUT"
+  exit 0
+fi
+
 if [ "${ONLY:-}" = "new" ]; then
   adb shell cmd uimode night no || true
   # الترحيب التفاعلي: أول تشغيل بعد مسح بيانات التطبيق

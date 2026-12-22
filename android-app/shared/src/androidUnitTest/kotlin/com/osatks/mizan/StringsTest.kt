@@ -110,6 +110,8 @@ class StringsTest {
         val androidOnly = setOf("silenceBody", "silenceTitle", "adhanStopHint", "exactAlarm", "exactAlarmDesc",
             // النسخ التلقائي إلى حساب Google: ملاحظة قسم النسخ الاحتياطي في أندرويد وحده (backupNote)
             "backupAutoNote",
+            // ووصف بطاقة النسخ الاحتياطي في دليل التطبيق بأندرويد (في iOS: guideBackupIosDesc عن iCloud)
+            "guideBackupDesc",
             // اسم تطبيق «خرائط Google» نفسه (يُعرض في iOS حين يكون مثبتاً، للاتجاهات إلى المسجد) لا ذكر للمنصة
             "googleMaps")
         val banned = Regex("(?i)android|google|play store|\\bapk\\b|أندرويد|اندرويد|андроид|андроїд")

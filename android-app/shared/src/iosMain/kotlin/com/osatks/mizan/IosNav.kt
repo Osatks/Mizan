@@ -41,7 +41,6 @@ import com.osatks.mizan.ui.NavMotion
 import com.osatks.mizan.ui.NavTransitions
 import com.osatks.mizan.ui.TABS
 import com.osatks.mizan.ui.WindowLayout
-import com.osatks.mizan.ui.screens.IosOnboarding
 import com.osatks.mizan.ui.screens.IosWelcome
 import com.osatks.mizan.ui.tabBarStateJson
 import com.osatks.mizan.ui.theme.Accent
@@ -164,19 +163,17 @@ object IosNav {
         (page as? PageController)?.state?.inner?.back()
     }
 
-    /** جولة أول تشغيل (أو صفحات الدليل الجديدة بعد التحديث) إن حان وقتها، فوق كل شيء؛ null إن رآها المستخدم */
+    /** الترحيب التفاعلي في أول تشغيل فوق كل شيء؛ null إن مرّ به المستخدم (وبعد التحديث لا يُعرض شيء) */
     fun guide(): UIViewController? {
-        val from = pendingGuide() ?: return null
+        if (!welcomePending()) return null
         guideShown = true
         val done: () -> Unit = {
             guideDone()
             guideShown = false
             navigator?.closeGuide()
         }
-        return PageController("guide", false, overlay = true) {
-            // أول تشغيل: إعداد تفاعلي (اللغة، الموقع، الأذان، المظهر)؛ وبعد التحديث: صفحات الدليل الجديدة وحدها
-            if (from == 0) IosWelcome(onDone = done) else IosOnboarding(onDone = done, from = from)
-        }
+        // إعداد تفاعلي: اللغة، الموقع، الأذان، المظهر
+        return PageController("guide", false, overlay = true) { IosWelcome(onDone = done) }
     }
 
     // ---------- اللمس ----------

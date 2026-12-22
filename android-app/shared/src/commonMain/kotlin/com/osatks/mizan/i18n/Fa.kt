@@ -100,7 +100,7 @@ object Fa : Strings {
     override val searchSettingsGroup = "تنظیمات"
     override val searchEmpty = "جستجو در ابزارها، شهرها، اذکار، مناسبت‌ها و تنظیمات"
     override val setAsMyCity = "استفاده برای اوقات نماز"
-    override fun searchNoResults(q: String) = "نتیجه‌ای برای «$q» یافت نشد"
+    override fun searchNoResults(q: String) = "نتیجه‌ای برای «${q}» یافت نشد"
 
     // ---------- Prayer ----------
     override val prayers = mapOf(
@@ -250,8 +250,8 @@ object Fa : Strings {
     override val qiblaTitle = "جهت قبله"
     override val noCompass = "دستگاه شما قطب‌نما ندارد. آن را با کمک زاویه زیر به‌صورت دستی تنظیم کنید."
     override val facingQibla = "✓ رو به قبله هستید"
-    override fun turnRight(deg: Int) = "گوشی را $deg° به راست بچرخانید"
-    override fun turnLeft(deg: Int) = "گوشی را $deg° به چپ بچرخانید"
+    override fun turnRight(deg: Int) = "گوشی را ${deg}° به راست بچرخانید"
+    override fun turnLeft(deg: Int) = "گوشی را ${deg}° به چپ بچرخانید"
     override val qiblaAngle = "زاویه قبله از شمال جغرافیایی"
     override fun towards(dir: String) = "به سمت $dir"
     override val directions = listOf("شمال", "شمال شرقی", "شرق", "جنوب شرقی", "جنوب", "جنوب غربی", "غرب", "شمال غربی")
@@ -663,6 +663,15 @@ object Fa : Strings {
     override val newKhatma = "شروع ختم تازه"
     override fun khatmasCompleted(n: Int) = "ختم‌های کامل‌شده: $n"
     override val continuePortion = "ادامهٔ ورد"
+    override val pagesTab = "صفحه‌ها"
+    override val goToPage = "رفتن به صفحه"
+    override val openPage = "باز کردن صفحه"
+    override val goButton = "برو"
+    override val lastReadChip = "آخرین خوانده"
+    override val prevPage = "صفحهٔ قبل"
+    override val nextPage = "صفحهٔ بعد"
+    override val typePageHint = "شمارهٔ صفحه را بنویسید"
+    override fun pageSpan(from: Int, to: Int) = "صفحه‌های ${from}–$to"
     override val ayahOfDay = "آیهٔ روز"
     override val focusMode = "حالت تمرکز"
     override val exitFocus = "خروج از حالت تمرکز"
@@ -675,10 +684,10 @@ object Fa : Strings {
     override val onDevice = "روی این دستگاه"
     override val availableDownloads = "قابل دانلود"
     override val download = "دانلود"
-    override fun downloadingPct(pct: Int) = "در حال دانلود… $pct٪"
+    override fun downloadingPct(pct: Int) = "در حال دانلود… ${pct}٪"
     override val cancel = "لغو"
     override val delete = "حذف"
-    override fun deleteTafsirQ(name: String) = "«$name» از این دستگاه حذف شود؟"
+    override fun deleteTafsirQ(name: String) = "«${name}» از این دستگاه حذف شود؟"
     override val showInTafsir = "نمایش در تفسیر"
     override val builtIn = "داخلی"
     override fun sizeMb(mb: String) = "حدود $mb مگابایت"
@@ -701,7 +710,7 @@ object Fa : Strings {
     override fun downloadSized(mb: String) = "دانلود ($mb مگابایت)"
     override val translationMissing = "ترجمهٔ معانی به زبان شما هنوز روی این دستگاه نیست."
     override val hadithMissing = "ترجمهٔ حدیث به زبان شما هنوز روی این دستگاه نیست."
-    override fun ayahRange(from: Int, to: Int) = "تفسیر آیات $from–$to"
+    override fun ayahRange(from: Int, to: Int) = "تفسیر آیات ${from}–$to"
     override val recitation = "تلاوت"
     override val reciter = "قاری"
     override val playRecitation = "پخش تلاوت"
@@ -818,13 +827,46 @@ object Fa : Strings {
     override val locationNeeded = "موقعیت خود را تعیین کنید تا اوقات درست نماز شهرتان نمایش داده شود"
     override val appGuide = "راهنمای برنامه"
     override val appGuideSub = "آشنایی کوتاه با امکانات میزان"
-    override val onboarding = listOf(
-        "به میزان خوش آمدید" to "ابزارهای مسلمان در یک برنامه: نماز، قبله، قرآن، زکات و ارث. بدون تبلیغات، و بیشتر بخش‌ها بدون اینترنت کار می‌کنند.",
-        "اوقات نماز و قبله" to "اوقات دقیق برای شهر شما با اعلان اذان، قبله با قطب‌نما، و تاریخ هجری قمری و مناسبت‌های اسلامی.",
-        "قرآن کریم" to "صفحات مصحف، تفسیر و تلاوت، حالت تمرکز و حفظ، و ختم روزانه‌ای که پیشرفت و روزهای پیاپی شما را دنبال می‌کند.",
-        "محاسبه‌گرها همراه با دلیل" to "زکات در انواع پنج‌گانه‌اش، ارث و کفارات — هر حکم همراه با دلیلش از قرآن، سنت و فقها.",
-        "هر چیزی را پیدا کنید" to "با نوار جستجو در خانه، ابزارها، شهرها، سوره‌ها، آیات و اذکار را به هر زبانی بیابید. این معرفی را می‌توانید از تنظیمات دوباره ببینید.",
-    )
+    override fun guideProgress(done: Int, total: Int) = "$done از $total را امتحان کرده‌اید"
+    override val guideTry = "امتحان کنید"
+    override val guideTried = "امتحان شد"
+    override val guideNew = "جدید"
+    override val guideWhatsNew = "تازه‌های میزان"
+    override val guideSecWorship = "عبادت"
+    override val guideSecQuran = "قرآن"
+    override val guideSecTools = "اذکار و ابزارها"
+    override val guideSecMore = "بیشتر"
+    override val guideGotIt = "متوجه شدم"
+    override val guideEndDesc = "یادآوری آرام چند دقیقه پیش از پایان وقت نماز"
+    override val guideMushafTitle = "مصحف مدینه"
+    override val guideMushafDesc = "صفحه‌های مصحف همان‌گونه که چاپ شده، با رنگ صفحه و نمای سه‌بعدی"
+    override val guidePageDesc = "صفحه‌ای را از زبانهٔ «صفحه‌ها» انتخاب کنید و ببینید مصحف تا آنجا ورق می‌خورد"
+    override val guideTafsirDesc = "تفسیرها و ترجمه‌های معانی به زبان‌های بسیار؛ یک بار دانلود می‌شوند و بدون اینترنت کار می‌کنند"
+    override val guideKhatmaTitle = "ختم و ورد روزانه"
+    override val guideKhatmaDesc = "برنامهٔ ختم، قرآن را به ورد روزانه تقسیم می‌کند و پیوستگی شما را دنبال می‌کند"
+    override val guideMemorizeTitle = "حالت حفظ"
+    override val guideMemorizeDesc = "آیه‌ها پنهان می‌شوند تا از حفظ بخوانید، سپس آیه را لمس کنید تا آن را بسنجید"
+    override val guideHadithTitle = "حدیث روز"
+    override val guideHadithDesc = "هر روز یک حدیث صحیح با شرح و فواید آن"
+    override val guideCalcTitle = "زکات، ارث و ماشین‌حساب‌ها"
+    override val guideCalcDesc = "زکات در همهٔ انواع، ارث، فدیه و کفاره، و هر حکم با دلیلش"
+    override val guideWidgetsTitle = "ابزارک‌های صفحهٔ اصلی"
+    override val guideWidgetsDesc = "نماز بعدی، اوقات امروز، اذکار وقت و آیهٔ روز روی صفحهٔ شما"
+    override val guideWidgetsIosTitle = "ابزارک‌ها، صفحهٔ قفل و Watch"
+    override val guideWidgetsIosDesc = "ابزارک برای صفحهٔ اصلی و صفحهٔ قفل، شمارش معکوس نماز در فعالیت‌های زنده، و میزان روی Apple Watch"
+    override val guideSpotlightTitle = "جست‌وجو از جست‌وجوی iPhone"
+    override val guideSpotlightDesc = "نام سوره یا آیه را در جست‌وجوی iPhone بنویسید و مستقیم در میزان باز کنید"
+    override val guideShortcutsTitle = "میان‌برهای نماد برنامه"
+    override val guideShortcutsDesc = "نماد میزان را لمس کنید و نگه دارید تا مستقیم به قبله، تسبیح یا ادامهٔ خواندن بروید"
+    override val guideBackupDesc = "از تنظیمات، ختم و آیه‌های ذخیره‌شدهٔ خود نسخه بگیرید. میزان به‌طور خودکار در حساب Google شما هم پشتیبان‌گیری می‌شود"
+    override val guideBackupIosDesc = "از تنظیمات، ختم و آیه‌های ذخیره‌شدهٔ خود نسخه بگیرید و آن‌ها را با iCloud میان دستگاه‌هایتان همگام کنید"
+    override val guideShareTitle = "اشتراک آیه به‌صورت استوری"
+    override val guideShareDesc = "تصویری زیبا در اندازهٔ استوری برای هر آیه، همراه با معنا به زبان شما"
+    override val guideWidgetSteps = listOf("جای خالی صفحهٔ اصلی را لمس کنید و نگه دارید", "«ابزارک‌ها» را انتخاب کنید", "میزان را پیدا کنید و ابزارک را به جایش بکشید")
+    override val guideWidgetIosSteps = listOf("صفحهٔ اصلی را لمس کنید و نگه دارید تا نمادها بلرزند", "روی «ویرایش» › «افزودن ابزارک» بزنید و میزان را جست‌وجو کنید", "برای صفحهٔ قفل: آن را لمس کنید و نگه دارید، «سفارشی‌سازی» را بزنید و ابزارک میزان را اضافه کنید")
+    override val guideSpotlightSteps = listOf("از وسط صفحهٔ اصلی به پایین بکشید", "نام سوره یا آیه را بنویسید، مثلاً «کهف»", "نتیجه را لمس کنید تا مستقیم در میزان باز شود")
+    override val guideShortcutSteps = listOf("نماد میزان را لمس کنید و نگه دارید", "یک میان‌بر انتخاب کنید: ادامهٔ خواندن، قبله یا تسبیح", "یا میان‌بر را به صفحهٔ اصلی بکشید تا با یک لمس در دسترس باشد")
+    override val guideShareSteps = listOf("هر سوره‌ای را باز کنید و آیه‌ای را لمس کنید", "روی «اشتراک‌گذاری» بزنید و «تصویر» را انتخاب کنید", "رنگ و معنا را انتخاب کنید و در استوری خود به اشتراک بگذارید")
     override val quranSources = "متن قرآن کریم به رسم‌الخط عثمانی از پروژه تنزیل (tanzil.net). التفسیر المیسر (مجمع ملک فهد)، تفسیر جلالین و ترجمه‌های معانی از tanzil.net/trans. فونت قرآن: Amiri Quran، با مجوز SIL Open Font License. تلاوت‌ها: EveryAyah.com."
 
     // ---------- Settings ----------

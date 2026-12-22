@@ -99,7 +99,7 @@ object De : Strings {
     override val searchSettingsGroup = "Einstellungen"
     override val searchEmpty = "Suche nach Tools, Städten, Adhkar, Anlässen und Einstellungen"
     override val setAsMyCity = "Für Gebetszeiten verwenden"
-    override fun searchNoResults(q: String) = "Keine Ergebnisse für „$q“"
+    override fun searchNoResults(q: String) = "Keine Ergebnisse für „${q}“"
 
     // ---------- Prayer ----------
     override val prayers = mapOf(
@@ -249,8 +249,8 @@ object De : Strings {
     override val qiblaTitle = "Qibla-Richtung"
     override val noCompass = "Dein Gerät hat keinen Kompass. Richte es anhand des Winkels unten von Hand aus."
     override val facingQibla = "✓ Du bist zur Qibla ausgerichtet"
-    override fun turnRight(deg: Int) = "Drehe dein Handy um $deg° nach rechts"
-    override fun turnLeft(deg: Int) = "Drehe dein Handy um $deg° nach links"
+    override fun turnRight(deg: Int) = "Drehe dein Handy um ${deg}° nach rechts"
+    override fun turnLeft(deg: Int) = "Drehe dein Handy um ${deg}° nach links"
     override val qiblaAngle = "Qibla-Winkel ab geografischem Nord"
     override fun towards(dir: String) = "Richtung $dir"
     override val directions = listOf("Norden", "Nordosten", "Osten", "Südosten", "Süden", "Südwesten", "Westen", "Nordwesten")
@@ -662,6 +662,15 @@ object De : Strings {
     override val newKhatma = "Neue Khatma beginnen"
     override fun khatmasCompleted(n: Int) = "Abgeschlossene Khatmas: $n"
     override val continuePortion = "Abschnitt fortsetzen"
+    override val pagesTab = "Seiten"
+    override val goToPage = "Zur Seite"
+    override val openPage = "Seite öffnen"
+    override val goButton = "Los"
+    override val lastReadChip = "Zuletzt gelesen"
+    override val prevPage = "Vorherige Seite"
+    override val nextPage = "Nächste Seite"
+    override val typePageHint = "Seitenzahl eingeben"
+    override fun pageSpan(from: Int, to: Int) = "Seiten ${from}–$to"
     override val ayahOfDay = "Vers des Tages"
     override val focusMode = "Fokusmodus"
     override val exitFocus = "Fokusmodus beenden"
@@ -677,7 +686,7 @@ object De : Strings {
     override fun downloadingPct(pct: Int) = "Wird heruntergeladen… $pct %"
     override val cancel = "Abbrechen"
     override val delete = "Löschen"
-    override fun deleteTafsirQ(name: String) = "„$name“ von diesem Gerät löschen?"
+    override fun deleteTafsirQ(name: String) = "„${name}“ von diesem Gerät löschen?"
     override val showInTafsir = "Im Tafsir anzeigen"
     override val builtIn = "Integriert"
     override fun sizeMb(mb: String) = "≈ $mb MB"
@@ -700,7 +709,7 @@ object De : Strings {
     override fun downloadSized(mb: String) = "Herunterladen ($mb MB)"
     override val translationMissing = "Die Bedeutungsübersetzung in deiner Sprache ist noch nicht auf diesem Gerät."
     override val hadithMissing = "Die Hadith-Übersetzung in deiner Sprache ist noch nicht auf diesem Gerät."
-    override fun ayahRange(from: Int, to: Int) = "Erklärung der Verse $from–$to"
+    override fun ayahRange(from: Int, to: Int) = "Erklärung der Verse ${from}–$to"
     override val recitation = "Rezitation"
     override val reciter = "Rezitator"
     override val playRecitation = "Rezitation abspielen"
@@ -817,13 +826,46 @@ object De : Strings {
     override val locationNeeded = "Lege deinen Standort fest, um die richtigen Gebetszeiten für deine Stadt zu sehen"
     override val appGuide = "App-Rundgang"
     override val appGuideSub = "Ein kurzer Überblick darüber, was Mizan kann"
-    override val onboarding = listOf(
-        "Willkommen bei Mizan" to "Tools für Muslime in einer App: Gebet, Qibla, Koran, Zakat und Erbe. Ohne Werbung, und das meiste funktioniert offline.",
-        "Gebetszeiten und Qibla" to "Genaue Zeiten für deine Stadt mit Adhan-Hinweisen, die Qibla per Kompass sowie das Hidschra-Datum und islamische Anlässe.",
-        "Der edle Koran" to "Mushaf-Seiten, Tafsir und Rezitation, Fokus- und Auswendiglern-Modus und eine tägliche Khatma, die deinen Fortschritt und deine Serie verfolgt.",
-        "Rechner mit ihren Belegen" to "Zakat in ihren fünf Arten, Erbe und Sühneleistungen – jedes Urteil kommt mit seinen Belegen aus dem Koran, der Sunna und von den Gelehrten.",
-        "Alles finden" to "Nutze die Suchleiste auf der Startseite für Tools, Städte, Suren, Verse und Adhkar – in jeder Sprache. Diesen Rundgang kannst du in den Einstellungen erneut ansehen.",
-    )
+    override fun guideProgress(done: Int, total: Int) = "$done von $total ausprobiert"
+    override val guideTry = "Ausprobieren"
+    override val guideTried = "Ausprobiert"
+    override val guideNew = "Neu"
+    override val guideWhatsNew = "Neu in Mizan"
+    override val guideSecWorship = "Anbetung"
+    override val guideSecQuran = "Koran"
+    override val guideSecTools = "Adhkar & Werkzeuge"
+    override val guideSecMore = "Mehr"
+    override val guideGotIt = "Verstanden"
+    override val guideEndDesc = "Eine sanfte Erinnerung einige Minuten, bevor die Zeit eines Gebets endet"
+    override val guideMushafTitle = "Mushaf von Medina"
+    override val guideMushafDesc = "Die gedruckten Mushaf-Seiten, mit Seitenfarben und 3D-Ansicht"
+    override val guidePageDesc = "Wähle eine Seite im Tab Seiten und sieh zu, wie der Mushaf dorthin blättert"
+    override val guideTafsirDesc = "Tafsire und Bedeutungsübersetzungen in vielen Sprachen, einmal geladen und offline nutzbar"
+    override val guideKhatmaTitle = "Khatma & tägliches Wird"
+    override val guideKhatmaDesc = "Ein Khatma-Plan teilt den Koran in tägliche Abschnitte und verfolgt deine Beständigkeit"
+    override val guideMemorizeTitle = "Auswendiglernen"
+    override val guideMemorizeDesc = "Die Verse werden ausgeblendet, du rezitierst aus dem Gedächtnis und tippst zur Kontrolle auf einen Vers"
+    override val guideHadithTitle = "Hadith des Tages"
+    override val guideHadithDesc = "Jeden Tag ein authentischer Hadith mit Erklärung und Lehren"
+    override val guideCalcTitle = "Zakat, Erbe & Rechner"
+    override val guideCalcDesc = "Zakat aller Art, Erbe, Fidya und Sühne, jedes Urteil mit seinem Beleg"
+    override val guideWidgetsTitle = "Widgets für den Startbildschirm"
+    override val guideWidgetsDesc = "Das nächste Gebet, die heutigen Zeiten, Adhkar für den Moment und der Vers des Tages auf deinem Bildschirm"
+    override val guideWidgetsIosTitle = "Widgets, Sperrbildschirm & Watch"
+    override val guideWidgetsIosDesc = "Widgets für Home- und Sperrbildschirm, der Gebets-Countdown in Live-Aktivitäten und Mizan auf der Apple Watch"
+    override val guideSpotlightTitle = "Über die iPhone-Suche finden"
+    override val guideSpotlightDesc = "Gib eine Sure oder einen Vers in der iPhone-Suche ein und öffne ihn direkt in Mizan"
+    override val guideShortcutsTitle = "Kurzbefehle am App-Symbol"
+    override val guideShortcutsDesc = "Halte das Mizan-Symbol gedrückt, um direkt zur Qibla, zum Tasbih oder zur Lesestelle zu gelangen"
+    override val guideBackupDesc = "Sichere deine Einstellungen, deine Khatma und gespeicherte Verse. Mizan sichert sich zusätzlich automatisch in deinem Google-Konto"
+    override val guideBackupIosDesc = "Sichere deine Einstellungen, deine Khatma und gespeicherte Verse und halte sie mit iCloud auf deinen Geräten synchron"
+    override val guideShareTitle = "Einen Vers als Story teilen"
+    override val guideShareDesc = "Ein elegantes Bild im Story-Format für jeden Vers, mit der Bedeutung in deiner Sprache"
+    override val guideWidgetSteps = listOf("Halte eine freie Stelle auf dem Startbildschirm gedrückt", "Tippe auf Widgets", "Suche Mizan und ziehe ein Widget an seinen Platz")
+    override val guideWidgetIosSteps = listOf("Halte den Home-Bildschirm gedrückt, bis die Symbole wackeln", "Tippe auf Bearbeiten › Widget hinzufügen und suche nach Mizan", "Für den Sperrbildschirm: gedrückt halten, auf Anpassen tippen und ein Mizan-Widget hinzufügen")
+    override val guideSpotlightSteps = listOf("Wische von der Mitte des Home-Bildschirms nach unten", "Gib eine Sure oder einen Vers ein, etwa Al-Kahf", "Tippe auf das Ergebnis, um es direkt in Mizan zu öffnen")
+    override val guideShortcutSteps = listOf("Halte das Mizan-Symbol gedrückt", "Wähle einen Kurzbefehl: Weiterlesen, Qibla oder Tasbih", "Oder ziehe ihn auf den Startbildschirm, damit er nur einen Tipp entfernt ist")
+    override val guideShareSteps = listOf("Öffne eine Sure und tippe auf einen Vers", "Tippe auf Teilen und wähle Bild", "Wähle Farbe und Bedeutung und teile es in deiner Story")
     override val quranSources = "Korantext (uthmanische Schreibweise) vom Tanzil-Projekt (tanzil.net). Tafsir al-Muyassar (König-Fahd-Komplex), Tafsir al-Dschalalain und die Übersetzungen der Bedeutungen von tanzil.net/trans. Koran-Schriftart: Amiri Quran, SIL Open Font License. Rezitationen: EveryAyah.com."
 
     // ---------- Settings ----------

@@ -16,7 +16,7 @@ import com.osatks.mizan.ui.screens.IosHadithScreen
 import com.osatks.mizan.ui.screens.IosHijriScreen
 import com.osatks.mizan.ui.screens.IosHomeScreen
 import com.osatks.mizan.ui.screens.IosInheritanceScreen
-import com.osatks.mizan.ui.screens.IosOnboarding
+import com.osatks.mizan.ui.screens.IosGuide
 import com.osatks.mizan.ui.screens.IosPrayerScreen
 import com.osatks.mizan.ui.screens.IosSearchScreen
 import com.osatks.mizan.ui.screens.IosSettingsScreen
@@ -51,7 +51,8 @@ internal actual fun PlatformRoute(route: String, app: AppNav, open: (String) -> 
         "tafsirs" -> IosTafsirLibraryScreen(back)
         // التنزيلات: شاشة مكتبة التفاسير نفسها ببيانات ما نُزّل وما يُنزَّل
         "downloads" -> IosDownloadsScreen(back)
-        "guide" -> IosOnboarding(back)
+        // دليل التطبيق: جولة في الميزات بأزرار «جرّبها» تفتح شاشاتها (الرسم في Swift)
+        "guide" -> IosGuide(open, back)
         "adhan" -> IosAdhanScreen(back)
         "licenses" -> NativeLicensesView(back, Modifier.fillMaxSize())
         "hadith" -> IosHadithScreen(back)

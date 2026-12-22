@@ -18,7 +18,7 @@ import com.osatks.mizan.ui.screens.InheritanceScreen
 import com.osatks.mizan.ui.screens.KidsScreen
 import com.osatks.mizan.ui.screens.LicensesScreen
 import com.osatks.mizan.ui.screens.MosquesScreen
-import com.osatks.mizan.ui.screens.Onboarding
+import com.osatks.mizan.ui.screens.GuideScreen
 import com.osatks.mizan.ui.screens.PrayerScreen
 import com.osatks.mizan.ui.screens.QiblaScreen
 import com.osatks.mizan.ui.screens.SearchScreen
@@ -42,7 +42,8 @@ internal actual fun PlatformRoute(route: String, app: AppNav, open: (String) -> 
         "settings" -> SettingsScreen(open = open)
         "tafsirs" -> TafsirLibraryScreen(back)
         "downloads" -> DownloadsScreen(back)
-        "guide" -> Onboarding(back)
+        // دليل التطبيق: جولة في الميزات بأزرار «جرّبها» تفتح شاشاتها
+        "guide" -> GuideScreen(open, back)
         "adhan" -> AdhanScreen(back)
         "licenses" -> LicensesScreen(back)
         "hadith" -> HadithScreen(back)
