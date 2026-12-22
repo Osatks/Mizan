@@ -46,6 +46,8 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
         NativeFitrFidyaScreen.install()
         // ومتابعة الصيام (NativeFasting.swift)
         NativeFastingScreen.install()
+        // وسجل الصلاة (NativePrayerLog.swift)
+        NativePrayerLogScreen.install()
         // وركن الأطفال (NativeKids.swift)
         NativeKidsScreen.install()
         // والحديث والبحث ومكتبة التفاسير والأذان والدليل والتراخيص، وأوراق اللغة والمدينة

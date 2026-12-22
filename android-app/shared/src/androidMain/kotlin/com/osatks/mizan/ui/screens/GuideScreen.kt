@@ -41,6 +41,7 @@ import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.Calculate
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChildCare
+import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.FindInPage
 import androidx.compose.material.icons.filled.FormatQuote
@@ -105,6 +106,7 @@ private fun featureIcon(key: String): ImageVector = when (key) {
     "qibla" -> Icons.Filled.Explore
     "mosques" -> Icons.Filled.Mosque
     "fasting" -> Icons.Filled.NightsStay
+    "prayerlog" -> Icons.Filled.EventAvailable
     "mushaf" -> Icons.AutoMirrored.Filled.MenuBook
     "goPage" -> Icons.Filled.FindInPage
     "tafsirs" -> Icons.AutoMirrored.Filled.LibraryBooks

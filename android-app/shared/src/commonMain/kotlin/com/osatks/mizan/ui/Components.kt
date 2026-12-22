@@ -91,6 +91,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.automirrored.rounded.ArrowBackIos
 import androidx.compose.material3.Switch
 import androidx.compose.material3.ripple
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
@@ -220,6 +221,8 @@ fun ToolPage(
     columns: Boolean = false,
     // مربع أيقونة الرأس أبيض بظل خفيف (التبويبات والقبلة والتراخيص في iPhone) بدل الذهبي الفاتح
     plainIcon: Boolean = false,
+    // يعود بالصفحة إلى أعلاها كلما تغيّر (اختيار يوم من شبكة أسفلها يُعرض في بطاقة أعلاها)؛ 0 لا شيء
+    toTop: Int = 0,
     content: PageScope.() -> Unit
 ) {
     val reveal = rememberRevealState()
@@ -235,6 +238,9 @@ fun ToolPage(
         val split = gutters(maxWidth, SplitMax, lead)
         androidx.compose.runtime.key(com.osatks.mizan.ui.theme.LocalThemeKey.current) {
             val list = rememberLazyListState()
+            // القيمة عند فتح الصفحة (أو العودة إليها) ليست طلباً جديداً
+            val firstTop = remember { toTop }
+            LaunchedEffect(toTop) { if (toTop != firstTop) { if (Motion.reduced) list.scrollToItem(0) else list.animateScrollToItem(0) } }
             CompositionLocalProvider(LocalPageColumns provides if (twoColumns) 2 else 1) {
             LazyColumn(
                 state = list,

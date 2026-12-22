@@ -36,6 +36,7 @@ internal object GuideTour {
         Section(
             WORSHIP, listOf(
                 Feature("prayer", "prayer"),
+                Feature("prayerlog", "prayerlog", new = true),
                 // تنبيه «قبل خروج الوقت» في صفحة الأذان والتنبيهات
                 Feature("endAlerts", "adhan", new = true),
                 Feature("qibla", "qibla"),
@@ -116,7 +117,7 @@ internal fun Strings.guideSection(key: String): String = when (key) {
 
 /** عنوان الميزة بلغة الواجهة: ما له اسم في الأدوات يُؤخذ منها كما يظهر في التطبيق */
 internal fun Strings.guideTitle(key: String, ios: Boolean): String = when (key) {
-    "prayer", "qibla", "mosques", "fasting", "adhkar", "tasbih", "kids" -> tools.getValue(key).name
+    "prayer", "prayerlog", "qibla", "mosques", "fasting", "adhkar", "tasbih", "kids" -> tools.getValue(key).name
     "endAlerts" -> endAlertTitle
     "mushaf" -> guideMushafTitle
     "goPage" -> goToPage
@@ -135,7 +136,7 @@ internal fun Strings.guideTitle(key: String, ios: Boolean): String = when (key) 
 
 /** سطر الوصف تحت العنوان. النسخ الاحتياطي: iCloud في iOS، وحساب Google في أندرويد وحده */
 internal fun Strings.guideDesc(key: String, ios: Boolean): String = when (key) {
-    "prayer", "qibla", "mosques", "fasting", "adhkar", "tasbih", "kids" -> tools.getValue(key).desc
+    "prayer", "prayerlog", "qibla", "mosques", "fasting", "adhkar", "tasbih", "kids" -> tools.getValue(key).desc
     "endAlerts" -> guideEndDesc
     "mushaf" -> guideMushafDesc
     "goPage" -> guidePageDesc

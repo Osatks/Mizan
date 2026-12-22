@@ -87,6 +87,7 @@ object Uk : Strings {
         "fidya" to Named("Фідья і каффара", "Пропущений піст і порушені клятви"),
         "mosques" to Named("Мечеті поблизу", "Найближчі мечеті й маршрут до них"),
         "fasting" to Named("Облік посту", "Рамадан, відшкодування і добровільний піст"),
+        "prayerlog" to Named("Щоденник намазу", "П’ять намазів і відшкодування пропущених"),
         "kids" to Named("Дитячий куточок", "Короткі сури, імена Аллаха, благання та зірки"),
     )
     override val toolKeywords = mapOf(
@@ -103,6 +104,7 @@ object Uk : Strings {
         "fidya" to "фідья фідія каффара кафара спокута клятва піст годування",
         "mosques" to "мечеть мечеті масджид поруч поблизу мапа карта маршрут",
         "fasting" to "піст пост ураза саум рамадан рамазан каза відшкодування сунна добровільний сухур іфтар арафа ашура шавваль білі дні понеділок четвер",
+        "prayerlog" to "щоденник намаз облік позначити трекер каза відшкодування пропущений джамаат звільнення поспіль молитва",
         "kids" to "діти дітей дитина заучування хіфз джуз амма короткі сури імена аллаха асма благання дуа зірки",
     )
     override val toolsTitle = "Інструменти"
@@ -473,6 +475,41 @@ object Uk : Strings {
     override fun fastingRemindTitle(what: String) = "Завтра: ${what}"
     override val fastingRemindBody = "Нагадування про добровільний піст завтра"
     override val fastingChannel = "Нагадування про піст"
+
+    // ---------- Prayer log ----------
+    override val plogTitle = "Щоденник намазу"
+    override val plogSubtitle = "П’ять намазів і відшкодування"
+    override val plogHint = "Торкніться намазу, коли здійсните його; утримуйте, щоб відкрити інші варіанти"
+    override val plogOnTime = "Вчасно"
+    override val plogJamaah = "У джамааті"
+    override val plogLate = "Після свого часу"
+    override val plogMissed = "Пропущено"
+    override val plogToQada = "У списку відшкодування"
+    override val plogExcused = "Звільнення"
+    override val plogClear = "Прибрати позначку"
+    override val plogUnmarked = "Не позначено"
+    override val plogNotYet = "Його час ще не настав"
+    override val plogOptions = "Варіанти позначки"
+    override val plogToday = "Намази сьогодні"
+    override fun plogOf(done: Int) = "${done} з 5"
+    override val plogDayFull = "Повний день"
+    override val plogDayExcused = "День звільнення"
+    override val plogExcuseDay = "Позначити як день звільнення"
+    override val plogExcuseUndo = "Зняти звільнення"
+    override val plogExcuseDesc = "Наприклад, під час хайду або ніфасу: намази цього дня не враховуються, а низка повних днів не переривається."
+    override val plogProgress = "Прогрес"
+    override val plogWeek = "Останні 7 днів"
+    override val plogPartial = "Частина намазів"
+    override val plogRate = "Здійснено"
+    override val plogStreak = "Повних днів поспіль"
+    override val plogEmptyTitle = "Почніть з одного намазу"
+    override val plogEmptyBody = "Торкніться будь-якого намазу, який ви здійснили сьогодні. Щоденник лише ваш: він зберігається на пристрої та у вашій резервній копії."
+    override val plogProgressEmpty = "Ваші дні з’являться тут після першої позначки."
+    override val plogQadaTitle = "Відшкодування намазів (каза)"
+    override val plogQadaLeft = "Намазів до відшкодування"
+    override val plogQadaAuto = "Намаз із позначкою «Пропущено» додається сюди автоматично."
+    override val plogQadaDone = "Один відшкодовано"
+    override fun plogQadaPlan(days: String) = "Якщо відшкодовувати по одному кожного намазу на день: ${days}"
 
     // ---------- Hijri converter ----------
     override val hijriTitle = "Дата за хіджрою"

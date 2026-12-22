@@ -377,6 +377,39 @@ class PackStrings(private val pack: LangPack) : Strings {
     override fun fastingRemindTitle(what: String): String = f("fastingRemindTitle", "what" to what) ?: En.fastingRemindTitle(what)
     override val fastingRemindBody: String by lazy { s("fastingRemindBody") ?: En.fastingRemindBody }
     override val fastingChannel: String by lazy { s("fastingChannel") ?: En.fastingChannel }
+    override val plogTitle: String by lazy { s("plogTitle") ?: En.plogTitle }
+    override val plogSubtitle: String by lazy { s("plogSubtitle") ?: En.plogSubtitle }
+    override val plogHint: String by lazy { s("plogHint") ?: En.plogHint }
+    override val plogOnTime: String by lazy { s("plogOnTime") ?: En.plogOnTime }
+    override val plogJamaah: String by lazy { s("plogJamaah") ?: En.plogJamaah }
+    override val plogLate: String by lazy { s("plogLate") ?: En.plogLate }
+    override val plogMissed: String by lazy { s("plogMissed") ?: En.plogMissed }
+    override val plogToQada: String by lazy { s("plogToQada") ?: En.plogToQada }
+    override val plogExcused: String by lazy { s("plogExcused") ?: En.plogExcused }
+    override val plogClear: String by lazy { s("plogClear") ?: En.plogClear }
+    override val plogUnmarked: String by lazy { s("plogUnmarked") ?: En.plogUnmarked }
+    override val plogNotYet: String by lazy { s("plogNotYet") ?: En.plogNotYet }
+    override val plogOptions: String by lazy { s("plogOptions") ?: En.plogOptions }
+    override val plogToday: String by lazy { s("plogToday") ?: En.plogToday }
+    override fun plogOf(done: Int): String = f("plogOf", "done" to done) ?: En.plogOf(done)
+    override val plogDayFull: String by lazy { s("plogDayFull") ?: En.plogDayFull }
+    override val plogDayExcused: String by lazy { s("plogDayExcused") ?: En.plogDayExcused }
+    override val plogExcuseDay: String by lazy { s("plogExcuseDay") ?: En.plogExcuseDay }
+    override val plogExcuseUndo: String by lazy { s("plogExcuseUndo") ?: En.plogExcuseUndo }
+    override val plogExcuseDesc: String by lazy { s("plogExcuseDesc") ?: En.plogExcuseDesc }
+    override val plogProgress: String by lazy { s("plogProgress") ?: En.plogProgress }
+    override val plogWeek: String by lazy { s("plogWeek") ?: En.plogWeek }
+    override val plogPartial: String by lazy { s("plogPartial") ?: En.plogPartial }
+    override val plogRate: String by lazy { s("plogRate") ?: En.plogRate }
+    override val plogStreak: String by lazy { s("plogStreak") ?: En.plogStreak }
+    override val plogEmptyTitle: String by lazy { s("plogEmptyTitle") ?: En.plogEmptyTitle }
+    override val plogEmptyBody: String by lazy { s("plogEmptyBody") ?: En.plogEmptyBody }
+    override val plogProgressEmpty: String by lazy { s("plogProgressEmpty") ?: En.plogProgressEmpty }
+    override val plogQadaTitle: String by lazy { s("plogQadaTitle") ?: En.plogQadaTitle }
+    override val plogQadaLeft: String by lazy { s("plogQadaLeft") ?: En.plogQadaLeft }
+    override val plogQadaAuto: String by lazy { s("plogQadaAuto") ?: En.plogQadaAuto }
+    override val plogQadaDone: String by lazy { s("plogQadaDone") ?: En.plogQadaDone }
+    override fun plogQadaPlan(days: String): String = f("plogQadaPlan", "days" to days) ?: En.plogQadaPlan(days)
     override val hijriTitle: String by lazy { s("hijriTitle") ?: En.hijriTitle }
     override val hijriSubtitle: String by lazy { s("hijriSubtitle") ?: En.hijriSubtitle }
     override val correspondingHijri: String by lazy { s("correspondingHijri") ?: En.correspondingHijri }

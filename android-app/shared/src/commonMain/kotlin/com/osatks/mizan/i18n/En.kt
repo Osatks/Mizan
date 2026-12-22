@@ -67,6 +67,7 @@ object En : Strings {
         "fidya" to Named("Fidya & Kaffarah", "Missed fasts and broken oaths"),
         "mosques" to Named("Nearby Mosques", "The closest mosques, with directions"),
         "fasting" to Named("Fasting tracker", "Ramadan, make-up days and voluntary fasts"),
+        "prayerlog" to Named("Prayer Log", "Your five daily prayers and make-ups"),
         "kids" to Named("Kids’ Corner", "Short surahs, Allah’s names, duas and a star chart"),
     )
     override val toolKeywords = mapOf(
@@ -83,6 +84,7 @@ object En : Strings {
         "fidya" to "fidyah kaffara expiation oath fasting feeding",
         "mosques" to "mosque mosques masjid masjids nearby near me map directions jamaat congregation",
         "fasting" to "fasting fast sawm siyam ramadan qada makeup make-up sunnah voluntary suhoor iftar arafah ashura shawwal white days monday thursday",
+        "prayerlog" to "prayer log tracker salah salat namaz track habit logged qada makeup make-up missed congregation jamaah excused streak",
         "kids" to "kids children child memorize hifz juz amma short surahs names of allah asma husna duas stars learn",
     )
     override val toolsTitle = "Tools"
@@ -453,6 +455,41 @@ object En : Strings {
     override fun fastingRemindTitle(what: String) = "Tomorrow: ${what}"
     override val fastingRemindBody = "A reminder of tomorrow's voluntary fast"
     override val fastingChannel = "Fasting reminders"
+
+    // ---------- Prayer log ----------
+    override val plogTitle = "Prayer Log"
+    override val plogSubtitle = "Your five prayers and make-ups"
+    override val plogHint = "Tap a prayer once you have prayed it; touch and hold for more options"
+    override val plogOnTime = "On time"
+    override val plogJamaah = "In congregation"
+    override val plogLate = "After its time"
+    override val plogMissed = "Missed"
+    override val plogToQada = "On the make-up list"
+    override val plogExcused = "Excused"
+    override val plogClear = "Clear"
+    override val plogUnmarked = "Not logged"
+    override val plogNotYet = "Its time has not begun"
+    override val plogOptions = "Logging options"
+    override val plogToday = "Today’s prayers"
+    override fun plogOf(done: Int) = "${done} of 5"
+    override val plogDayFull = "Complete day"
+    override val plogDayExcused = "Excused day"
+    override val plogExcuseDay = "Mark this day excused"
+    override val plogExcuseUndo = "Remove the excuse"
+    override val plogExcuseDesc = "For example during menses or postnatal bleeding: the day’s prayers are not counted, and your run of complete days continues."
+    override val plogProgress = "Progress"
+    override val plogWeek = "Last 7 days"
+    override val plogPartial = "Some prayers"
+    override val plogRate = "Prayed"
+    override val plogStreak = "Complete days in a row"
+    override val plogEmptyTitle = "Start with one prayer"
+    override val plogEmptyBody = "Tap any prayer you have prayed today. The log is yours alone, kept on your device and in your backup."
+    override val plogProgressEmpty = "Your days appear here after the first prayer you log."
+    override val plogQadaTitle = "Make-up prayers (qada)"
+    override val plogQadaLeft = "Prayers left to make up"
+    override val plogQadaAuto = "A prayer marked “Missed” is added here automatically."
+    override val plogQadaDone = "Made one up"
+    override fun plogQadaPlan(days: String) = "Making up one of each prayer a day: ${days}"
 
     // ---------- Hijri converter ----------
     override val hijriTitle = "Hijri Date"

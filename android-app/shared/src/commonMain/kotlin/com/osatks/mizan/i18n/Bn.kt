@@ -68,6 +68,7 @@ object Bn : Strings {
         "fidya" to Named("ফিদিয়া ও কাফফারা", "ছুটে যাওয়া রোজা ও ভাঙা কসম"),
         "mosques" to Named("কাছের মসজিদ", "পথনির্দেশসহ সবচেয়ে কাছের মসজিদ"),
         "fasting" to Named("রোজার হিসাব", "রমজান, কাজা ও নফল রোজা"),
+        "prayerlog" to Named("নামাজের হিসাব", "পাঁচ ওয়াক্ত নামাজ ও কাজার হিসাব"),
         "kids" to Named("শিশুদের কোণ", "ছোট সূরা, আল্লাহর নাম, দোয়া ও তারার চার্ট"),
     )
     override val toolKeywords = mapOf(
@@ -84,6 +85,7 @@ object Bn : Strings {
         "fidya" to "ফিদিয়া ফিদইয়া ফিদয়া কাফফারা কাফ্ফারা কসম শপথ রোজা সিয়াম খাওয়ানো",
         "mosques" to "মসজিদ মসজিদসমূহ জামে কাছে কাছাকাছি মানচিত্র পথ জামাত masjid mosque",
         "fasting" to "রোজা রোযা সিয়াম সাওম রমজান রমযান কাজা কাযা নফল সুন্নত সাহরি সেহরি ইফতার আরাফা আশুরা শাওয়াল আইয়ামে বীজ সোমবার বৃহস্পতিবার",
+        "prayerlog" to "নামাজ নামায সালাত হিসাব রেকর্ড ট্র্যাকার কাজা কাযা ছুটে যাওয়া জামাত ওজর পাঁচ ওয়াক্ত prayer log",
         "kids" to "শিশু বাচ্চা ছোটদের মুখস্থ হিফজ আমপারা ছোট সূরা আল্লাহর নাম আসমাউল হুসনা দোয়া তারা শেখা",
     )
     override val toolsTitle = "টুলস"
@@ -454,6 +456,41 @@ object Bn : Strings {
     override fun fastingRemindTitle(what: String) = "আগামীকাল: ${what}"
     override val fastingRemindBody = "আগামীকালের নফল রোজার কথা মনে করিয়ে দেওয়া হলো"
     override val fastingChannel = "রোজার রিমাইন্ডার"
+
+    // ---------- Prayer log ----------
+    override val plogTitle = "নামাজের হিসাব"
+    override val plogSubtitle = "পাঁচ ওয়াক্ত নামাজ ও কাজা"
+    override val plogHint = "নামাজ পড়ার পর সেটিতে চাপ দিন; আরও বিকল্পের জন্য চেপে ধরে রাখুন"
+    override val plogOnTime = "সময়মতো"
+    override val plogJamaah = "জামাতে"
+    override val plogLate = "সময়ের পরে"
+    override val plogMissed = "ছুটে গেছে"
+    override val plogToQada = "কাজার তালিকায়"
+    override val plogExcused = "ওজর আছে"
+    override val plogClear = "চিহ্ন মুছুন"
+    override val plogUnmarked = "চিহ্নিত নয়"
+    override val plogNotYet = "এখনো সময় হয়নি"
+    override val plogOptions = "চিহ্নিত করার বিকল্প"
+    override val plogToday = "আজকের নামাজ"
+    override fun plogOf(done: Int) = "5-এর মধ্যে ${done}"
+    override val plogDayFull = "পূর্ণ দিন"
+    override val plogDayExcused = "ওজরের দিন"
+    override val plogExcuseDay = "ওজরের দিন হিসেবে চিহ্নিত করুন"
+    override val plogExcuseUndo = "ওজর সরান"
+    override val plogExcuseDesc = "যেমন হায়েজ বা নিফাসের সময়: সেদিনের নামাজ গণনায় আসে না, আর টানা পূর্ণ দিনের ধারা চলতে থাকে।"
+    override val plogProgress = "অগ্রগতি"
+    override val plogWeek = "শেষ 7 দিন"
+    override val plogPartial = "কিছু নামাজ"
+    override val plogRate = "আদায় করা"
+    override val plogStreak = "টানা পূর্ণ দিন"
+    override val plogEmptyTitle = "একটি নামাজ দিয়ে শুরু করুন"
+    override val plogEmptyBody = "আজ যে নামাজ পড়েছেন সেটিতে চাপ দিন। এই হিসাব শুধু আপনার; এটি আপনার ডিভাইসে ও আপনার ব্যাকআপে থাকে।"
+    override val plogProgressEmpty = "প্রথম নামাজ চিহ্নিত করার পর আপনার দিনগুলো এখানে দেখা যাবে।"
+    override val plogQadaTitle = "কাজা নামাজ"
+    override val plogQadaLeft = "বাকি কাজা নামাজ"
+    override val plogQadaAuto = "“ছুটে গেছে” হিসেবে চিহ্নিত নামাজ এখানে নিজে থেকেই যোগ হয়।"
+    override val plogQadaDone = "একটি কাজা পড়েছি"
+    override fun plogQadaPlan(days: String) = "প্রতিদিন প্রতি ওয়াক্তের একটি করে কাজা পড়লে: ${days}"
 
     // ---------- Hijri converter ----------
     override val hijriTitle = "হিজরি তারিখ"

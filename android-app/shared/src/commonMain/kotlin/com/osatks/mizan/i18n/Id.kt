@@ -68,6 +68,7 @@ object Id : Strings {
         "fidya" to Named("Fidyah & Kafarat", "Utang puasa dan pelanggaran sumpah"),
         "mosques" to Named("Masjid Terdekat", "Masjid terdekat beserta petunjuk arah"),
         "fasting" to Named("Pencatat Puasa", "Ramadan, qadha, dan puasa sunah"),
+        "prayerlog" to Named("Catatan Salat", "Salat lima waktu dan qadha"),
         "kids" to Named("Pojok Anak", "Surah pendek, Asmaul Husna, doa, dan papan bintang"),
     )
     override val toolKeywords = mapOf(
@@ -84,6 +85,7 @@ object Id : Strings {
         "fidya" to "fidyah fidya kafarat kaffarah kafarah sumpah puasa memberi makan",
         "mosques" to "masjid musala mushola musholla surau dekat terdekat peta arah rute",
         "fasting" to "puasa shaum ramadan qadha qada ganti sunah sunnah sahur buka iftar arafah asyura tasua syawal ayyamul bidh senin kamis",
+        "prayerlog" to "catatan salat shalat sholat pelacak jurnal qadha qada ganti terlewat berjamaah halangan haid beruntun",
         "kids" to "anak anak-anak hafalan menghafal juz amma surah pendek asmaul husna nama allah doa bintang belajar",
     )
     override val toolsTitle = "Fitur"
@@ -454,6 +456,41 @@ object Id : Strings {
     override fun fastingRemindTitle(what: String) = "Besok: ${what}"
     override val fastingRemindBody = "Pengingat puasa sunah besok"
     override val fastingChannel = "Pengingat puasa"
+
+    // ---------- Prayer log ----------
+    override val plogTitle = "Catatan Salat"
+    override val plogSubtitle = "Salat lima waktu dan qadha"
+    override val plogHint = "Ketuk salat setelah Anda menunaikannya; tekan lama untuk pilihan lain"
+    override val plogOnTime = "Tepat waktu"
+    override val plogJamaah = "Berjamaah"
+    override val plogLate = "Setelah waktunya"
+    override val plogMissed = "Terlewat"
+    override val plogToQada = "Masuk daftar qadha"
+    override val plogExcused = "Berhalangan"
+    override val plogClear = "Hapus tanda"
+    override val plogUnmarked = "Belum dicatat"
+    override val plogNotYet = "Belum masuk waktunya"
+    override val plogOptions = "Pilihan pencatatan"
+    override val plogToday = "Salat hari ini"
+    override fun plogOf(done: Int) = "${done} dari 5"
+    override val plogDayFull = "Hari lengkap"
+    override val plogDayExcused = "Hari berhalangan"
+    override val plogExcuseDay = "Tandai sebagai hari berhalangan"
+    override val plogExcuseUndo = "Batalkan halangan"
+    override val plogExcuseDesc = "Misalnya saat haid atau nifas: salat hari itu tidak dihitung dan rangkaian hari lengkap tetap berlanjut."
+    override val plogProgress = "Perkembangan"
+    override val plogWeek = "7 hari terakhir"
+    override val plogPartial = "Sebagian salat"
+    override val plogRate = "Ditunaikan"
+    override val plogStreak = "Hari lengkap berturut-turut"
+    override val plogEmptyTitle = "Mulailah dengan satu salat"
+    override val plogEmptyBody = "Ketuk salat yang sudah Anda tunaikan hari ini. Catatan ini hanya milik Anda, tersimpan di perangkat dan cadangan Anda."
+    override val plogProgressEmpty = "Hari-hari Anda muncul di sini setelah salat pertama dicatat."
+    override val plogQadaTitle = "Qadha salat"
+    override val plogQadaLeft = "Salat yang perlu diqadha"
+    override val plogQadaAuto = "Salat yang ditandai “Terlewat” otomatis ditambahkan di sini."
+    override val plogQadaDone = "Satu sudah diqadha"
+    override fun plogQadaPlan(days: String) = "Dengan satu qadha untuk tiap salat per hari: ${days}"
 
     // ---------- Hijri converter ----------
     override val hijriTitle = "Tanggal Hijriah"

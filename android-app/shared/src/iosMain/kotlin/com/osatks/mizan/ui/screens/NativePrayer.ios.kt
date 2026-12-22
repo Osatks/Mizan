@@ -29,6 +29,7 @@ import com.osatks.mizan.core.AppSettings
 import com.osatks.mizan.core.Fmt
 import com.osatks.mizan.core.Hijri
 import com.osatks.mizan.core.PrayTimes
+import com.osatks.mizan.core.PrayerLog
 import com.osatks.mizan.core.plusDays
 import com.osatks.mizan.i18n.HomeText
 import com.osatks.mizan.i18n.LocalLang
@@ -132,6 +133,9 @@ class NativePrayerSession internal constructor() {
     }
 
     fun iqama(key: String, minutes: Int) = AppSettings.updateIqama(key, minutes.coerceIn(0, 90))
+
+    /** علامة سجل الصلاة في صف من يوم [day] (الأيام منذ 1970): تُسجَّل أو يُرفع تسجيلها */
+    fun toggleLog(day: Int, key: String) { PrayerLog.toggle(kotlinx.datetime.LocalDate.fromEpochDays(day), key) }
 }
 
 private fun hex(c: Color): String = "#" + (c.toArgb().toLong() and 0xFFFFFFFFL).toString(16).padStart(8, '0')
@@ -199,6 +203,11 @@ internal fun NativePrayerView(
         }
     }
     val day = today.plus(DatePeriod(days = offset))
+    // سجل الصلاة: يوم الصلاة الآن (بعد منتصف الليل وقبل الفجر ما زال أمس)؛ العلامات لصلواته ولصلوات اليوم
+    remember { PrayerLog.ensure() }
+    val log = PrayerLog.state
+    val logDay = remember(now, method, hanafi) { PrayerLog.today(now) }
+    val checks = day == today || day == logDay
     // مواقيت اليوم المختار وجدول شهره والأدلة تُحسب حين يتغير ما تتعلق به فقط، لا مع كل إعادة بناء
     val t = remember(day, place, method, hanafi) { PrayerUtil.times(day) }
     val month = remember(day.year, day.monthNumber, today, place, method, hanafi) {
@@ -249,6 +258,9 @@ internal fun NativePrayerView(
                 "end" to if (!end.isNaN()) s.endsAt(s.time(end)) else null,
                 "iqama" to if (iq > 0) s.iqamaAt(s.time(t[k] + iq / 60.0)) else null,
                 "start" to PrayerUtil.at(day, t[k]).toInstant(zone).epochSeconds,
+                // علامة السجل ووصفها لقارئ الشاشة (بلا علامة للشروق)
+                "mark" to if (checks && k in PrayerLog.KEYS) log.mark(day, k).code.toString() else null,
+                "markState" to if (checks && k in PrayerLog.KEYS) PlogView.state(s, log.mark(day, k), PrayerLog.entered(day, t, k, now)) else null,
             )
         }
         val qibla = PrayTimes.qibla(place.lat, place.lng)
@@ -272,6 +284,13 @@ internal fun NativePrayerView(
                     "title" to "${s.weekday(day)} ${s.greg(day)}", "hijri" to s.hijri(Hijri.toHijri(day)),
                     "rows" to rows,
                 ),
+                "dayEpoch" to day.toEpochDays(),
+                "logTitle" to s.plogTitle,
+                // «صلوات اليوم 3/5»: يفتح سجل الصلاة
+                "log" to if (day == logDay) linkedMapOf(
+                    "label" to s.plogToday, "done" to log.done(day), "text" to s.plogOf(log.done(day)),
+                    "marks" to log.day(day).joinToString("") { it.code.toString() },
+                ) else null,
                 "sinceAdhan" to ht.sinceAdhan, "endsNote" to s.prayerEndsNote, "todayLabel" to s.today,
                 "monthLabel" to s.monthTable, "hideMonthLabel" to s.hideMonthTable, "prevDay" to s.prevDay, "nextDay" to s.nextDay,
                 "month" to linkedMapOf(

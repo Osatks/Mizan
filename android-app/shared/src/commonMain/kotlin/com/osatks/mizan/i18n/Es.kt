@@ -70,6 +70,7 @@ object Es : Strings {
         "fidya" to Named("Fidya y kaffara", "Ayunos perdidos y juramentos rotos"),
         "mosques" to Named("Mezquitas cercanas", "Las mezquitas más cercanas, con indicaciones"),
         "fasting" to Named("Seguimiento del ayuno", "Ramadán, días a recuperar y ayunos voluntarios"),
+        "prayerlog" to Named("Registro de oración", "Tus cinco oraciones y las que recuperas"),
         "kids" to Named("Rincón infantil", "Suras cortas, nombres de Allah, súplicas y estrellas"),
     )
     override val toolKeywords = mapOf(
@@ -86,6 +87,7 @@ object Es : Strings {
         "fidya" to "fidyah kaffara kaffarah expiación expiacion juramento ayuno alimentar",
         "mosques" to "mezquita mezquitas masjid cerca cercana mapa ruta indicaciones",
         "fasting" to "ayuno ayunar sawm ramadán ramadan recuperar qada sunna voluntario suhur iftar arafa ashura shawwal días blancos lunes jueves",
+        "prayerlog" to "registro oración oracion rezo seguimiento salat recuperar qada perdida congregación jamaa dispensa racha",
         "kids" to "niños niño infantil memorizar hifz juz amma suras cortas nombres de allah asma husna súplicas duas estrellas aprender",
     )
     override val toolsTitle = "Herramientas"
@@ -456,6 +458,41 @@ object Es : Strings {
     override fun fastingRemindTitle(what: String) = "Mañana: ${what}"
     override val fastingRemindBody = "Recordatorio del ayuno voluntario de mañana"
     override val fastingChannel = "Recordatorios de ayuno"
+
+    // ---------- Prayer log ----------
+    override val plogTitle = "Registro de oración"
+    override val plogSubtitle = "Tus cinco oraciones y su recuperación"
+    override val plogHint = "Toca una oración cuando la hayas hecho; mantén pulsado para más opciones"
+    override val plogOnTime = "A tiempo"
+    override val plogJamaah = "En congregación"
+    override val plogLate = "Después de su hora"
+    override val plogMissed = "Perdida"
+    override val plogToQada = "Por recuperar"
+    override val plogExcused = "Con dispensa"
+    override val plogClear = "Quitar la marca"
+    override val plogUnmarked = "Sin registrar"
+    override val plogNotYet = "Aún no ha llegado su hora"
+    override val plogOptions = "Opciones de registro"
+    override val plogToday = "Oraciones de hoy"
+    override fun plogOf(done: Int) = "${done} de 5"
+    override val plogDayFull = "Día completo"
+    override val plogDayExcused = "Día con dispensa"
+    override val plogExcuseDay = "Marcar como día con dispensa"
+    override val plogExcuseUndo = "Quitar la dispensa"
+    override val plogExcuseDesc = "Por ejemplo, durante la menstruación o el puerperio: las oraciones del día no se cuentan y la racha de días completos continúa."
+    override val plogProgress = "Progreso"
+    override val plogWeek = "Últimos 7 días"
+    override val plogPartial = "Algunas oraciones"
+    override val plogRate = "Realizadas"
+    override val plogStreak = "Días completos seguidos"
+    override val plogEmptyTitle = "Empieza con una oración"
+    override val plogEmptyBody = "Toca cualquier oración que hayas hecho hoy. El registro es solo tuyo: se guarda en tu dispositivo y en tu copia de seguridad."
+    override val plogProgressEmpty = "Tus días aparecerán aquí tras la primera oración que registres."
+    override val plogQadaTitle = "Recuperar oraciones (qada)"
+    override val plogQadaLeft = "Oraciones por recuperar"
+    override val plogQadaAuto = "Una oración marcada como «Perdida» se añade aquí automáticamente."
+    override val plogQadaDone = "Recuperé una"
+    override fun plogQadaPlan(days: String) = "Recuperando una de cada oración al día: ${days}"
 
     // ---------- Hijri converter ----------
     override val hijriTitle = "Fecha hiyri"

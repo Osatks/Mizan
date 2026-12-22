@@ -29,9 +29,12 @@ enum class PrayerMark(val code: Char) {
     }
 }
 
+/** هيئة اليوم في شبكة الشهر: بلا تسجيل، أو صُلّي بعضه، أو اكتمل، أو كله بعذر */
+enum class DayShape { EMPTY, PARTIAL, FULL, EXCUSED }
+
 /** إحصاء فترة: المصلّاة، والتي في جماعة، والمتأخرة، والفائتة، وعدد ما يُنتظر منها (بلا المعذور فيها) */
 data class PrayerStats(val done: Int, val jamaah: Int, val late: Int, val missed: Int, val expected: Int) {
-    /** نسبة ما صُلّي مما دخل وقته (0 إلى 1) */
+    /** نسبة ما صُلّي مما يُنتظر (0 إلى 1) */
     val rate: Float get() = if (expected <= 0) 0f else (done.toFloat() / expected).coerceIn(0f, 1f)
 }
 
@@ -53,6 +56,24 @@ data class PrayerLogState(
     }
 
     fun day(date: LocalDate): List<PrayerMark> = PrayerLog.KEYS.map { mark(date, it) }
+
+    /** عدد ما صُلّي في يوم */
+    fun done(date: LocalDate): Int = day(date).count { it.done }
+
+    /** يوم اكتمل: صُلّيت صلواته كلها، أو ما كان منها بلا عذر */
+    fun full(date: LocalDate): Boolean = shape(date) == DayShape.FULL
+
+    fun shape(date: LocalDate): DayShape {
+        val d = day(date)
+        return when {
+            d.all { it == PrayerMark.NONE } -> DayShape.EMPTY
+            d.all { it.done || it == PrayerMark.EXCUSED } -> if (d.any { it.done }) DayShape.FULL else DayShape.EXCUSED
+            else -> DayShape.PARTIAL
+        }
+    }
+
+    /** لا تسجيل بعد ولا قضاء: تظهر دعوة البداية */
+    val empty: Boolean get() = months.isEmpty() && qadaTotal == 0
 
     /** يسجّل صلاة: الفائتة تزيد قضاءها واحدة، ورفع الفوات ينقصه */
     fun with(date: LocalDate, key: String, target: PrayerMark): PrayerLogState {
@@ -77,10 +98,10 @@ data class PrayerLogState(
     }
 
     /**
-     * إحصاء الأيام من [from] إلى [to]. [entered]: هل دخل وقت صلاة في يوم (صلوات اليوم التي لم تدخل لا تُنتظر)؛
-     * وما قبل أول يوم مسجَّل لا يُحسب تقصيراً.
+     * إحصاء الأيام من [from] إلى [to]. [due]: هل تُنتظر صلاة لم تُسجَّل في يوم (التي لم يدخل وقتها أو ما زال فيه لا
+     * تُنتظر)؛ وما قبل أول يوم مسجَّل لا يُحسب تقصيراً.
      */
-    fun stats(from: LocalDate, to: LocalDate, entered: (LocalDate, String) -> Boolean): PrayerStats {
+    fun stats(from: LocalDate, to: LocalDate, due: (LocalDate, String) -> Boolean): PrayerStats {
         var done = 0; var jamaah = 0; var late = 0; var missed = 0; var expected = 0
         val first = firstDay() ?: return PrayerStats(0, 0, 0, 0, 0)
         var d = if (from < first) first else from
@@ -88,7 +109,7 @@ data class PrayerLogState(
             for (k in PrayerLog.KEYS) {
                 val m = mark(d, k)
                 if (m == PrayerMark.EXCUSED) continue
-                if (m == PrayerMark.NONE && !entered(d, k)) continue
+                if (m == PrayerMark.NONE && !due(d, k)) continue
                 expected++
                 if (m.done) done++
                 when (m) { PrayerMark.JAMAAH -> jamaah++; PrayerMark.LATE -> late++; PrayerMark.MISSED -> missed++; else -> {} }
@@ -124,6 +145,11 @@ data class PrayerLogState(
     }
 
     val qadaTotal: Int get() = qada.sum()
+
+    fun qadaOf(key: String): Int = qada.getOrElse(PrayerLog.KEYS.indexOf(key)) { 0 }
+
+    /** أيام القضاء إن قُضيت واحدة من كل صلاة كل يوم */
+    val qadaDays: Int get() = qada.maxOrNull() ?: 0
 }
 
 /** سجل الصلاة على هذا الجهاز: يُحفظ في الإعدادات بمفاتيح pl_*، فيدخل النسخة الاحتياطية ومزامنة iCloud تلقائياً */
@@ -193,13 +219,51 @@ object PrayerLog {
         return if (!fajr.isNaN() && h < fajr) now.date.minusDays(1) else now.date
     }
 
-    /** هل دخل وقت الصلاة [key] في يوم [d]: لا تُسجَّل صلاة قبل وقتها */
+    /** الساعات من أول يوم [d] حتى [now] (تزيد على 24 بعد منتصف الليل) */
+    internal fun hoursSince(d: LocalDate, now: LocalDateTime): Double =
+        daysBetween(d, now.date) * 24 + now.hour + now.minute / 60.0 + now.second / 3600.0
+
+    /**
+     * هل دخل وقت الصلاة [key] في يوم [d]: لا تُسجَّل صلاة قبل وقتها. وفي العروض العليا قد يدخل عشاء أمس بعد منتصف
+     * الليل. وقبل اختيار الموقع لا يُعرف الوقت، فلا يُمنع تسجيل صلوات اليوم.
+     */
     fun entered(d: LocalDate, key: String, now: LocalDateTime = now()): Boolean {
-        if (d < now.date) return true
         if (d > now.date) return false
-        val t = times(d)[key]
-        return !t.isNaN() && now.hour + now.minute / 60.0 + now.second / 3600.0 >= t
+        if (d < now.date.minusDays(1) || !AppSettings.placeSet) return true
+        return entered(d, times(d), key, now)
     }
+
+    /** مثلها بمواقيت [t] المحسوبة ليوم [d] (شاشة المواقيت تُعيد البناء كل ثانية، فلا تُحسب من جديد) */
+    fun entered(d: LocalDate, t: PrayerTimes, key: String, now: LocalDateTime): Boolean =
+        d <= now.date && (!AppSettings.placeSet || begun(d, t, key, now))
+
+    /** دخل وقت الصلاة بمواقيت [t] ليوم [d] (بلا إعدادات، فتُختبر وحدها) */
+    internal fun begun(d: LocalDate, t: PrayerTimes, key: String, now: LocalDateTime): Boolean {
+        if (d > now.date) return false
+        val at = t[key]
+        return if (at.isNaN()) d < now.date else hoursSince(d, now) >= at
+    }
+
+    /** خرج وقت الصلاة بمواقيت [t] ليوم [d]؛ [today] يوم الصلاة الآن (العشاء حتى فجر الغد) */
+    internal fun over(d: LocalDate, t: PrayerTimes, key: String, now: LocalDateTime, today: LocalDate): Boolean {
+        if (d > now.date) return false
+        if (key == "isha") return d < today
+        val end = if (key == "fajr") t.sunrise else t[KEYS[KEYS.indexOf(key) + 1]]
+        return if (end.isNaN()) d < today else hoursSince(d, now) >= end
+    }
+
+    /**
+     * هل خرج وقت الصلاة [key] في يوم [d]: الفجر بالشروق، وكل صلاة بدخول التي بعدها، والعشاء بفجر الغد. قبله لا تُعرض
+     * «بعد وقتها» ولا «فاتت» في الخيارات.
+     */
+    fun ended(d: LocalDate, key: String, now: LocalDateTime = now()): Boolean {
+        if (d > now.date) return false
+        if (d < now.date.minusDays(1) || !AppSettings.placeSet) return true
+        return over(d, times(d), key, now, today(now))
+    }
+
+    /** أقدم يوم يُحفظ ويُفتح: أول الأشهر المحفوظة */
+    fun oldest(today: LocalDate): LocalDate = today.withDayOfMonth(1).plusMonths(1 - MAX_MONTHS)
 
     /** يسجّل حال صلاة دخل وقتها؛ false إن لم يدخل بعد */
     fun mark(d: LocalDate, key: String, m: PrayerMark): Boolean {
@@ -232,8 +296,11 @@ object PrayerLog {
     /** قضى صلاة فائتة */
     fun qadaDone(key: String) { ensure(); set(state.withQada(key, -1)) }
 
+    /** إحصاء فترة: الصلاة التي ما زال وقتها لا تُنتظر بعد، فلا تنقص النسبة قبل خروجه */
     fun stats(from: LocalDate, to: LocalDate, now: LocalDateTime = now()): PrayerStats {
         ensure()
-        return state.stats(from, to) { d, k -> entered(d, k, now) }
+        // قبل اختيار الموقع لا تُعرف نهاية الوقت، فلا تُنتظر صلوات اليوم حتى ينتهي
+        val today = today(now)
+        return state.stats(from, to) { d, k -> if (AppSettings.placeSet) ended(d, k, now) else d < today }
     }
 }

@@ -25,6 +25,7 @@ import com.osatks.mizan.ui.screens.NativeFastingView
 import com.osatks.mizan.ui.screens.NativeKidsView
 import com.osatks.mizan.ui.screens.NativeLicensesView
 import com.osatks.mizan.ui.screens.NativeMosquesView
+import com.osatks.mizan.ui.screens.NativePrayerLogView
 import com.osatks.mizan.ui.screens.NativeQiblaView
 import com.osatks.mizan.ui.screens.NativeTasbihView
 import com.osatks.mizan.ui.screens.NativeToolsView
@@ -65,6 +66,8 @@ internal actual fun PlatformRoute(route: String, app: AppNav, open: (String) -> 
         "fidya" -> IosFidyaScreen(back)
         // متابعة الصيام: العدّ إلى السحور والإفطار بالثواني في Swift
         "fasting" -> NativeFastingView(back, Modifier.fillMaxSize())
+        // سجل الصلاة: الحال من PrayerLog، والحلقة والنجوم في Swift
+        "prayerlog" -> NativePrayerLogView(back, Modifier.fillMaxSize())
         // ركن الأطفال: «ردّد معي» في Kotlin (KidsRecite)، والواجهة في Swift
         "kids" -> NativeKidsView(back, Modifier.fillMaxSize())
         "search" -> IosSearchScreen(back) { r -> app.searchResult(r) }

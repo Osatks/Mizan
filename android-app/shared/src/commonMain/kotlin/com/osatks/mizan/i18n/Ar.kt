@@ -75,6 +75,7 @@ object Ar : Strings {
         "fidya" to Named("الفدية والكفارة", "الصيام واليمين"),
         "mosques" to Named("المساجد القريبة", "أقرب المساجد إليك مع الاتجاهات"),
         "fasting" to Named("متابعة الصيام", "رمضان والقضاء وصيام التطوع"),
+        "prayerlog" to Named("سجل الصلاة", "صلواتك الخمس وقضاء ما فات"),
         "kids" to Named("ركن الأطفال", "سور قصيرة وأسماء الله وأدعية ولوحة نجوم"),
     )
     override val toolKeywords = mapOf(
@@ -91,6 +92,7 @@ object Ar : Strings {
         "fidya" to "فدية كفارة يمين صيام إطعام",
         "mosques" to "مسجد مساجد جامع جوامع مصلى مصليات قريب خريطة اتجاهات صلاة الجماعة",
         "fasting" to "صيام صوم رمضان قضاء تطوع سحور إفطار عرفة عاشوراء تاسوعاء شوال البيض الاثنين الخميس",
+        "prayerlog" to "سجل متابعة الصلوات الخمس تسجيل صليت قضاء فائتة فوائت جماعة عذر أيام متتالية فجر ظهر عصر مغرب عشاء",
         "kids" to "أطفال طفل حفظ جزء عم قصار السور أسماء الله الحسنى أدعية نجوم تعليم",
     )
     override val toolsTitle = "الأدوات"
@@ -456,6 +458,41 @@ object Ar : Strings {
     override fun fastingRemindTitle(what: String) = "غداً: ${what}"
     override val fastingRemindBody = "تذكير بصيام التطوع غداً"
     override val fastingChannel = "تذكير الصيام"
+
+    // ---------- سجل الصلاة ----------
+    override val plogTitle = "سجل الصلاة"
+    override val plogSubtitle = "الصلوات الخمس والقضاء"
+    override val plogHint = "المس الصلاة بعد أن تصليها، واضغط مطولاً لخيارات أخرى"
+    override val plogOnTime = "في وقتها"
+    override val plogJamaah = "في جماعة"
+    override val plogLate = "بعد وقتها"
+    override val plogMissed = "فاتت"
+    override val plogToQada = "في قائمة القضاء"
+    override val plogExcused = "بعذر"
+    override val plogClear = "إزالة التسجيل"
+    override val plogUnmarked = "لم تُسجَّل"
+    override val plogNotYet = "لم يدخل وقتها"
+    override val plogOptions = "خيارات التسجيل"
+    override val plogToday = "صلوات اليوم"
+    override fun plogOf(done: Int) = "${done} من 5"
+    override val plogDayFull = "يوم مكتمل"
+    override val plogDayExcused = "يوم بعذر"
+    override val plogExcuseDay = "هذا اليوم بعذر"
+    override val plogExcuseUndo = "رفع العذر"
+    override val plogExcuseDesc = "كالحيض والنفاس: لا تُحسب صلوات اليوم، ولا تنقطع الأيام المكتملة المتتالية."
+    override val plogProgress = "التقدّم"
+    override val plogWeek = "آخر 7 أيام"
+    override val plogPartial = "بعض الصلوات"
+    override val plogRate = "نسبة الأداء"
+    override val plogStreak = "أيام مكتملة متتالية"
+    override val plogEmptyTitle = "ابدأ بصلاة واحدة"
+    override val plogEmptyBody = "المس أي صلاة صلّيتها اليوم. السجل لك وحدك، يُحفظ على جهازك وفي نسختك الاحتياطية."
+    override val plogProgressEmpty = "تظهر أيامك هنا بعد أول صلاة تسجّلها."
+    override val plogQadaTitle = "قضاء الصلوات"
+    override val plogQadaLeft = "صلوات باقية للقضاء"
+    override val plogQadaAuto = "الصلاة التي تُعلَّم «فاتت» تُضاف هنا تلقائياً."
+    override val plogQadaDone = "قضيت واحدة"
+    override fun plogQadaPlan(days: String) = "بقضاء واحدة من كل صلاة كل يوم: ${days}"
 
     // ---------- التاريخ الهجري ----------
     override val hijriTitle = "التاريخ الهجري"

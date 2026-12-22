@@ -60,6 +60,7 @@ import com.osatks.mizan.core.Fmt
 import com.osatks.mizan.core.Hijri
 import com.osatks.mizan.core.Place
 import com.osatks.mizan.core.PrayTimes
+import com.osatks.mizan.core.PrayerLog
 import com.osatks.mizan.i18n.LocalLang
 import com.osatks.mizan.i18n.LocalStrings
 import com.osatks.mizan.i18n.greg
@@ -149,6 +150,8 @@ internal fun PrayerScreen(open: (String) -> Unit, nativeView: NativePrayerSlot?)
         return
     }
 
+    // سجل الصلاة: يوم الصلاة الآن (بعد منتصف الليل وقبل الفجر ما زال أمس)، يُحسب كل دقيقة لا كل ثانية
+    val logDay = remember(now.date, now.hour, now.minute, place, AppSettings.method, AppSettings.hanafi) { PrayerLog.ensure(); PrayerLog.today(now) }
     val subtitle = s.placeLine(place, lang)
     // على الشاشة الواسعة: مواقيت اليوم وجدول الشهر متجاوران، والجدول ظاهر دائماً يتبع اليوم المختار
     ToolPage(s.prayerTitle, subtitle, sharedKey = "prayer", icon = TOOL_ICONS["prayer"], plainIcon = true) {
@@ -166,6 +169,8 @@ internal fun PrayerScreen(open: (String) -> Unit, nativeView: NativePrayerSlot?)
                     }
                     PrayerArrowButton(Icons.AutoMirrored.Filled.KeyboardArrowRight, s.nextDay) { day = day.plusDays(1) }
                 }
+                // «صلوات اليوم 3/5»: يفتح سجل الصلاة
+                Reveal(day == logDay) { PrayerLogLine(logDay) { open("prayerlog") } }
                 // يوم جديد ينزلق من جهة السهم المضغوط
                 AnimatedContent(
                     targetState = day,
@@ -177,7 +182,7 @@ internal fun PrayerScreen(open: (String) -> Unit, nativeView: NativePrayerSlot?)
                             SizeTransform(clip = false)
                     },
                     label = "day"
-                ) { d -> DayTimes(d, next, now) }
+                ) { d -> DayTimes(d, next, now, checks = d == now.date || d == logDay) }
                 Text(s.prayerEndsNote, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 val isToday = day == now.date
                 val showMonthPill = LocalPageColumns.current == 1
@@ -357,10 +362,10 @@ private fun PrayerLocateButton(locating: Boolean, onClick: () -> Unit) {
 
 /**
  * صلوات يوم واحد كما في iPhone: الحاضرة مظللة بلون التطبيق ومعها ما مضى على أذانها، والقادمة بحدّ ذهبي ومعها العدّ إليها،
- * ونهاية كل وقت وإقامته
+ * ونهاية كل وقت وإقامته. [checks]: علامة سجل الصلاة في نهاية كل صف من صلوات اليوم
  */
 @Composable
-private fun DayTimes(day: LocalDate, next: NextPrayer, now: kotlinx.datetime.LocalDateTime) {
+private fun DayTimes(day: LocalDate, next: NextPrayer, now: kotlinx.datetime.LocalDateTime, checks: Boolean) {
     val s = LocalStrings.current
     val ht = com.osatks.mizan.i18n.HomeText.of(LocalLang.current.code)
     val cs = MaterialTheme.colorScheme
@@ -387,7 +392,12 @@ private fun DayTimes(day: LocalDate, next: NextPrayer, now: kotlinx.datetime.Loc
                 border = if (isNext) BorderStroke(1.5.dp, Gold) else null,
                 modifier = Modifier.semantics(mergeDescendants = true) {},
             ) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                // العلامة بمساحة لمس 44، فتأخذ من هامش الصف وحده
+                val check = checks && !sunrise
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 12.dp, end = if (check) 3.dp else 12.dp, top = if (check) 5.dp else 10.dp, bottom = if (check) 5.dp else 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Box(
                         Modifier.size(34.dp).clip(CircleShape).background(if (isCur) cs.surface.copy(alpha = .7f) else cs.primaryContainer.copy(alpha = .6f)),
                         contentAlignment = Alignment.Center,
@@ -422,6 +432,12 @@ private fun DayTimes(day: LocalDate, next: NextPrayer, now: kotlinx.datetime.Loc
                             Text(s.iqamaAt(s.time(t[key] + iq / 60.0)), fontSize = 12.sp, color = cs.primary, fontWeight = FontWeight.SemiBold)
                         }
                     }
+                    if (check) {
+                        Spacer(Modifier.width(2.dp))
+                        PrayerRowCheck(day, key, entered = PrayerLog.entered(day, t, key, now))
+                    }
+                    // الشروق بلا علامة: وقته بمحاذاة أوقات الصلوات
+                    else if (checks) Spacer(Modifier.width(37.dp))
                 }
             }
         }

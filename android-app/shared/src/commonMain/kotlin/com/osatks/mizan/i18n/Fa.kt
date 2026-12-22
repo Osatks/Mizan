@@ -68,6 +68,7 @@ object Fa : Strings {
         "fidya" to Named("فدیه و کفاره", "روزه‌های ازدست‌رفته و قسم"),
         "mosques" to Named("مساجد نزدیک", "نزدیک‌ترین مسجدها با مسیریابی"),
         "fasting" to Named("پیگیری روزه", "رمضان، قضا و روزهٔ مستحب"),
+        "prayerlog" to Named("دفتر نماز", "نمازهای پنج‌گانه و قضا"),
         "kids" to Named("گوشه کودکان", "سوره‌های کوتاه، نام‌های خدا، دعاها و جدول ستاره"),
     )
     override val toolKeywords = mapOf(
@@ -84,6 +85,7 @@ object Fa : Strings {
         "fidya" to "فدیه کفاره قسم سوگند یمین روزه اطعام",
         "mosques" to "مسجد مساجد جامع نمازخانه نزدیک نقشه مسیر مسیریابی",
         "fasting" to "روزه صوم رمضان قضا مستحب سنت سحری افطار عرفه عاشورا تاسوعا شوال ایام البیض دوشنبه پنجشنبه",
+        "prayerlog" to "دفتر نماز ثبت پیگیری نماز قضا فوت شده جماعت عذر روز پیاپی صبح ظهر عصر مغرب عشا",
         "kids" to "کودک کودکان بچه حفظ جزء عم سوره کوتاه اسماء الحسنی نام های خدا دعا ستاره آموزش",
     )
     override val toolsTitle = "ابزارها"
@@ -454,6 +456,41 @@ object Fa : Strings {
     override fun fastingRemindTitle(what: String) = "فردا: ${what}"
     override val fastingRemindBody = "یادآوری روزهٔ مستحب فردا"
     override val fastingChannel = "یادآوری روزه"
+
+    // ---------- Prayer log ----------
+    override val plogTitle = "دفتر نماز"
+    override val plogSubtitle = "نمازهای پنج‌گانه و قضا"
+    override val plogHint = "پس از خواندن هر نماز روی آن بزنید؛ برای گزینه‌های بیشتر انگشت را نگه دارید"
+    override val plogOnTime = "در وقت خود"
+    override val plogJamaah = "به جماعت"
+    override val plogLate = "پس از وقت"
+    override val plogMissed = "فوت شد"
+    override val plogToQada = "در فهرست قضا"
+    override val plogExcused = "با عذر"
+    override val plogClear = "حذف علامت"
+    override val plogUnmarked = "ثبت نشده"
+    override val plogNotYet = "وقت آن نرسیده است"
+    override val plogOptions = "گزینه‌های ثبت"
+    override val plogToday = "نمازهای امروز"
+    override fun plogOf(done: Int) = "${done} از 5"
+    override val plogDayFull = "روز کامل"
+    override val plogDayExcused = "روز عذر"
+    override val plogExcuseDay = "ثبت این روز به‌عنوان روز عذر"
+    override val plogExcuseUndo = "برداشتن عذر"
+    override val plogExcuseDesc = "مانند حیض و نفاس: نمازهای آن روز شمرده نمی‌شود و پیوستگی روزهای کامل قطع نمی‌شود."
+    override val plogProgress = "پیشرفت"
+    override val plogWeek = "7 روز گذشته"
+    override val plogPartial = "برخی نمازها"
+    override val plogRate = "خوانده‌شده"
+    override val plogStreak = "روز کامل پیاپی"
+    override val plogEmptyTitle = "با یک نماز آغاز کنید"
+    override val plogEmptyBody = "روی هر نمازی که امروز خوانده‌اید بزنید. این دفتر تنها برای شماست و در دستگاه و نسخهٔ پشتیبان شما نگه‌داری می‌شود."
+    override val plogProgressEmpty = "روزهای شما پس از ثبت نخستین نماز اینجا نمایان می‌شود."
+    override val plogQadaTitle = "نمازهای قضا"
+    override val plogQadaLeft = "نمازهای باقی‌ماندهٔ قضا"
+    override val plogQadaAuto = "نمازی که «فوت شد» علامت بخورد خودکار به اینجا افزوده می‌شود."
+    override val plogQadaDone = "یکی را قضا کردم"
+    override fun plogQadaPlan(days: String) = "با یک قضا از هر نماز در هر روز: ${days}"
 
     // ---------- Hijri converter ----------
     override val hijriTitle = "تاریخ هجری قمری"

@@ -75,6 +75,7 @@ object Fr : Strings {
         "fidya" to Named("Fidya et kaffara", "Jeûnes manqués et serments rompus"),
         "mosques" to Named("Mosquées à proximité", "Les mosquées les plus proches, avec itinéraire"),
         "fasting" to Named("Suivi du jeûne", "Ramadan, jours à rattraper et jeûnes surérogatoires"),
+        "prayerlog" to Named("Journal de prière", "Vos cinq prières et leur rattrapage"),
         "kids" to Named("Coin des enfants", "Sourates courtes, noms d’Allah, invocations et étoiles"),
     )
     override val toolKeywords = mapOf(
@@ -91,6 +92,7 @@ object Fr : Strings {
         "fidya" to "fidyah kaffara kaffarah kafara expiation serment jeûne jeune nourrir",
         "mosques" to "mosquée mosquee mosquées mosquees masjid proche près carte itinéraire itineraire",
         "fasting" to "jeûne jeune sawm siyam ramadan rattrapage qada sunna surérogatoire suhour sahour iftar arafat achoura chawwal jours blancs lundi jeudi",
+        "prayerlog" to "journal prière priere suivi salat noter rattrapage qada manquée groupe jamaa dispense série",
         "kids" to "enfants enfant mémoriser memoriser hifz juz amma sourates courtes noms d'allah asma husna invocations douas étoiles apprendre",
     )
     override val toolsTitle = "Outils"
@@ -461,6 +463,41 @@ object Fr : Strings {
     override fun fastingRemindTitle(what: String) = "Demain : ${what}"
     override val fastingRemindBody = "Rappel du jeûne surérogatoire de demain"
     override val fastingChannel = "Rappels de jeûne"
+
+    // ---------- Prayer log ----------
+    override val plogTitle = "Journal de prière"
+    override val plogSubtitle = "Vos cinq prières et leur rattrapage"
+    override val plogHint = "Touchez une prière une fois accomplie ; maintenez le doigt pour plus d’options"
+    override val plogOnTime = "À l’heure"
+    override val plogJamaah = "En groupe"
+    override val plogLate = "Après son heure"
+    override val plogMissed = "Manquée"
+    override val plogToQada = "À rattraper"
+    override val plogExcused = "Dispensée"
+    override val plogClear = "Effacer"
+    override val plogUnmarked = "Non notée"
+    override val plogNotYet = "Son heure n’est pas encore venue"
+    override val plogOptions = "Options de saisie"
+    override val plogToday = "Prières du jour"
+    override fun plogOf(done: Int) = "${done} sur 5"
+    override val plogDayFull = "Journée complète"
+    override val plogDayExcused = "Jour de dispense"
+    override val plogExcuseDay = "Marquer comme jour de dispense"
+    override val plogExcuseUndo = "Retirer la dispense"
+    override val plogExcuseDesc = "Par exemple pendant les règles ou les lochies : les prières du jour ne sont pas comptées et la série de journées complètes continue."
+    override val plogProgress = "Progression"
+    override val plogWeek = "7 derniers jours"
+    override val plogPartial = "Quelques prières"
+    override val plogRate = "Accomplies"
+    override val plogStreak = "Journées complètes d’affilée"
+    override val plogEmptyTitle = "Commencez par une prière"
+    override val plogEmptyBody = "Touchez une prière accomplie aujourd’hui. Ce journal n’est qu’à vous : il est conservé sur votre appareil et dans votre sauvegarde."
+    override val plogProgressEmpty = "Vos journées apparaîtront ici après la première prière notée."
+    override val plogQadaTitle = "Rattraper des prières (qada)"
+    override val plogQadaLeft = "Prières restant à rattraper"
+    override val plogQadaAuto = "Une prière notée « Manquée » s’ajoute ici automatiquement."
+    override val plogQadaDone = "J’en ai rattrapé une"
+    override fun plogQadaPlan(days: String) = "En rattrapant une de chaque prière par jour : ${days}"
 
     // ---------- Hijri converter ----------
     override val hijriTitle = "Date hégirienne"

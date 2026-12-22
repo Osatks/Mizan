@@ -31,7 +31,15 @@ final class PrayerHostController: UIHostingController<PrayerRoot> {
 
 struct PrayerState: Decodable {
     struct Next: Decodable { let key, label, atText: String; let at: Double; let today: Bool }
-    struct Row: Decodable, Identifiable { let key, name, time: String; let end, iqama: String?; let start: Double; var id: String { key } }
+    /// mark علامة سجل الصلاة (رمز PrayerMark) ووصفها، أو null: الشروق، وأيام غير اليوم
+    struct Row: Decodable, Identifiable {
+        let key, name, time: String
+        let end, iqama, mark, markState: String?
+        let start: Double
+        var id: String { key }
+    }
+    /// سطر «صلوات اليوم 3/5»: marks رموز الصلوات الخمس بترتيبها
+    struct Log: Decodable { let label, text, marks: String; let done: Int }
     struct Day: Decodable { let offset: Int; let isToday: Bool; let title, hijri: String; let rows: [Row] }
     struct MonthRow: Decodable, Identifiable { let day: String; let times: [String]; let today: Bool; var id: String { day } }
     struct Month: Decodable { let title: String; let headers: [String]; let rows: [MonthRow] }
@@ -61,6 +69,11 @@ struct PrayerState: Decodable {
     let title, subtitle: String
     let next: Next
     let day: Day
+    /// اليوم المعروض (الأيام منذ 1970)
+    let dayEpoch: Int
+    let logTitle: String
+    /// null: اليوم المعروض ليس يوم الصلاة الآن
+    let log: Log?
     let sinceAdhan, endsNote, todayLabel, monthLabel, hideMonthLabel, prevDay, nextDay: String
     let month: Month
     let qibla: Qibla
@@ -109,6 +122,15 @@ final class PrayerModel: ObservableObject {
     func method(_ key: String) { session.method(key: key) }
     func hanafi(_ on: Bool) { session.hanafi(on: on) }
     func iqama(_ key: String, _ minutes: Int) { session.iqama(key: key, minutes: Int32(minutes)) }
+
+    /// علامة الصلاة في صفها: تُسجَّل في سجل الصلاة أو يُرفع تسجيلها
+    func toggleLog(_ key: String) {
+        guard let s = state, let mark = s.day.rows.first(where: { $0.key == key })?.mark else { return }
+        let rest = s.day.rows.filter { $0.key != key }.compactMap { $0.mark }
+        prayerLogHaptic(marked: mark == "0", dayFull: rest.allSatisfy { ["p", "j", "l", "e"].contains($0) })
+        let session = self.session, day = Int32(s.dayEpoch)
+        DispatchQueue.main.async { session.toggleLog(day: day, key: key) }
+    }
 }
 
 /// اتجاه الهاتف من البوصلة ما دامت البطاقة ظاهرة: الشمال الحقيقي (لا يصح trueHeading إلا مع تحديث الموقع، فيُطلب إن كان مأذوناً
@@ -279,9 +301,11 @@ struct PrayerView: View {
                 .frame(maxWidth: .infinity)
                 ArrowButton(symbol: "chevron.forward", label: s.nextDay, p: p) { forward = true; model.day(1) }
             }
+            // «صلوات اليوم 3/5»: يفتح سجل الصلاة
+            if let log = s.log { LogLine(log: log, title: s.logTitle, p: p) { model.open("prayerlog") } }
             // يوم جديد ينزلق من جهة السهم المضغوط (الجهتان تتبعان اتجاه اللغة)
             ZStack {
-                DayRows(s: s, p: p)
+                DayRows(s: s, p: p) { model.toggleLog($0) }
                     .id(s.day.offset)
                     .transition(.asymmetric(
                         insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
@@ -456,6 +480,7 @@ private struct NextHero: View {
 private struct DayRows: View {
     let s: PrayerState
     let p: HomePalette
+    let onCheck: (String) -> Void
     var body: some View {
         TimelineView(.periodic(from: wholeSecond(), by: 1)) { ctx in
             let now = ctx.date.timeIntervalSince1970
@@ -464,6 +489,8 @@ private struct DayRows: View {
                 guard s.day.isToday, let i = rows.lastIndex(where: { $0.key != "sunrise" && $0.start <= now }) else { return nil }
                 return (i + 1 < rows.count && now >= rows[i + 1].start) ? nil : rows[i].key
             }()
+            // الشروق بلا علامة: يبقى وقته بمحاذاة أوقات الصلوات
+            let checks = rows.contains { $0.mark != nil }
             VStack(spacing: 8) {
                 ForEach(rows) { r in
                     let isCur = r.key == current
@@ -471,7 +498,8 @@ private struct DayRows: View {
                     let isNext = s.day.isToday && r.key == s.next.key && s.next.today && s.next.at > now && !isCur
                     DayRow(r: r, p: p, current: isCur, next: isNext,
                            extraLabel: isCur ? s.sinceAdhan : nil,
-                           extra: isCur ? hms(now - r.start) : (isNext ? hms(s.next.at - now) : nil))
+                           extra: isCur ? hms(now - r.start) : (isNext ? hms(s.next.at - now) : nil),
+                           checks: checks, entered: r.start <= now, logTitle: s.logTitle) { onCheck(r.key) }
                 }
             }
         }
@@ -485,10 +513,44 @@ private struct DayRow: View {
     let next: Bool
     let extraLabel: String?
     let extra: String?
+    /// في الصفوف علامات سجل الصلاة، ودخل وقت هذه الصلاة
+    let checks, entered: Bool
+    let logTitle: String
+    let onCheck: () -> Void
+
     var body: some View {
+        HStack(spacing: 0) {
+            info
+            if let m = r.mark {
+                // مساحة لمس 44، تأخذ من هامش الصف وحده
+                Button(action: onCheck) {
+                    PrayerLogCheck(mark: m, size: 25, p: p, enabled: entered)
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(PressScale(scale: 0.86))
+                .disabled(!entered)
+                .accessibilityLabel(logTitle + ": " + r.name)
+                .accessibilityValue(r.markState ?? "")
+                .padding(.leading, 2)
+            }
+        }
+        .padding(.leading, 12).padding(.trailing, r.mark != nil ? 3 : (checks ? 49 : 12))
+        .padding(.vertical, r.mark != nil ? 5 : 10)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(current ? p.primaryContainer : p.background.opacity(0.6))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(next ? p.gold : Color.clear, lineWidth: 1.5)
+        )
+    }
+
+    /// اسم الصلاة ونهاية وقتها، ووقتها وما مضى عليه أو بقي أو الإقامة
+    private var info: some View {
         let fg = current ? p.onPrimaryContainer : p.onSurface
         let sunrise = r.key == "sunrise"
-        HStack(spacing: 12) {
+        return HStack(spacing: 12) {
             Image(systemName: prayerSymbol(r.key))
                 .font(.system(size: 16, weight: .regular))
                 .foregroundColor(current || next ? p.gold : p.onSurfaceVariant)
@@ -512,16 +574,48 @@ private struct DayRow: View {
                 }
             }
         }
-        .padding(.horizontal, 12).padding(.vertical, 10)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(current ? p.primaryContainer : p.background.opacity(0.6))
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(next ? p.gold : Color.clear, lineWidth: 1.5)
-        )
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// سطر رفيع: «صلوات اليوم 3/5» بخمس شرطات صغيرة، يفتح سجل الصلاة (PrayerLogLine في PrayerLogUi.kt)
+private struct LogLine: View {
+    let log: PrayerState.Log
+    let title: String
+    let p: HomePalette
+    let action: () -> Void
+
+    private func color(_ mark: Character) -> Color {
+        switch mark {
+        case "p": return p.primary
+        case "j": return p.gold
+        case "l": return p.primary.opacity(0.5)
+        default: return p.onSurfaceVariant.opacity(0.22)
+        }
+    }
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Text(log.label).font(sys(14, .semibold)).foregroundColor(p.onPrimaryContainer).lineLimit(1).minimumScaleFactor(0.8)
+                Spacer(minLength: 4)
+                HStack(spacing: 3) {
+                    ForEach(Array(log.marks.enumerated()), id: \.offset) { _, m in
+                        Capsule().fill(color(m)).frame(width: 13, height: 4)
+                    }
+                }
+                .animation(UIAccessibility.isReduceMotionEnabled ? nil : .easeOut(duration: 0.25), value: log.marks)
+                Text(verbatim: "\(log.done)/5").font(sys(14, .heavy)).monospacedDigit().foregroundColor(p.primary)
+                    .environment(\.layoutDirection, .leftToRight)
+                Image(systemName: "chevron.forward").font(.system(size: 12, weight: .semibold)).foregroundColor(p.onSurfaceVariant)
+            }
+            .padding(.horizontal, 14)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(p.primaryContainer.opacity(0.55)))
+        }
+        .buttonStyle(PressScale(scale: 0.98))
+        .accessibilityLabel(log.label + ": " + log.text)
+        .accessibilityHint(title)
     }
 }
 

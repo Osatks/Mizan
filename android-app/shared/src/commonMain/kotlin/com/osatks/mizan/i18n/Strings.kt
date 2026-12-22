@@ -63,7 +63,7 @@ interface Strings {
     val yearLabel: String
 
     // ---------- Home ----------
-    /** keys: zakat inheritance prayer qibla mosques hijri events tasbih adhkar fitr age fidya */
+    /** keys: zakat inheritance prayer prayerlog qibla mosques hijri events fasting tasbih adhkar kids fitr age fidya */
     val tools: Map<String, Named>
     /** extra search words per tool (same keys as [tools]), space separated */
     val toolKeywords: Map<String, String>
@@ -355,6 +355,41 @@ interface Strings {
     fun fastingRemindTitle(what: String): String // notification title: "Tomorrow: Monday · White Days"
     val fastingRemindBody: String                // notification text
     val fastingChannel: String                   // Android notification channel: "Fasting reminders"
+
+    // ---------- Prayer log ----------
+    val plogTitle: String                        // tool page title: "Prayer Log"
+    val plogSubtitle: String                     // the five daily prayers and make-ups
+    val plogHint: String                         // under the prayers: tap when prayed, touch and hold for more options
+    val plogOnTime: String                       // mark: prayed in its time
+    val plogJamaah: String                       // mark: prayed in congregation; also a count label
+    val plogLate: String                         // mark: prayed after its time had passed
+    val plogMissed: String                       // mark in the menu: missed (gentle, factual)
+    val plogToQada: String                       // shown under a prayer marked missed: it is on the make-up list
+    val plogExcused: String                      // mark: excused (for example during menses)
+    val plogClear: String                        // menu: remove the mark
+    val plogUnmarked: String                     // nothing logged for this prayer yet (screen reader)
+    val plogNotYet: String                       // this prayer's time has not begun (screen reader)
+    val plogOptions: String                      // button that opens the marks menu (screen reader)
+    val plogToday: String                        // "Today's prayers" (followed by 3/5)
+    fun plogOf(done: Int): String                // "3 of 5"
+    val plogDayFull: String                      // all five prayers of the day are done
+    val plogDayExcused: String                   // a day marked excused
+    val plogExcuseDay: String                    // discreet button: mark this day excused
+    val plogExcuseUndo: String                   // discreet button: remove the excuse from this day
+    val plogExcuseDesc: String                   // what an excused day means in the app: not counted, does not break the run of full days
+    val plogProgress: String                     // section title: "Progress"
+    val plogWeek: String                         // segment: "Last 7 days" (the other one is monthLabel)
+    val plogPartial: String                      // legend: some of the day's prayers
+    val plogRate: String                         // label under the percentage of prayers done
+    val plogStreak: String                       // label under a number: full days in a row
+    val plogEmptyTitle: String                   // empty log: "Start with one prayer"
+    val plogEmptyBody: String                    // empty log: how to begin, and that the log is private
+    val plogProgressEmpty: String                // progress section before anything is logged
+    val plogQadaTitle: String                    // section title: make-up prayers (qada)
+    val plogQadaLeft: String                     // big number label: prayers left to make up
+    val plogQadaAuto: String                     // a prayer marked missed is added here automatically
+    val plogQadaDone: String                     // small button: "I made one up"
+    fun plogQadaPlan(days: String): String       // one of each prayer a day finishes in this many days; days is formatted (daysCount), so end with it after a colon
 
     // ---------- Hijri converter ----------
     val hijriTitle: String

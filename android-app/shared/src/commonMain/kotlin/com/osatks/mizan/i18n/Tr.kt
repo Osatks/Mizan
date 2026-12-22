@@ -68,6 +68,7 @@ object Tr : Strings {
         "fidya" to Named("Fidye ve Kefaret", "Tutulamayan oruçlar ve bozulan yeminler"),
         "mosques" to Named("Yakındaki Camiler", "En yakın camiler ve yol tarifi"),
         "fasting" to Named("Oruç Takibi", "Ramazan, kaza ve nafile oruçlar"),
+        "prayerlog" to Named("Namaz Takibi", "Beş vakit namaz ve kaza"),
         "kids" to Named("Çocuk Köşesi", "Kısa sureler, Allah’ın isimleri, dualar ve yıldızlar"),
     )
     override val toolKeywords = mapOf(
@@ -84,6 +85,7 @@ object Tr : Strings {
         "fidya" to "fidye kefaret keffaret yemin oruç oruc doyurma",
         "mosques" to "cami camii camiler mescit mescid yakın yakin harita yol tarifi",
         "fasting" to "oruç savm ramazan kaza nafile sünnet sahur iftar arefe aşure tasua şevval eyyamı biyz beyaz günler pazartesi perşembe",
+        "prayerlog" to "namaz takip takibi çetele kayıt kaza kılınmadı cemaat mazeret hayız üst üste beş vakit",
         "kids" to "çocuk cocuk çocuklar ezber hafızlık amme cüzü kısa sureler esmaül hüsna allahın isimleri dualar yıldız öğren",
     )
     override val toolsTitle = "Araçlar"
@@ -454,6 +456,41 @@ object Tr : Strings {
     override fun fastingRemindTitle(what: String) = "Yarın: ${what}"
     override val fastingRemindBody = "Yarınki nafile oruç için hatırlatma"
     override val fastingChannel = "Oruç hatırlatmaları"
+
+    // ---------- Prayer log ----------
+    override val plogTitle = "Namaz Takibi"
+    override val plogSubtitle = "Beş vakit namaz ve kaza"
+    override val plogHint = "Kıldığınız namaza dokunun; diğer seçenekler için basılı tutun"
+    override val plogOnTime = "Vaktinde"
+    override val plogJamaah = "Cemaatle"
+    override val plogLate = "Vaktinden sonra"
+    override val plogMissed = "Kılınmadı"
+    override val plogToQada = "Kaza listesinde"
+    override val plogExcused = "Mazeretli"
+    override val plogClear = "İşareti kaldır"
+    override val plogUnmarked = "İşaretlenmedi"
+    override val plogNotYet = "Vakti henüz girmedi"
+    override val plogOptions = "İşaretleme seçenekleri"
+    override val plogToday = "Bugünün namazları"
+    override fun plogOf(done: Int) = "5 vakitten ${done}"
+    override val plogDayFull = "Tam gün"
+    override val plogDayExcused = "Mazeretli gün"
+    override val plogExcuseDay = "Bu günü mazeretli işaretle"
+    override val plogExcuseUndo = "Mazereti kaldır"
+    override val plogExcuseDesc = "Örneğin hayız veya nifas hâlinde: o günün namazları sayılmaz, art arda tam günler kesilmez."
+    override val plogProgress = "İlerleme"
+    override val plogWeek = "Son 7 gün"
+    override val plogPartial = "Bazı namazlar"
+    override val plogRate = "Kılınan"
+    override val plogStreak = "Art arda tam gün"
+    override val plogEmptyTitle = "Bir namazla başlayın"
+    override val plogEmptyBody = "Bugün kıldığınız bir namaza dokunun. Bu kayıt yalnızca sizindir; cihazınızda ve yedeğinizde saklanır."
+    override val plogProgressEmpty = "İlk namazı işaretledikten sonra günleriniz burada görünür."
+    override val plogQadaTitle = "Kaza namazları"
+    override val plogQadaLeft = "Kaza edilecek namaz"
+    override val plogQadaAuto = "“Kılınmadı” olarak işaretlenen namaz buraya kendiliğinden eklenir."
+    override val plogQadaDone = "Birini kaza ettim"
+    override fun plogQadaPlan(days: String) = "Her gün her vakitten bir kaza ile: ${days}"
 
     // ---------- Hijri converter ----------
     override val hijriTitle = "Hicri Tarih"

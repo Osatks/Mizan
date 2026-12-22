@@ -46,6 +46,7 @@ import androidx.compose.material.icons.filled.Cake
 import androidx.compose.material.icons.filled.ChildCare
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.EventAvailable
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Mosque
 import androidx.compose.material.icons.filled.Eco
@@ -110,7 +111,7 @@ import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 
 /** ترتيب الأدوات وأيقوناتها (تشترك فيها الرئيسية والبحث ورؤوس الصفحات) */
-val TOOL_ORDER = listOf("zakat", "inheritance", "prayer", "qibla", "mosques", "adhkar", "hijri", "events", "fasting", "tasbih", "kids", "fitr", "age", "fidya")
+val TOOL_ORDER = listOf("zakat", "inheritance", "prayer", "prayerlog", "qibla", "mosques", "adhkar", "hijri", "events", "fasting", "tasbih", "kids", "fitr", "age", "fidya")
 val TOOL_ICONS: Map<String, ImageVector> = mapOf(
     "zakat" to Icons.Filled.AccountBalanceWallet,
     "inheritance" to Icons.Filled.Groups,
@@ -125,6 +126,7 @@ val TOOL_ICONS: Map<String, ImageVector> = mapOf(
     "age" to Icons.Filled.Cake,
     "fidya" to Icons.Filled.VolunteerActivism,
     "fasting" to Icons.Filled.NightsStay,
+    "prayerlog" to Icons.Filled.EventAvailable,
     "kids" to Icons.Filled.ChildCare,
 )
 

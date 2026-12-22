@@ -45,7 +45,7 @@ class GuideTourTest {
         val ios = GuideTour.features(true).map { it.key }
         assertTrue("shortcuts" in android && "shortcuts" !in ios)
         assertTrue("spotlight" in ios && "spotlight" !in android)
-        assertEquals(setOf("endAlerts", "mosques", "fasting", "goPage", "kids", "backup", "spotlight"), GuideTour.newest(true).map { it.key }.toSet())
+        assertEquals(setOf("prayerlog", "endAlerts", "mosques", "fasting", "goPage", "kids", "backup", "spotlight"), GuideTour.newest(true).map { it.key }.toSet())
     }
 
     /** لكل ميزة عنوان ووصف بكل لغة، ونص iOS لا يذكر النظام الآخر */

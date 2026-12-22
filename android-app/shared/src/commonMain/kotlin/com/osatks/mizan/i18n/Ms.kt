@@ -68,6 +68,7 @@ object Ms : Strings {
         "fidya" to Named("Fidyah & Kafarah", "Puasa yang ditinggalkan dan sumpah yang dilanggar"),
         "mosques" to Named("Masjid Berhampiran", "Masjid terdekat berserta arah"),
         "fasting" to Named("Penjejak Puasa", "Ramadan, qada dan puasa sunat"),
+        "prayerlog" to Named("Catatan Solat", "Solat lima waktu dan qada"),
         "kids" to Named("Sudut Kanak-kanak", "Surah pendek, Asmaul Husna, doa dan carta bintang"),
     )
     override val toolKeywords = mapOf(
@@ -84,6 +85,7 @@ object Ms : Strings {
         "fidya" to "fidyah fidya kafarah kaffarah sumpah puasa qada denda beri makan",
         "mosques" to "masjid surau musolla dekat berhampiran terdekat peta arah laluan",
         "fasting" to "puasa saum ramadan qada ganti sunat sunnah sahur berbuka iftar arafah asyura tasua syawal hari putih isnin khamis",
+        "prayerlog" to "catatan solat jejak rekod qada ganti terlepas berjemaah uzur haid berturut-turut sembahyang",
         "kids" to "kanak-kanak anak hafazan menghafal juz amma surah pendek asmaul husna nama allah doa bintang belajar",
     )
     override val toolsTitle = "Alatan"
@@ -454,6 +456,41 @@ object Ms : Strings {
     override fun fastingRemindTitle(what: String) = "Esok: ${what}"
     override val fastingRemindBody = "Peringatan puasa sunat esok"
     override val fastingChannel = "Peringatan puasa"
+
+    // ---------- Prayer log ----------
+    override val plogTitle = "Catatan Solat"
+    override val plogSubtitle = "Solat lima waktu dan qada"
+    override val plogHint = "Ketik solat selepas anda menunaikannya; tekan lama untuk pilihan lain"
+    override val plogOnTime = "Dalam waktunya"
+    override val plogJamaah = "Berjemaah"
+    override val plogLate = "Selepas waktunya"
+    override val plogMissed = "Terlepas"
+    override val plogToQada = "Dalam senarai qada"
+    override val plogExcused = "Uzur"
+    override val plogClear = "Buang tanda"
+    override val plogUnmarked = "Belum dicatat"
+    override val plogNotYet = "Belum masuk waktunya"
+    override val plogOptions = "Pilihan catatan"
+    override val plogToday = "Solat hari ini"
+    override fun plogOf(done: Int) = "${done} daripada 5"
+    override val plogDayFull = "Hari lengkap"
+    override val plogDayExcused = "Hari uzur"
+    override val plogExcuseDay = "Tandakan sebagai hari uzur"
+    override val plogExcuseUndo = "Batalkan uzur"
+    override val plogExcuseDesc = "Contohnya ketika haid atau nifas: solat hari itu tidak dikira dan rangkaian hari lengkap tetap bersambung."
+    override val plogProgress = "Kemajuan"
+    override val plogWeek = "7 hari lepas"
+    override val plogPartial = "Sebahagian solat"
+    override val plogRate = "Ditunaikan"
+    override val plogStreak = "Hari lengkap berturut-turut"
+    override val plogEmptyTitle = "Mulakan dengan satu solat"
+    override val plogEmptyBody = "Ketik mana-mana solat yang telah anda tunaikan hari ini. Catatan ini milik anda sahaja, disimpan pada peranti dan dalam sandaran anda."
+    override val plogProgressEmpty = "Hari-hari anda dipaparkan di sini selepas solat pertama dicatat."
+    override val plogQadaTitle = "Qada solat"
+    override val plogQadaLeft = "Solat yang perlu diqada"
+    override val plogQadaAuto = "Solat yang ditanda “Terlepas” ditambah di sini secara automatik."
+    override val plogQadaDone = "Satu telah diqada"
+    override fun plogQadaPlan(days: String) = "Dengan satu qada bagi setiap solat sehari: ${days}"
 
     // ---------- Hijri converter ----------
     override val hijriTitle = "Tarikh Hijrah"

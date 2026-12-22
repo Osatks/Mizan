@@ -94,6 +94,7 @@ private func guideFeatureSymbol(_ key: String) -> String {
     case "qibla": return "safari.fill"
     case "mosques": return "mappin.and.ellipse"
     case "fasting": return "moon.stars.fill"
+    case "prayerlog": return "checkmark.circle.fill"
     case "mushaf": return "book.fill"
     case "goPage": return "doc.text.magnifyingglass"
     case "tafsirs": return "books.vertical.fill"

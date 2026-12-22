@@ -67,6 +67,7 @@ object De : Strings {
         "fidya" to Named("Fidya & Kaffara", "Versäumtes Fasten und gebrochene Schwüre"),
         "mosques" to Named("Moscheen in der Nähe", "Die nächsten Moscheen mit Route"),
         "fasting" to Named("Fasten-Tracker", "Ramadan, Nachholtage und freiwilliges Fasten"),
+        "prayerlog" to Named("Gebetstagebuch", "Deine fünf Gebete und das Nachholen"),
         "kids" to Named("Kinderecke", "Kurze Suren, Allahs Namen, Bittgebete und Sternetafel"),
     )
     override val toolKeywords = mapOf(
@@ -83,6 +84,7 @@ object De : Strings {
         "fidya" to "fidyah kaffara kaffarah sühne schwur eid fasten speisung",
         "mosques" to "moschee moscheen masjid moscheegemeinde nähe naehe karte route weg",
         "fasting" to "fasten sawm siyam ramadan nachholen qada sunna freiwillig suhur iftar arafa aschura schawwal weiße tage montag donnerstag",
+        "prayerlog" to "gebetstagebuch gebet tagebuch protokoll eintragen verfolgen nachholen qada verpasst gemeinschaft dschamaa salah namaz serie",
         "kids" to "kinder kind auswendig lernen hifz juz amma kurze suren namen allahs asma husna bittgebete duas sterne",
     )
     override val toolsTitle = "Tools"
@@ -453,6 +455,41 @@ object De : Strings {
     override fun fastingRemindTitle(what: String) = "Morgen: ${what}"
     override val fastingRemindBody = "Erinnerung an das freiwillige Fasten morgen"
     override val fastingChannel = "Fasten-Erinnerungen"
+
+    // ---------- Prayer log ----------
+    override val plogTitle = "Gebetstagebuch"
+    override val plogSubtitle = "Deine fünf Gebete und das Nachholen"
+    override val plogHint = "Tippe ein Gebet an, wenn du es verrichtet hast; halte es gedrückt für weitere Optionen"
+    override val plogOnTime = "Rechtzeitig"
+    override val plogJamaah = "In Gemeinschaft"
+    override val plogLate = "Nach seiner Zeit"
+    override val plogMissed = "Verpasst"
+    override val plogToQada = "Zum Nachholen vorgemerkt"
+    override val plogExcused = "Entschuldigt"
+    override val plogClear = "Eintrag entfernen"
+    override val plogUnmarked = "Nicht eingetragen"
+    override val plogNotYet = "Seine Zeit hat noch nicht begonnen"
+    override val plogOptions = "Weitere Optionen"
+    override val plogToday = "Gebete heute"
+    override fun plogOf(done: Int) = "${done} von 5"
+    override val plogDayFull = "Vollständiger Tag"
+    override val plogDayExcused = "Entschuldigter Tag"
+    override val plogExcuseDay = "Tag als entschuldigt markieren"
+    override val plogExcuseUndo = "Entschuldigung aufheben"
+    override val plogExcuseDesc = "Zum Beispiel während der Menstruation oder des Wochenflusses: Die Gebete des Tages werden nicht gezählt, und die Reihe vollständiger Tage läuft weiter."
+    override val plogProgress = "Verlauf"
+    override val plogWeek = "Letzte 7 Tage"
+    override val plogPartial = "Einige Gebete"
+    override val plogRate = "Verrichtet"
+    override val plogStreak = "Vollständige Tage in Folge"
+    override val plogEmptyTitle = "Beginne mit einem Gebet"
+    override val plogEmptyBody = "Tippe ein Gebet an, das du heute verrichtet hast. Das Tagebuch gehört nur dir; es liegt auf deinem Gerät und in deiner Sicherung."
+    override val plogProgressEmpty = "Nach dem ersten eingetragenen Gebet erscheinen hier deine Tage."
+    override val plogQadaTitle = "Gebete nachholen (Qada)"
+    override val plogQadaLeft = "Gebete zum Nachholen"
+    override val plogQadaAuto = "Ein als „Verpasst“ markiertes Gebet kommt automatisch hierher."
+    override val plogQadaDone = "Eines nachgeholt"
+    override fun plogQadaPlan(days: String) = "Bei einem Nachholgebet je Gebet am Tag: ${days}"
 
     // ---------- Hijri converter ----------
     override val hijriTitle = "Hidschra-Datum"

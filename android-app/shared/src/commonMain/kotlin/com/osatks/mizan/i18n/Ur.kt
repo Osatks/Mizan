@@ -68,6 +68,7 @@ object Ur : Strings {
         "fidya" to Named("فدیہ و کفارہ", "چھوٹے روزے اور ٹوٹی قسمیں"),
         "mosques" to Named("قریبی مساجد", "سب سے قریبی مساجد، راستے کے ساتھ"),
         "fasting" to Named("روزوں کا حساب", "رمضان، قضا اور نفلی روزے"),
+        "prayerlog" to Named("نمازوں کا حساب", "پانچ نمازیں اور قضا"),
         "kids" to Named("بچوں کا گوشہ", "چھوٹی سورتیں، اللہ کے نام، دعائیں اور ستاروں کا چارٹ"),
     )
     override val toolKeywords = mapOf(
@@ -84,6 +85,7 @@ object Ur : Strings {
         "fidya" to "فدیہ کفارہ قسم روزہ روزے کھانا مسکین fidya kaffara",
         "mosques" to "مسجد مساجد جامع مسجد قریب نقشہ راستہ جماعت masjid mosque",
         "fasting" to "روزہ روزے صوم رمضان قضا نفل سنت سحری افطار عرفہ عاشورہ تاسوعا شوال ایام بیض پیر جمعرات",
+        "prayerlog" to "نماز نمازیں حساب ریکارڈ قضا چھوٹی ہوئی جماعت عذر لگاتار فجر ظہر عصر مغرب عشاء prayer log",
         "kids" to "بچے بچہ بچوں حفظ پارہ عم چھوٹی سورتیں اسماء الحسنیٰ اللہ کے نام دعائیں ستارے سیکھنا kids",
     )
     override val toolsTitle = "ٹولز"
@@ -454,6 +456,41 @@ object Ur : Strings {
     override fun fastingRemindTitle(what: String) = "کل: ${what}"
     override val fastingRemindBody = "کل کے نفلی روزے کی یاد دہانی"
     override val fastingChannel = "روزے کی یاد دہانیاں"
+
+    // ---------- Prayer log ----------
+    override val plogTitle = "نمازوں کا حساب"
+    override val plogSubtitle = "پانچ نمازیں اور قضا"
+    override val plogHint = "نماز پڑھنے کے بعد اس پر ٹیپ کریں؛ مزید اختیارات کے لیے دبا کر رکھیں"
+    override val plogOnTime = "وقت پر"
+    override val plogJamaah = "جماعت سے"
+    override val plogLate = "وقت کے بعد"
+    override val plogMissed = "چھوٹ گئی"
+    override val plogToQada = "قضا کی فہرست میں"
+    override val plogExcused = "عذر"
+    override val plogClear = "نشان ہٹائیں"
+    override val plogUnmarked = "نشان نہیں"
+    override val plogNotYet = "ابھی اس کا وقت نہیں ہوا"
+    override val plogOptions = "نشان کے اختیارات"
+    override val plogToday = "آج کی نمازیں"
+    override fun plogOf(done: Int) = "5 میں سے ${done}"
+    override val plogDayFull = "مکمل دن"
+    override val plogDayExcused = "عذر کا دن"
+    override val plogExcuseDay = "اس دن کو عذر کا دن شمار کریں"
+    override val plogExcuseUndo = "عذر ہٹائیں"
+    override val plogExcuseDesc = "مثلاً حیض یا نفاس میں: اس دن کی نمازیں شمار نہیں ہوتیں اور لگاتار مکمل دنوں کا سلسلہ جاری رہتا ہے۔"
+    override val plogProgress = "پیش رفت"
+    override val plogWeek = "پچھلے 7 دن"
+    override val plogPartial = "کچھ نمازیں"
+    override val plogRate = "ادا کی گئیں"
+    override val plogStreak = "لگاتار مکمل دن"
+    override val plogEmptyTitle = "ایک نماز سے آغاز کریں"
+    override val plogEmptyBody = "آج پڑھی ہوئی کسی بھی نماز پر ٹیپ کریں۔ یہ حساب صرف آپ کا ہے؛ آپ کے آلے پر اور آپ کے بیک اپ میں محفوظ رہتا ہے۔"
+    override val plogProgressEmpty = "پہلی نماز درج کرنے کے بعد آپ کے دن یہاں نظر آئیں گے۔"
+    override val plogQadaTitle = "قضا نمازیں"
+    override val plogQadaLeft = "باقی قضا نمازیں"
+    override val plogQadaAuto = "«چھوٹ گئی» کے نشان والی نماز یہاں خود بخود شامل ہو جاتی ہے۔"
+    override val plogQadaDone = "ایک قضا پڑھ لی"
+    override fun plogQadaPlan(days: String) = "روزانہ ہر نماز کی ایک قضا پڑھنے سے: ${days}"
 
     // ---------- ہجری تاریخ ----------
     override val hijriTitle = "ہجری تاریخ"

@@ -19,6 +19,7 @@ import com.osatks.mizan.ui.screens.KidsScreen
 import com.osatks.mizan.ui.screens.LicensesScreen
 import com.osatks.mizan.ui.screens.MosquesScreen
 import com.osatks.mizan.ui.screens.GuideScreen
+import com.osatks.mizan.ui.screens.PrayerLogScreen
 import com.osatks.mizan.ui.screens.PrayerScreen
 import com.osatks.mizan.ui.screens.QiblaScreen
 import com.osatks.mizan.ui.screens.SearchScreen
@@ -55,6 +56,7 @@ internal actual fun PlatformRoute(route: String, app: AppNav, open: (String) -> 
         "events" -> EventsScreen(back)
         "fidya" -> FidyaScreen(back)
         "fasting" -> FastingScreen(back)
+        "prayerlog" -> PrayerLogScreen(back)
         "kids" -> KidsScreen(back)
         "search" -> SearchScreen(back) { r -> app.searchResult(r) }
     }
