@@ -3,6 +3,12 @@ name: Google Play listing images
 # يرفع صور الهاتف في المتجر من google-play/screenshots/<لغة>/phone (google-play/upload_listing_images.py)
 on:
   workflow_dispatch:
+    inputs:
+      task:
+        description: "screenshots: phone screenshots; status: read-only report of tracks and releases"
+        type: choice
+        options: [screenshots, status]
+        default: screenshots
 
 permissions:
   contents: read
@@ -16,7 +22,14 @@ jobs:
         with:
           sparse-checkout: google-play
       - run: pip install google-auth requests
+      # للقراءة فقط: إصدارات كل مسار وحالتها كما يراها المتجر (google-play/play_status.py)
+      - name: Status
+        if: inputs.task == 'status'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: python3 google-play/play_status.py com.mizan.almuslim
       - name: Upload screenshots
+        if: inputs.task == 'screenshots'
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
         run: python3 google-play/upload_listing_images.py com.mizan.almuslim google-play/screenshots
