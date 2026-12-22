@@ -276,7 +276,7 @@ internal fun NativePrayerView(
                 "next" to linkedMapOf(
                     "key" to next.key, "label" to s.nextPrayerLabel(s.prayer(next.key)),
                     "at" to nextEpoch,
-                    "atText" to s.atTime(s.time(next.at.hour + next.at.minute / 60.0)),
+                    "atText" to s.atTime(s.time(next.hours)),
                     "today" to (next.at.date == today),
                 ),
                 "day" to linkedMapOf(

@@ -21,7 +21,7 @@ adb shell settings put secure immersive_mode_confirmations confirmed || true
 # النشاط باسمه الكامل: معرّف التطبيق com.mizan.almuslim و MainActivity في الحزمة com.osatks.mizan
 shot() {
   # المسار بين علامتي اقتباس: صدفة الجهاز تقطع النص عند "&"
-  adb shell am start -W -S -n $PKG/com.osatks.mizan.MainActivity --es route "'$1'" --es lang "${3:-ar}" --es accent "${4:-emerald}" --es tone "${5:-}" --ez demo true > /dev/null
+  adb shell am start -W -S -n $PKG/com.osatks.mizan.MainActivity --es route "'$1'" --es lang "${3:-ar}" --es accent "${4:-emerald}" ${5:+--es tone "$5"} --ez demo true > /dev/null
   sleep "${WAIT:-8}"
   adb exec-out screencap -p > "$OUT/$2.png"
   # نصوص الشاشة من شجرة الوصول: تبيّن أي شاشة ظهرت فعلاً

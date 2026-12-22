@@ -309,7 +309,7 @@ private fun PrayerNextHero(next: NextPrayer) {
                 androidx.compose.runtime.CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     RollingText(PrayerUtil.hms(next.remaining), TextStyle(fontSize = 34.sp, fontWeight = FontWeight.Black, lineHeight = 40.sp), Color.White)
                 }
-                Text(s.atTime(s.time(next.at.hour + next.at.minute / 60.0)), color = Color.White.copy(alpha = .8f), fontSize = 13.sp)
+                Text(s.atTime(s.time(next.hours)), color = Color.White.copy(alpha = .8f), fontSize = 13.sp)
             }
         }
     }

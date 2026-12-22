@@ -6,7 +6,10 @@ import kotlinx.datetime.LocalDateTime
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 
-data class NextPrayer(val key: String, val at: LocalDateTime, val remaining: Duration)
+data class NextPrayer(val key: String, val at: LocalDateTime, val remaining: Duration) {
+    /** الوقت بالساعات ومعه الثواني، فيُقرَّب كما في جدول المواقيت نفسه (بلا الثواني كان ينقص عنه دقيقة أحياناً) */
+    val hours: Double get() = at.hour + at.minute / 60.0 + at.second / 3600.0
+}
 
 object PrayerUtil {
     /** الوقت الآن في منطقة الموقع المختار */
