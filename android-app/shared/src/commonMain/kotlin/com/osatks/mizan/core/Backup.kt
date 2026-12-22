@@ -83,9 +83,10 @@ object Backup {
 
     /**
      * بادئات لا تُنسخ: rv_ عدّاد طلب التقييم، icloud_ حال المزامنة في هذا الجهاز، calendar. معرّف تقويم الجهاز
-     * (يكتبه Swift)، وأعراف للميزات الجديدة: cache_ و device_ و notif_ و widget_ لما يخص الجهاز أو يتغير وحده.
+     * (يكتبه Swift)، وأعراف للميزات الجديدة: cache_ و device_ و notif_ و widget_ لما يخص الجهاز أو يتغير وحده،
+     * و guide_ ما جُرِّب من «دليل التطبيق» (تلميح واجهة كـ ayah_hint).
      */
-    val EXCLUDED_PREFIXES: List<String> = listOf("rv_", "icloud_", "calendar.", "cache_", "device_", "notif_", "widget_")
+    val EXCLUDED_PREFIXES: List<String> = listOf("rv_", "icloud_", "calendar.", "cache_", "device_", "notif_", "widget_", "guide_")
 
     /** هل يدخل المفتاح في النسخة؟ */
     fun included(key: String): Boolean =
@@ -207,6 +208,10 @@ object Backup {
         QuranPrefs.reload()
         QuranProgress.reload()
         Tasbih.reload()
+        // الصيام وسجل الصلاة وركن الأطفال: حالاتها في الذاكرة تُقرأ من المستعاد
+        Fasting.reload()
+        PrayerLog.reload()
+        Kids.reload()
         LiveCountdown.forget()
         LiveTasbih.forget()
         // أندرويد 13+: اللغة إلى «لغات التطبيقات» في النظام، وإلا أعادها النظام عند العودة إلى التطبيق

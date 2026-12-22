@@ -498,6 +498,15 @@ interface Strings {
     val newKhatma: String               // "Start a new khatma"
     fun khatmasCompleted(n: Int): String // "Completed khatmas: 2"
     val continuePortion: String         // "Continue my portion"
+    val pagesTab: String                // Quran index tab next to Surahs and Juz: "Pages" (choose a page of the Madinah Mushaf)
+    val goToPage: String                // reader top-bar button and page-picker title: "Go to page"
+    val openPage: String                // page picker button in the Quran index: "Open page"
+    val goButton: String                // page picker button in the reader: "Go"
+    val lastReadChip: String            // page picker chip to the page read last: "Last read"
+    val prevPage: String                // page picker − button (screen reader): "Previous page"
+    val nextPage: String                // page picker + button (screen reader): "Next page"
+    val typePageHint: String            // tapping the big page number lets you type it: "Type a page number"
+    fun pageSpan(from: Int, to: Int): String  // juz grid in the page picker: "Pages 1–21"
     val ayahOfDay: String               // "Ayah of the day" (home-screen widget)
     val focusMode: String               // "Focus mode" (Quran reading without the header)
     val exitFocus: String               // "Exit focus mode"
@@ -654,7 +663,47 @@ interface Strings {
     val locationNeeded: String          // banner on Home/Prayer while no location has been chosen
     val appGuide: String                // settings row
     val appGuideSub: String             // settings row subtitle
-    val onboarding: List<Pair<String, String>>  // 5 pages (title, body): welcome, prayer&qibla, Quran, calculators with evidence, search
+    // ---------- App guide: the feature tour opened from Settings ----------
+    fun guideProgress(done: Int, total: Int): String // progress line in the app guide: "Tried 3 of 19" (features opened from the guide, of all of them)
+    val guideTry: String               // card button that opens the feature from the app guide: "Try it"
+    val guideTried: String             // state of a card already opened from the guide, read by screen readers: "Tried"
+    val guideNew: String               // small badge on the newest features: "New"
+    val guideWhatsNew: String          // card at the top of the guide listing the newest features: "What's new in Mizan"
+    val guideSecWorship: String        // guide section: "Worship"
+    val guideSecQuran: String          // guide section: "Quran"
+    val guideSecTools: String          // guide section: "Adhkar & tools"
+    val guideSecMore: String           // guide section: "More"
+    val guideGotIt: String             // closes a how-to sheet in the guide: "Got it"
+    val guideEndDesc: String           // guide card under endAlertTitle: a gentle reminder minutes before a prayer's time runs out
+    val guideMushafTitle: String       // guide card: "Madinah Mushaf"
+    val guideMushafDesc: String        // the printed Mushaf pages, with page colours and a 3D view
+    val guidePageDesc: String          // guide card under goToPage: pick a page in the Pages tab and watch the Mushaf turn to it
+    val guideTafsirDesc: String        // guide card under tafsirLibrary: tafsirs and translations in many languages, downloaded once, offline
+    val guideKhatmaTitle: String       // guide card: "Khatma & daily wird"
+    val guideKhatmaDesc: String        // a khatma plan splits the Quran into a daily portion and tracks the streak
+    val guideMemorizeTitle: String     // guide card: "Memorization mode"
+    val guideMemorizeDesc: String      // ayahs are hidden to recite from memory; tap one to check it
+    val guideHadithTitle: String       // guide card: "Hadith of the day"
+    val guideHadithDesc: String        // an authentic hadith every day with its explanation and lessons
+    val guideCalcTitle: String         // guide card: "Zakat, inheritance & calculators"
+    val guideCalcDesc: String          // zakat of every kind, inheritance, fidya and expiation, each ruling with its evidence
+    val guideWidgetsTitle: String      // Android guide card: "Home Screen widgets"
+    val guideWidgetsDesc: String       // Android: the next prayer, today's times, adhkar and the ayah of the day on the Home Screen
+    val guideWidgetsIosTitle: String   // iPhone guide card: "Widgets, Lock Screen & Watch"
+    val guideWidgetsIosDesc: String    // iPhone: Home and Lock Screen widgets, the countdown in Live Activities, and Mizan on Apple Watch
+    val guideSpotlightTitle: String    // iPhone guide card: "Search from iPhone Search"
+    val guideSpotlightDesc: String     // iPhone: type a surah or ayah in iPhone Search and open it in Mizan
+    val guideShortcutsTitle: String    // Android guide card: "App icon shortcuts"
+    val guideShortcutsDesc: String     // Android: touch and hold the Mizan icon for the qibla, tasbih or continue reading
+    val guideBackupDesc: String        // Android only: save a backup file; Mizan also backs up to the Google account automatically
+    val guideBackupIosDesc: String     // iPhone: save a backup file and sync across devices with iCloud
+    val guideShareTitle: String        // guide card: "Share an ayah as a story"
+    val guideShareDesc: String         // an elegant story-sized image of any ayah, with the meaning in your language
+    val guideWidgetSteps: List<String> // Android how-to sheet: 3 steps to add a Home Screen widget
+    val guideWidgetIosSteps: List<String> // iPhone how-to sheet: 3 steps to add Home Screen and Lock Screen widgets
+    val guideSpotlightSteps: List<String> // iPhone how-to sheet: 3 steps to find a surah from iPhone Search
+    val guideShortcutSteps: List<String> // Android how-to sheet: 3 steps to use the app icon shortcuts
+    val guideShareSteps: List<String>  // how-to sheet: 3 steps to share an ayah as a story image
     /** About: where the Quran text, tafsir, translations and font come from. Keep the two URLs exactly. */
     val quranSources: String
 

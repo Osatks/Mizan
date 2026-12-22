@@ -12,19 +12,16 @@ import com.osatks.mizan.ui.quran.SurahScreen
  * في iOS التنقل من UIKit نفسه (UITabBarController و UINavigationController، MizanNavigation.swift و IosNav.kt):
  * كل صفحة متحكم خاص بها يعرض [PageContent] لمسارها.
  */
-/** نسخة دليل التطبيق: تُرفع حين تضاف صفحات جديدة فيراها من حدّث التطبيق مرة واحدة */
+/** نسخة دليل التطبيق: تُحفظ في guideSeen حين ينتهي الترحيب (يبقى المفتاح لمن يقرؤه، ولا تُعرض جولة بعد التحديث) */
 internal const val GUIDE_VERSION = 2
-/** صفحات الجولة الأساسية (Strings.onboarding) قبل صفحات الدليل الجديدة */
-internal const val BASE_GUIDE_PAGES = 5
 
-/** جولة أول تشغيل (من أولها)، أو صفحات الدليل الجديدة بعد التحديث (من [BASE_GUIDE_PAGES])؛ null إن رآها المستخدم */
-internal fun pendingGuide(): Int? = when {
-    !AppSettings.getBool("onboarded", false) -> 0
-    AppSettings.getInt("guideSeen", 0) < GUIDE_VERSION -> BASE_GUIDE_PAGES
-    else -> null
-}
+/**
+ * الترحيب التفاعلي في أول تشغيل فقط (Welcome / IosWelcome). بعد التحديث لا يُعرض شيء: الميزات الجديدة عليها شارة «جديد»
+ * في «دليل التطبيق» من الإعدادات (GuideTour).
+ */
+internal fun welcomePending(): Boolean = !AppSettings.getBool("onboarded", false)
 
-/** انتهت الجولة: لا تظهر مرة أخرى حتى تُرفع [GUIDE_VERSION] */
+/** انتهى الترحيب: لا يظهر مرة أخرى */
 internal fun guideDone() {
     AppSettings.putBool("onboarded", true)
     AppSettings.putInt("guideSeen", GUIDE_VERSION)

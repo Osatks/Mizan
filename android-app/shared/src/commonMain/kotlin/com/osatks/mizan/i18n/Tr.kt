@@ -100,7 +100,7 @@ object Tr : Strings {
     override val searchSettingsGroup = "Ayarlar"
     override val searchEmpty = "Araç, şehir, zikir, dinî gün ve ayar arayın"
     override val setAsMyCity = "Namaz vakitleri için kullan"
-    override fun searchNoResults(q: String) = "“$q” için sonuç yok"
+    override fun searchNoResults(q: String) = "“${q}” için sonuç yok"
 
     // ---------- Prayer ----------
     override val prayers = mapOf(
@@ -250,8 +250,8 @@ object Tr : Strings {
     override val qiblaTitle = "Kıble Yönü"
     override val noCompass = "Cihazınızda pusula yok. Aşağıdaki açıya göre elle yönlendirin."
     override val facingQibla = "✓ Kıbleye dönüksünüz"
-    override fun turnRight(deg: Int) = "Telefonu $deg° sağa çevirin"
-    override fun turnLeft(deg: Int) = "Telefonu $deg° sola çevirin"
+    override fun turnRight(deg: Int) = "Telefonu ${deg}° sağa çevirin"
+    override fun turnLeft(deg: Int) = "Telefonu ${deg}° sola çevirin"
     override val qiblaAngle = "Coğrafi kuzeye göre kıble açısı"
     override fun towards(dir: String) = "Yön: $dir"
     override val directions = listOf("kuzey", "kuzeydoğu", "doğu", "güneydoğu", "güney", "güneybatı", "batı", "kuzeybatı")
@@ -663,6 +663,15 @@ object Tr : Strings {
     override val newKhatma = "Yeni hatim başlat"
     override fun khatmasCompleted(n: Int) = "Tamamlanan hatimler: $n"
     override val continuePortion = "Virdime devam et"
+    override val pagesTab = "Sayfalar"
+    override val goToPage = "Sayfaya git"
+    override val openPage = "Sayfayı aç"
+    override val goButton = "Git"
+    override val lastReadChip = "Son okunan"
+    override val prevPage = "Önceki sayfa"
+    override val nextPage = "Sonraki sayfa"
+    override val typePageHint = "Sayfa numarası yaz"
+    override fun pageSpan(from: Int, to: Int) = "Sayfa ${from}–$to"
     override val ayahOfDay = "Günün ayeti"
     override val focusMode = "Odak modu"
     override val exitFocus = "Odak modundan çık"
@@ -678,7 +687,7 @@ object Tr : Strings {
     override fun downloadingPct(pct: Int) = "İndiriliyor… %$pct"
     override val cancel = "İptal"
     override val delete = "Sil"
-    override fun deleteTafsirQ(name: String) = "“$name” bu cihazdan silinsin mi?"
+    override fun deleteTafsirQ(name: String) = "“${name}” bu cihazdan silinsin mi?"
     override val showInTafsir = "Tefsirde göster"
     override val builtIn = "Yerleşik"
     override fun sizeMb(mb: String) = "≈ $mb MB"
@@ -701,7 +710,7 @@ object Tr : Strings {
     override fun downloadSized(mb: String) = "İndir ($mb MB)"
     override val translationMissing = "Dilinizdeki meal henüz bu cihazda değil."
     override val hadithMissing = "Dilinizdeki hadis çevirisi henüz bu cihazda değil."
-    override fun ayahRange(from: Int, to: Int) = "$from–$to. ayetlerin tefsiri"
+    override fun ayahRange(from: Int, to: Int) = "${from}–$to. ayetlerin tefsiri"
     override val recitation = "Tilavet"
     override val reciter = "Kâri"
     override val playRecitation = "Tilaveti dinle"
@@ -818,13 +827,46 @@ object Tr : Strings {
     override val locationNeeded = "Şehrinizin doğru namaz vakitlerini görmek için konumunuzu belirleyin"
     override val appGuide = "Uygulama rehberi"
     override val appGuideSub = "Mizan'ın neler yapabildiğine kısa bir bakış"
-    override val onboarding = listOf(
-        "Mizan'a hoş geldiniz" to "Müslümanın araçları tek uygulamada: namaz, kıble, Kur'an, zekât ve miras. Reklam yok ve çoğu internetsiz çalışır.",
-        "Namaz vakitleri ve kıble" to "Şehriniz için ezan bildirimli doğru vakitler, pusulayla kıble, Hicri tarih ve dinî günler.",
-        "Kur'an-ı Kerim" to "Mushaf sayfaları, tefsir ve tilavet, odak ve hıfz modları ile ilerlemenizi ve serinizi takip eden günlük hatim.",
-        "Delilleriyle hesaplayıcılar" to "Beş türüyle zekât, miras ve kefaretler — her hüküm Kur'an'dan, Sünnet'ten ve âlimlerden delilleriyle birlikte gelir.",
-        "Her şeyi bulun" to "Araçlar, şehirler, sureler, ayetler ve zikirler için Ana Sayfa'daki arama çubuğunu her dilde kullanın. Bu tanıtımı Ayarlar'dan yeniden izleyebilirsiniz.",
-    )
+    override fun guideProgress(done: Int, total: Int) = "$total özellikten $done tanesi denendi"
+    override val guideTry = "Dene"
+    override val guideTried = "Denendi"
+    override val guideNew = "Yeni"
+    override val guideWhatsNew = "Mizan'da yenilikler"
+    override val guideSecWorship = "İbadet"
+    override val guideSecQuran = "Kur'an"
+    override val guideSecTools = "Zikirler ve araçlar"
+    override val guideSecMore = "Daha fazla"
+    override val guideGotIt = "Anladım"
+    override val guideEndDesc = "Bir namazın vakti çıkmadan birkaç dakika önce nazik bir hatırlatma"
+    override val guideMushafTitle = "Medine Mushafı"
+    override val guideMushafDesc = "Basılı Mushaf sayfaları; sayfa renkleri ve 3B görünümle"
+    override val guidePageDesc = "Sayfalar sekmesinden bir sayfa seçin ve Mushaf'ın o sayfaya çevrilişini izleyin"
+    override val guideTafsirDesc = "Birçok dilde tefsir ve meal; bir kez indirilir, internetsiz çalışır"
+    override val guideKhatmaTitle = "Hatim ve günlük vird"
+    override val guideKhatmaDesc = "Hatim planı Kur'an'ı günlük bölümlere ayırır ve düzeninizi takip eder"
+    override val guideMemorizeTitle = "Hıfz modu"
+    override val guideMemorizeDesc = "Ayetler gizlenir, ezberden okursunuz; kontrol etmek için ayete dokunun"
+    override val guideHadithTitle = "Günün hadisi"
+    override val guideHadithDesc = "Her gün açıklaması ve faydalarıyla sahih bir hadis"
+    override val guideCalcTitle = "Zekât, miras ve hesaplayıcılar"
+    override val guideCalcDesc = "Her türlü zekât, miras, fidye ve kefaret; her hüküm deliliyle"
+    override val guideWidgetsTitle = "Ana ekran widget'ları"
+    override val guideWidgetsDesc = "Sıradaki namaz, bugünün vakitleri, vaktin zikirleri ve günün ayeti ekranınızda"
+    override val guideWidgetsIosTitle = "Widget'lar, kilit ekranı ve Watch"
+    override val guideWidgetsIosDesc = "Ana ekran ve kilit ekranı için widget'lar, Canlı Etkinlikler'de namaz geri sayımı ve Apple Watch'ta Mizan"
+    override val guideSpotlightTitle = "iPhone aramasından arayın"
+    override val guideSpotlightDesc = "iPhone aramasına bir sure veya ayet yazın, doğrudan Mizan'da açılsın"
+    override val guideShortcutsTitle = "Uygulama simgesi kısayolları"
+    override val guideShortcutsDesc = "Kıble, tesbih veya kaldığınız okumaya gitmek için Mizan simgesine basılı tutun"
+    override val guideBackupDesc = "Ayarlarınızın, hatminizin ve kaydettiğiniz ayetlerin bir kopyasını alın. Mizan ayrıca Google hesabınıza otomatik olarak yedeklenir"
+    override val guideBackupIosDesc = "Ayarlarınızın, hatminizin ve kaydettiğiniz ayetlerin bir kopyasını alın ve iCloud ile cihazlarınız arasında eşitleyin"
+    override val guideShareTitle = "Bir ayeti hikâye olarak paylaşın"
+    override val guideShareDesc = "Herhangi bir ayet için hikâye boyutunda şık bir görsel, kendi dilinizde anlamıyla"
+    override val guideWidgetSteps = listOf("Ana ekranda boş bir yere basılı tutun", "Widget'lar'a dokunun", "Mizan'ı bulun ve bir widget'ı yerine sürükleyin")
+    override val guideWidgetIosSteps = listOf("Simgeler oynayana kadar ana ekrana dokunup basılı tutun", "Düzenle › Widget Ekle'ye dokunun ve Mizan'ı arayın", "Kilit ekranı için: ona basılı tutun, Özelleştir'e dokunun ve bir Mizan widget'ı ekleyin")
+    override val guideSpotlightSteps = listOf("Ana ekranın ortasından aşağı kaydırın", "Bir sure veya ayet yazın, örneğin Kehf", "Doğrudan Mizan'da açmak için sonuca dokunun")
+    override val guideShortcutSteps = listOf("Mizan simgesine basılı tutun", "Bir kısayol seçin: okumaya devam, kıble veya tesbih", "Ya da kısayolu ana ekrana sürükleyin, tek dokunuşla ulaşın")
+    override val guideShareSteps = listOf("Herhangi bir sureyi açıp bir ayete dokunun", "Paylaş'a dokunun ve Görsel'i seçin", "Rengi ve anlamı seçip hikâyenizde paylaşın")
     override val quranSources = "Kur'an metni (resm-i Osmânî) Tanzil Projesi'nden (tanzil.net); Müyesser Tefsiri (Kral Fahd Kompleksi), Celâleyn Tefsiri ve mealler ise tanzil.net/trans adresinden alınmıştır. Mushaf yazı tipi: Amiri Quran, SIL Open Font License. Tilavetler: EveryAyah.com."
 
     // ---------- Settings ----------

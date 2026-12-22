@@ -100,7 +100,7 @@ object Ur : Strings {
     override val searchSettingsGroup = "ترتیبات"
     override val searchEmpty = "ٹولز، شہر، اذکار، اسلامی ایام اور ترتیبات تلاش کریں"
     override val setAsMyCity = "اوقات نماز کے لیے منتخب کریں"
-    override fun searchNoResults(q: String) = "”$q“ کے لیے کوئی نتیجہ نہیں"
+    override fun searchNoResults(q: String) = "”${q}“ کے لیے کوئی نتیجہ نہیں"
 
     // ---------- نماز ----------
     override val prayers = mapOf(
@@ -250,8 +250,8 @@ object Ur : Strings {
     override val qiblaTitle = "سمت قبلہ"
     override val noCompass = "آپ کے آلے میں قطب نما نہیں ہے۔ نیچے دیے گئے زاویے کے مطابق اس کا رخ خود درست کریں۔"
     override val facingQibla = "✓ آپ کا رخ قبلہ کی طرف ہے"
-    override fun turnRight(deg: Int) = "فون کو $deg° دائیں گھمائیں"
-    override fun turnLeft(deg: Int) = "فون کو $deg° بائیں گھمائیں"
+    override fun turnRight(deg: Int) = "فون کو ${deg}° دائیں گھمائیں"
+    override fun turnLeft(deg: Int) = "فون کو ${deg}° بائیں گھمائیں"
     override val qiblaAngle = "حقیقی شمال سے قبلہ کا زاویہ"
     override fun towards(dir: String) = "$dir کی طرف"
     override val directions = listOf("شمال", "شمال مشرق", "مشرق", "جنوب مشرق", "جنوب", "جنوب مغرب", "مغرب", "شمال مغرب")
@@ -663,6 +663,15 @@ object Ur : Strings {
     override val newKhatma = "نیا ختم شروع کریں"
     override fun khatmasCompleted(n: Int) = "مکمل ختم: $n"
     override val continuePortion = "اپنا ورد جاری رکھیں"
+    override val pagesTab = "صفحات"
+    override val goToPage = "صفحے پر جائیں"
+    override val openPage = "صفحہ کھولیں"
+    override val goButton = "جائیں"
+    override val lastReadChip = "آخری پڑھا"
+    override val prevPage = "پچھلا صفحہ"
+    override val nextPage = "اگلا صفحہ"
+    override val typePageHint = "صفحہ نمبر لکھیں"
+    override fun pageSpan(from: Int, to: Int) = "صفحات ${from}–$to"
     override val ayahOfDay = "آج کی آیت"
     override val focusMode = "فوکس موڈ"
     override val exitFocus = "فوکس موڈ سے باہر نکلیں"
@@ -678,7 +687,7 @@ object Ur : Strings {
     override fun downloadingPct(pct: Int) = "ڈاؤن لوڈ ہو رہا ہے… $pct%"
     override val cancel = "منسوخ"
     override val delete = "حذف کریں"
-    override fun deleteTafsirQ(name: String) = "«$name» کو اس آلے سے حذف کریں؟"
+    override fun deleteTafsirQ(name: String) = "«${name}» کو اس آلے سے حذف کریں؟"
     override val showInTafsir = "تفسیر میں دکھائیں"
     override val builtIn = "ایپ میں شامل"
     override fun sizeMb(mb: String) = "تقریباً $mb MB"
@@ -701,7 +710,7 @@ object Ur : Strings {
     override fun downloadSized(mb: String) = "ڈاؤن لوڈ ($mb MB)"
     override val translationMissing = "آپ کی زبان میں معانی کا ترجمہ ابھی اس آلے پر نہیں ہے۔"
     override val hadithMissing = "آپ کی زبان میں حدیث کا ترجمہ ابھی اس آلے پر نہیں ہے۔"
-    override fun ayahRange(from: Int, to: Int) = "آیات $from–$to کی تفسیر"
+    override fun ayahRange(from: Int, to: Int) = "آیات ${from}–$to کی تفسیر"
     override val recitation = "تلاوت"
     override val reciter = "قاری"
     override val playRecitation = "تلاوت سنیں"
@@ -818,13 +827,46 @@ object Ur : Strings {
     override val locationNeeded = "اپنے شہر کے درست اوقاتِ نماز دیکھنے کے لیے اپنا مقام منتخب کریں"
     override val appGuide = "ایپ گائیڈ"
     override val appGuideSub = "میزان کی خصوصیات کا مختصر تعارف"
-    override val onboarding = listOf(
-        "میزان میں خوش آمدید" to "مسلمانوں کے ٹولز ایک ہی ایپ میں: نماز، قبلہ، قرآن، زکوٰۃ اور وراثت۔ کوئی اشتہار نہیں، اور زیادہ تر حصہ انٹرنیٹ کے بغیر چلتا ہے۔",
-        "اوقات نماز اور قبلہ" to "آپ کے شہر کے درست اوقات اذان کی اطلاع کے ساتھ، قطب نما سے قبلہ، اور ہجری تاریخ و اسلامی ایام۔",
-        "قرآن مجید" to "مصحف کے صفحات، تفسیر اور تلاوت، فوکس اور حفظ کے موڈ، اور روزانہ کا ختم جو آپ کی پیش رفت اور مسلسل دنوں کا ریکارڈ رکھتا ہے۔",
-        "دلائل کے ساتھ کیلکولیٹرز" to "زکوٰۃ اپنی پانچوں اقسام کے ساتھ، وراثت اور کفارات — ہر حکم کے ساتھ قرآن، سنت اور فقہاء سے اس کی دلیل موجود ہے۔",
-        "سب کچھ تلاش کریں" to "ہوم پر سرچ بار سے ٹولز، شہر، سورتیں، آیات اور اذکار کسی بھی زبان میں تلاش کریں۔ یہ تعارف آپ ترتیبات سے دوبارہ دیکھ سکتے ہیں۔",
-    )
+    override fun guideProgress(done: Int, total: Int) = "$total میں سے $done آزمائے"
+    override val guideTry = "آزمائیں"
+    override val guideTried = "آزما لیا"
+    override val guideNew = "نیا"
+    override val guideWhatsNew = "میزان میں نیا کیا ہے"
+    override val guideSecWorship = "عبادت"
+    override val guideSecQuran = "قرآن"
+    override val guideSecTools = "اذکار اور ٹولز"
+    override val guideSecMore = "مزید"
+    override val guideGotIt = "سمجھ گیا"
+    override val guideEndDesc = "نماز کا وقت ختم ہونے سے چند منٹ پہلے ایک نرم یاد دہانی"
+    override val guideMushafTitle = "مصحفِ مدینہ"
+    override val guideMushafDesc = "مصحف کے صفحات جیسے چھپے ہیں، صفحے کے رنگوں اور سہ جہتی منظر کے ساتھ"
+    override val guidePageDesc = "«صفحات» ٹیب سے کوئی صفحہ چنیں اور مصحف کو وہاں تک پلٹتے دیکھیں"
+    override val guideTafsirDesc = "بہت سی زبانوں میں تفاسیر اور ترجمے، ایک بار ڈاؤن لوڈ کریں اور بغیر انٹرنیٹ استعمال کریں"
+    override val guideKhatmaTitle = "ختم اور روزانہ ورد"
+    override val guideKhatmaDesc = "ختم کا منصوبہ قرآن کو روزانہ حصوں میں بانٹتا ہے اور آپ کی پابندی پر نظر رکھتا ہے"
+    override val guideMemorizeTitle = "حفظ موڈ"
+    override val guideMemorizeDesc = "آیات چھپ جاتی ہیں تاکہ آپ یاد سے پڑھیں، پھر جانچنے کے لیے آیت کو چھوئیں"
+    override val guideHadithTitle = "آج کی حدیث"
+    override val guideHadithDesc = "ہر روز ایک صحیح حدیث، اس کی شرح اور فوائد کے ساتھ"
+    override val guideCalcTitle = "زکوٰۃ، وراثت اور کیلکولیٹر"
+    override val guideCalcDesc = "ہر قسم کی زکوٰۃ، وراثت، فدیہ اور کفارہ، ہر حکم اس کی دلیل کے ساتھ"
+    override val guideWidgetsTitle = "ہوم اسکرین ویجٹس"
+    override val guideWidgetsDesc = "اگلی نماز، آج کے اوقات، وقت کے اذکار اور آج کی آیت آپ کی اسکرین پر"
+    override val guideWidgetsIosTitle = "ویجٹس، لاک اسکرین اور Watch"
+    override val guideWidgetsIosDesc = "ہوم اور لاک اسکرین کے لیے ویجٹس، لائیو ایکٹیویٹیز میں نماز کی الٹی گنتی، اور Apple Watch پر میزان"
+    override val guideSpotlightTitle = "iPhone سرچ سے تلاش کریں"
+    override val guideSpotlightDesc = "iPhone سرچ میں سورت یا آیت لکھیں اور سیدھا میزان میں کھولیں"
+    override val guideShortcutsTitle = "ایپ آئیکن شارٹ کٹس"
+    override val guideShortcutsDesc = "قبلہ، تسبیح یا پڑھائی جاری رکھنے کے لیے میزان کے آئیکن کو دبا کر رکھیں"
+    override val guideBackupDesc = "اپنی ترتیبات، ختم اور محفوظ آیات کی کاپی محفوظ کریں۔ میزان خود بخود آپ کے Google اکاؤنٹ میں بھی بیک اپ ہوتا ہے"
+    override val guideBackupIosDesc = "اپنی ترتیبات، ختم اور محفوظ آیات کی کاپی محفوظ کریں اور iCloud کے ذریعے اپنے آلات میں ہم آہنگ رکھیں"
+    override val guideShareTitle = "آیت کو اسٹوری کے طور پر شیئر کریں"
+    override val guideShareDesc = "کسی بھی آیت کی اسٹوری سائز کی خوبصورت تصویر، آپ کی زبان میں معنی کے ساتھ"
+    override val guideWidgetSteps = listOf("ہوم اسکرین پر خالی جگہ کو دبا کر رکھیں", "«ویجٹس» پر ٹیپ کریں", "میزان تلاش کریں اور ویجٹ کو اس کی جگہ گھسیٹیں")
+    override val guideWidgetIosSteps = listOf("ہوم اسکرین کو دبا کر رکھیں یہاں تک کہ آئیکن ہلنے لگیں", "«ترمیم» › «ویجٹ شامل کریں» پر ٹیپ کریں اور میزان تلاش کریں", "لاک اسکرین کے لیے: اسے دبا کر رکھیں، «حسب ضرورت» پر ٹیپ کریں اور میزان ویجٹ شامل کریں")
+    override val guideSpotlightSteps = listOf("ہوم اسکرین کے درمیان سے نیچے سوائپ کریں", "سورت یا آیت لکھیں، جیسے «الکہف»", "نتیجے پر ٹیپ کریں تاکہ وہ سیدھا میزان میں کھلے")
+    override val guideShortcutSteps = listOf("میزان کے آئیکن کو دبا کر رکھیں", "شارٹ کٹ چنیں: پڑھائی جاری رکھیں، قبلہ یا تسبیح", "یا شارٹ کٹ کو ہوم اسکرین پر گھسیٹیں تاکہ ایک ٹیپ پر رہے")
+    override val guideShareSteps = listOf("کوئی بھی سورت کھولیں اور آیت کو چھوئیں", "«شیئر» پر ٹیپ کریں اور «تصویر» چنیں", "رنگ اور معنی چنیں، پھر اپنی اسٹوری میں شیئر کریں")
     override val quranSources = "قرآن مجید کا متن (رسم عثمانی) تنزیل پروجیکٹ (tanzil.net) سے لیا گیا ہے۔ التفسیر المیسر (شاہ فہد کمپلیکس)، تفسیر جلالین اور معانی کے تراجم tanzil.net/trans سے لیے گئے ہیں۔ قرآنی فونٹ: Amiri Quran، جو SIL اوپن فونٹ لائسنس کے تحت دستیاب ہے۔ تلاوتیں: EveryAyah.com۔"
 
     // ---------- ترتیبات ----------
