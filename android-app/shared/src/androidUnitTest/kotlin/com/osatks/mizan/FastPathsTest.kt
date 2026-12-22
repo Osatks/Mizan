@@ -47,7 +47,7 @@ class FastPathsTest {
         assertTrue(texts.size >= 15)
         for (p in texts) TestAssets.read(p)!!.let { assertArrayEquals(p, Reference.parse(it), QuranData.parse(it)) }
         // أسطر ويندوز، وتعليق، وأسطر ناقصة أو خارج الحدود، ومسافات حول النص
-        val odd = "# x\r\n1|1| أ ب \r\n\r\n1|2|\t\r\n1|99|z\r\n115|1|z\n|1|z\n1||z\n1|3\nx|1|z\n2|286|آخر\n1|4|أ|ب".encodeToByteArray()
+        val odd = "# x\r\n1|1| أ ب \r\n\r\n1|2|\t\r\n1|99|z\r\n115|1|z\n|1|z\n1||z\n1|3\nx|1|z\n2|286|آخر\n1|4|أ|ب\n+1|5|plus\n 1|6|sp\n1|+7|p\n+|2|z\n001|0003|zeros".encodeToByteArray()
         assertArrayEquals(Reference.parse(odd), QuranData.parse(odd))
     }
 

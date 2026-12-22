@@ -173,20 +173,32 @@ object QuranData {
             var end = start
             while (end < n && bytes[end] != LF && bytes[end] != CR) end++
             // رقم السورة ثم الآية، وكل منهما ينتهي بـ |؛ وما سواه (تعليق، سطر فارغ) يُتجاوز
-            var p = start
-            var surah = 0
-            while (p < end && p - start < 4 && bytes[p] in ZERO..NINE) surah = surah * 10 + (bytes[p++] - ZERO)
-            val bar = p
-            if (bar > start && bar < end && bytes[bar] == BAR) {
-                p++
-                var ayah = 0
-                while (p < end && p - bar < 5 && bytes[p] in ZERO..NINE) ayah = ayah * 10 + (bytes[p++] - ZERO)
-                if (p > bar + 1 && p < end && bytes[p] == BAR && surah in 1..QuranMeta.SURAHS && ayah in 1..QuranMeta.COUNTS[surah - 1]) {
-                    use(QuranMeta.index(surah, ayah), p + 1, end)
+            val bar = number(bytes, start, end)
+            if (bar > start) {
+                val second = number(bytes, bar + 1, end)
+                if (second > bar + 1) {
+                    val surah = value(bytes, start, bar)
+                    val ayah = value(bytes, bar + 1, second)
+                    if (surah in 1..QuranMeta.SURAHS && ayah in 1..QuranMeta.COUNTS[surah - 1]) use(QuranMeta.index(surah, ayah), second + 1, end)
                 }
             }
             start = end + 1
         }
+    }
+
+    /** موضع | بعد عدد يبدأ عند [from] (قد تسبقه +)، أو -1 إن لم يكن عدداً ينتهي بها */
+    private fun number(bytes: ByteArray, from: Int, end: Int): Int {
+        var p = from
+        if (p < end && bytes[p] == PLUS) p++
+        val digits = p
+        while (p < end && bytes[p] in ZERO..NINE) p++
+        return if (p > digits && p - digits < 10 && p < end && bytes[p] == BAR) p else -1
+    }
+
+    private fun value(bytes: ByteArray, from: Int, to: Int): Int {
+        var n = 0
+        for (i in from until to) if (bytes[i] != PLUS) n = n * 10 + (bytes[i] - ZERO)
+        return n
     }
 
     /**
@@ -212,6 +224,7 @@ object QuranData {
     private const val LF = '\n'.code.toByte()
     private const val CR = '\r'.code.toByte()
     private const val BAR = '|'.code.toByte()
+    private const val PLUS = '+'.code.toByte()
     private const val ZERO = '0'.code.toByte()
     private const val NINE = '9'.code.toByte()
 
