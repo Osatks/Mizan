@@ -121,6 +121,21 @@ perf() {
   echo "  Mushaf (10 pages):"; perf_frames
   echo "  memory: $(adb shell dumpsys meminfo $PKG | tr -d '\r' | grep -m1 -E 'TOTAL PSS|TOTAL ' | tr -s ' ')"
 }
+# ONLY=trace: ما يشغل خيط الواجهة في فتح الرئيسية وتمريرها (عيّنات ART من نسخة debug، تُفتح في Android Studio أو perfetto)
+if [ "${ONLY:-}" = "trace" ]; then
+  size=$(adb shell wm size | tr -d '\r' | grep -o '[0-9]*x[0-9]*' | tail -1); W=${size%x*}; H=${size#*x}
+  perf_start home > /dev/null; sleep 12
+  adb shell cmd package compile -f -m speed $PKG | tail -1
+  perf_start home > /dev/null; sleep 12
+  adb shell am profile start --sampling 1000 $PKG /data/local/tmp/scroll.trace; sleep 1
+  for i in 1 2 3; do
+    adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 4)) 250; sleep 1
+    adb shell input swipe $((W / 2)) $((H / 4)) $((W / 2)) $((H * 3 / 4)) 250; sleep 1
+  done
+  adb shell am profile stop $PKG; sleep 4
+  adb pull /data/local/tmp/scroll.trace "$OUT/scroll-trace.txt"
+  exit 0
+fi
 if [ "${ONLY:-}" = "perf" ]; then
   adb shell cmd uimode night no > /dev/null 2>&1 || true
   if [ -n "${PERF_APKS:-}" ]; then
