@@ -1,10 +1,6 @@
-• Kinderecke: kurze Suren in großer Schrift mit „Sprich mir nach“, die Namen Allahs, tägliche Bittgebete und eine Sternetafel.
-• Fasten-Tracker: Ramadan-Tage, Nachholtage, kommende freiwillige Fastentage und Countdowns bis Suhur und Iftar.
-• Moscheen in der Nähe auf einer Karte, mit Wegbeschreibung.
-• Eine Erinnerung „Die Zeit endet bald“ für jedes Gebet.
-• Sicherung und Wiederherstellung sowie iCloud-Synchronisierung.
-• Zu jeder Seite springen: ein neuer Tab „Seiten“ im Koran, oder tippen Sie im Mushaf auf die Seitenzahl.
-• Jeden Vers direkt über die iPhone-Suche finden.
-• Der echte Name Ihres Ortes, wo immer Sie sind.
-• Eine neue interaktive Begrüßung und eine kleinere App: Übersetzungen in anderen Sprachen werden bei Bedarf geladen.
-• Eine neue interaktive App-Anleitung in den Einstellungen: jede Funktion mit einem Tippen ausprobieren.
+• Ein lebendiger Himmel auf der Startseite: Er wandelt sich mit Ihrem Tag von Fadschr bis zur Nacht, mit Sonne oder Mond an ihrem Platz zwischen den Gebeten.
+• Gebetstagebuch: Gebete mit einem Tippen festhalten, Woche und Monat überblicken, nachzuholende Gebete zählen.
+• „Ihr Tag“: drei Ringe für Gebete, Koranabschnitt und Adhkar.
+• Gedanken: eigene Notizen zu jedem Vers, nur für Sie.
+• Schnellerer Start und flüssigere Navigation.
+• Behoben: Nach dem Wiederherstellen einer Sicherung erscheinen Fasten- und Kinderecke-Daten sofort.

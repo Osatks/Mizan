@@ -1,10 +1,6 @@
-• Rincón infantil: suras cortas en letra grande con «repite conmigo», los Nombres de Alá, súplicas diarias y un tablero de estrellas.
-• Seguimiento del ayuno: días de Ramadán, días por recuperar, próximos ayunos voluntarios y cuenta atrás para el suhur y el iftar.
-• Mezquitas cercanas en un mapa, con indicaciones.
-• Un aviso de «el tiempo se acaba» para cada oración.
-• Copia de seguridad y restauración, y sincronización con iCloud.
-• Ve a cualquier página fácilmente: una nueva pestaña Páginas en el Corán, o toca el número de página en el Mus-haf.
-• Busca cualquier aleya directamente desde la búsqueda del iPhone.
-• El nombre real de tu ciudad, estés donde estés.
-• Una nueva bienvenida interactiva y una app más ligera: las traducciones en otros idiomas se descargan cuando hacen falta.
-• Una nueva guía interactiva en Ajustes: prueba cada función con un toque.
+• Un cielo vivo en el inicio: cambia con tu día, del Fayr a la noche, con el sol o la luna en su lugar entre las oraciones.
+• Registro de oraciones: anota tus oraciones con un toque, mira tu semana y tu mes, y lleva la cuenta de las que debes recuperar.
+• «Tu día»: tres anillos para tus oraciones, tu lectura del Corán y tus adhkar.
+• Reflexiones: escribe tus pensamientos sobre cualquier aleya, solo para ti.
+• Apertura más rápida y navegación más fluida.
+• Corregido: al restaurar una copia se muestran al momento los datos del ayuno y del Rincón infantil.

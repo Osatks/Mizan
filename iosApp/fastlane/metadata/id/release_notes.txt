@@ -1,10 +1,6 @@
-• Pojok Anak: surah pendek dengan huruf besar dan “ulangi setelahku”, Asmaul Husna, doa harian, dan papan bintang.
-• Pelacak puasa: hari Ramadan, hari qadha, puasa sunnah mendatang, dan hitung mundur sahur dan berbuka.
-• Masjid terdekat di peta, lengkap dengan petunjuk arah.
-• Pengingat “waktu hampir habis” untuk setiap salat.
-• Cadangkan dan pulihkan, serta sinkronisasi iCloud.
-• Buka halaman mana pun dengan mudah: tab Halaman baru di Al-Qur'an, atau ketuk nomor halaman di Mushaf.
-• Cari ayat apa pun langsung dari pencarian iPhone.
-• Nama kota Anda yang sebenarnya, di mana pun Anda berada.
-• Sambutan interaktif baru dan aplikasi lebih kecil: terjemahan bahasa lain diunduh saat dibutuhkan.
-• Panduan aplikasi interaktif baru di Pengaturan: coba setiap fitur dengan sekali ketuk.
+• Langit hidup di beranda: berubah mengikuti hari Anda dari Subuh hingga malam, dengan matahari atau bulan di tempatnya di antara waktu salat.
+• Catatan salat: catat salat dengan sekali ketuk, lihat minggu dan bulan Anda, dan hitung salat yang perlu diqadha.
+• “Hari Anda”: tiga cincin untuk salat, bacaan Al-Qur'an, dan zikir.
+• Tadabur: tulis renungan Anda pada ayat mana pun, hanya untuk Anda.
+• Lebih cepat dibuka dan navigasi lebih mulus.
+• Diperbaiki: memulihkan cadangan langsung menampilkan data puasa dan Pojok Anak.

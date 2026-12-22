@@ -479,7 +479,11 @@ private fun DailyRow(modifier: Modifier, open: (String) -> Unit) {
                     Icon(icons[key] ?: TOOL_ICONS.getValue(key), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
                 }
                 Spacer(Modifier.height(6.dp))
-                Text(s.tools.getValue(key).name, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                // الأسماء الطويلة («Qibla Direction») على سطرين بدل أن تُقطع
+                Text(
+                    s.tools.getValue(key).name, Modifier.padding(horizontal = 2.dp), style = MaterialTheme.typography.labelLarge.copy(lineHeight = 17.sp),
+                    color = MaterialTheme.colorScheme.onSurface, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }

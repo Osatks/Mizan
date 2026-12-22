@@ -1,10 +1,6 @@
-• Çocuk Köşesi: büyük yazıyla kısa sureler ve “benden sonra tekrarla”, Allah'ın isimleri, günlük dualar ve yıldız tablosu.
-• Oruç takibi: Ramazan günleri, kaza günleri, yaklaşan nafile oruçlar ve sahur ile iftara geri sayım.
-• Haritada yakındaki camiler ve yol tarifi.
-• Her namaz için “vakit çıkıyor” hatırlatması.
-• Yedekleme ve geri yükleme, iCloud eşitleme.
-• Herhangi bir sayfaya kolayca gidin: Kur'an'da yeni Sayfalar sekmesi veya Mushaf'ta sayfa numarasına dokunun.
-• Her ayeti doğrudan iPhone aramasından bulun.
-• Nerede olursanız olun, bulunduğunuz yerin gerçek adı.
-• Yeni etkileşimli karşılama ve daha küçük uygulama: diğer dillerdeki mealler gerektiğinde indirilir.
-• Ayarlar'da yeni etkileşimli uygulama rehberi: her özelliği tek dokunuşla deneyin.
+• Ana sayfada canlı gökyüzü: sabahtan geceye gününüzle değişir; güneş veya ay namaz vakitleri arasında yerini alır.
+• Namaz günlüğü: namazlarınızı tek dokunuşla kaydedin, haftanızı ve ayınızı görün, kaza namazlarınızı sayın.
+• “Gününüz”: namaz, Kur'an ve zikirleriniz için üç halka.
+• Tefekkürlerim: her ayete kendi notunuzu yazın, yalnızca size özel.
+• Daha hızlı açılış ve daha akıcı gezinme.
+• Düzeltildi: yedek geri yüklenince oruç ve Çocuk Köşesi verileri hemen görünür.

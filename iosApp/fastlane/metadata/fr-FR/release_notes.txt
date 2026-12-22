@@ -1,10 +1,6 @@
-• Coin des enfants : courtes sourates en grand caractère avec « répète après moi », les Noms d'Allah, des invocations quotidiennes et un tableau d'étoiles.
-• Suivi du jeûne : jours de Ramadan, jours à rattraper, jeûnes surérogatoires à venir, compte à rebours du suhour et de l'iftar.
-• Mosquées à proximité sur une carte, avec itinéraire.
-• Un rappel « le temps se termine » pour chaque prière.
-• Sauvegarde et restauration, et synchronisation iCloud.
-• Allez à n'importe quelle page : un nouvel onglet Pages dans le Coran, ou touchez le numéro de page dans le Mushaf.
-• Recherchez n'importe quel verset directement depuis la recherche de l'iPhone.
-• Le vrai nom de votre ville, où que vous soyez.
-• Un nouvel accueil interactif et une app plus légère : les traductions dans d'autres langues se téléchargent au besoin.
-• Un nouveau guide interactif dans les Réglages : essayez chaque fonction d'un toucher.
+• Un ciel vivant sur l'accueil : il change avec votre journée, du Fajr à la nuit, avec le soleil ou la lune à sa place entre les prières.
+• Journal des prières : notez vos prières d'un toucher, suivez votre semaine et votre mois, et comptez les prières à rattraper.
+• « Votre journée » : trois anneaux pour vos prières, votre lecture du Coran et vos invocations.
+• Réflexions : écrivez vos pensées sur chaque verset, pour vous seul.
+• Ouverture plus rapide et navigation plus fluide.
+• Corrigé : la restauration d'une sauvegarde affiche aussitôt les données du jeûne et du Coin des enfants.

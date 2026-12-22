@@ -88,7 +88,8 @@ internal fun dayLines(r: DayRings, t: DayText, s: Strings): List<DayLine> = list
     DayLine(
         "quran", "quran", t.quran,
         when {
-            r.goal > 0 && r.pages > 0 -> t.of(r.pages, r.goal)
+            // من قرأ أكثر من ورده: «21 من 21» وعلامة التمام، لا «25 من 21»
+            r.goal > 0 && r.pages > 0 -> t.of(minOf(r.pages, r.goal), r.goal)
             r.goal <= 0 && QuranProgress.readCount > 0 -> s.pagesRead(QuranProgress.readCount, QuranProgress.PAGES)
             else -> t.quranHint
         },

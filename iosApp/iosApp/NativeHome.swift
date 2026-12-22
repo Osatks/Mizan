@@ -1022,7 +1022,7 @@ private struct DailyRow: View {
     }
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(alignment: .top, spacing: 0) {
             ForEach(tools) { t in
                 Button { open(t.key) } label: {
                     VStack(spacing: 6) {
@@ -1032,7 +1032,8 @@ private struct DailyRow: View {
                             .frame(width: 66, height: 66)
                             .background(Circle().fill(tint(t.key)))
                             .accessibilityHidden(true)
-                        Text(t.name).font(sys(14, .medium)).foregroundColor(p.onSurface).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(t.name).font(sys(14, .medium)).foregroundColor(p.onSurface)
+                            .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8).padding(.horizontal, 2)
                     }
                     .frame(maxWidth: .infinity)
                 }
