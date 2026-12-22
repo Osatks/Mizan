@@ -24,6 +24,7 @@ import androidx.compose.ui.viewinterop.UIKitInteropInteractionMode
 import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitViewController
 import com.osatks.mizan.core.AppSettings
+import com.osatks.mizan.core.zoneOf
 import com.osatks.mizan.i18n.Lang
 import com.osatks.mizan.i18n.LocalLang
 import com.osatks.mizan.i18n.LocalStrings
@@ -45,7 +46,6 @@ import com.osatks.mizan.ui.theme.LocalDark
 import com.osatks.mizan.ui.theme.recolor
 import kotlinx.coroutines.delay
 import kotlinx.datetime.Clock
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import platform.Foundation.NSNotificationCenter
 import platform.UIKit.UIViewController
@@ -150,7 +150,7 @@ internal fun NativeWelcomeView(step: Int, locating: Boolean, onAction: (String, 
     val now = remember(minute, AppSettings.place) { PrayerUtil.now() }
     val today = now.date
     val next = remember(minute, AppSettings.place, AppSettings.method, AppSettings.hanafi) { PrayerUtil.next() }
-    val zone = remember(AppSettings.place) { runCatching { TimeZone.of(AppSettings.place.tz) }.getOrElse { TimeZone.currentSystemDefault() } }
+    val zone = remember(AppSettings.place) { zoneOf(AppSettings.place.tz) }
     val nextEpoch = next.at.toInstant(zone).epochSeconds
     val nextAt by rememberUpdatedState(nextEpoch * 1000)
     LaunchedEffect(Unit) {

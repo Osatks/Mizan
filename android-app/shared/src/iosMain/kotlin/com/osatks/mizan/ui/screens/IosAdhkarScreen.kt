@@ -4,6 +4,7 @@ import com.osatks.mizan.core.*
 import com.osatks.mizan.ui.BackHandler
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -27,6 +28,9 @@ internal fun IosAdhkarScreen(onBack: () -> Unit, start: String = com.osatks.miza
     var open by rememberSaveable { mutableStateOf(start) }
     val sections by produceState(Adhkar.loaded()) { if (value == null) value = withContext(Dispatchers.IO) { Adhkar.sections() } }
     val list = sections
+    val lang = LocalLang.current
+    // ترجمة الأذكار تُقرأ مع الأقسام في الخلفية، فلا ينتظرها فتح أول قسم
+    LaunchedEffect(lang, com.osatks.mizan.content.ContentStore.version) { withContext(Dispatchers.IO) { Adhkar.warm(lang) } }
     var shareId by remember { mutableStateOf<String?>(null) }
     // فتح القسم والرجوع منه بانتقال النظام نفسه بين الصفحات (ينمو القسم من بطاقته ويصغر إليها)
     var origin by remember { mutableStateOf<Any?>(null) }
@@ -41,7 +45,6 @@ internal fun IosAdhkarScreen(onBack: () -> Unit, start: String = com.osatks.miza
     }
     com.osatks.mizan.ui.BackHandler(enabled = open.isNotEmpty()) { go("") }
     NativeAdhkarView(list, open, onOpen = { go(it) }, onBack = onBack, onShare = { shareId = it }, modifier = Modifier.fillMaxSize())
-    val lang = LocalLang.current
     val s = LocalStrings.current
     val d = shareId?.let { id -> list?.flatMap { it.items }?.firstOrNull { it.id == id } }
     if (d != null) {

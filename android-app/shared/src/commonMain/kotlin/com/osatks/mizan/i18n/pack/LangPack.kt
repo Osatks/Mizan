@@ -19,19 +19,33 @@ class LangPack(
     val tafsirs: List<PackTafsir>,
     /** لغات تُعرض تفاسيرها بعد تفاسير هذه اللغة (إن لم يتوفر تفسير بها) */
     val tafsirFallback: List<String>,
-    val strings: Map<String, Any?>,
-    /** نص الدليل بالإنجليزية ← ترجمته */
-    val evidence: Map<String, String>,
-    /** ترجمة الأذكار (بصيغة assets/adhkar/<code>.json)، إن وُجدت */
-    val adhkar: Map<String, Any?>? = null,
+    private val doc: Json.Doc,
 ) {
+    /*
+     * الحزم المضمّنة تُسجَّل كلها مع كل تشغيل (لقائمة اللغات) أياً كانت لغة المستخدم، ونصوصها أكثرها (مئتا ألف حرف)،
+     * فلا يُحلَّل عند التسجيل إلا تعريف الحزمة، وتُقرأ نصوصها حين تُعرض لغتها
+     */
+    val strings: Map<String, Any?> by lazy { section("strings").orEmpty() }
+    /** نص الدليل بالإنجليزية ← ترجمته */
+    val evidence: Map<String, String> by lazy {
+        section("evidence").orEmpty().mapNotNull { (k, v) -> (v as? String)?.let { k to it } }.toMap()
+    }
+    /** ترجمة الأذكار (بصيغة assets/adhkar/<code>.json)، إن وُجدت */
+    val adhkar: Map<String, Any?>? by lazy { section("adhkar") }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun section(k: String): Map<String, Any?>? = runCatching { doc[k] }.getOrNull() as? Map<String, Any?>
+
+    /** يقرأ الحزمة إلى آخرها الآن ويرمي استثناءً إن كان فيها خطأ: قبل حفظها بعد التنزيل (وبعده ما تعذّر منها يُعرض بالإنجليزية) */
+    internal fun check() { for (k in listOf("strings", "evidence", "adhkar")) doc[k] }
+
     companion object {
         /** أعلى إصدار من الصيغة يفهمه هذا التطبيق؛ الحزم الأحدث تُتجاهل حتى يُحدَّث */
         const val FORMAT = 1
 
         @Suppress("UNCHECKED_CAST")
         fun parse(text: String): LangPack {
-            val o = Json.obj(text)
+            val o = Json.Doc(text)
             val format = (o["format"] as? Number)?.toInt() ?: 1
             require(format <= FORMAT) { "pack format $format is newer than $FORMAT" }
             fun str(k: String) = o[k] as? String ?: throw IllegalArgumentException("pack: '$k' missing")
@@ -53,9 +67,7 @@ class LangPack(
                     )
                 },
                 tafsirFallback = (o["tafsirFallback"] as? List<String>).orEmpty(),
-                strings = o["strings"] as? Map<String, Any?> ?: emptyMap(),
-                evidence = (o["evidence"] as? Map<String, Any?>).orEmpty().mapNotNull { (k, v) -> (v as? String)?.let { k to it } }.toMap(),
-                adhkar = o["adhkar"] as? Map<String, Any?>,
+                doc = o,
             )
         }
     }

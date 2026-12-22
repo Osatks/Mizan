@@ -1,5 +1,6 @@
 package com.osatks.mizan.core
 
+import com.osatks.mizan.platform.SyncMap
 import kotlinx.datetime.Clock
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
@@ -43,9 +44,21 @@ fun daysBetween(a: LocalDate, b: LocalDate): Long = (b.toEpochDays() - a.toEpoch
 /** رقم اليوم في الأسبوع: الاثنين 1 … الأحد 7 */
 val DayOfWeek.iso: Int get() = isoDayNumber
 
+private val zones = SyncMap<String, TimeZone>()
+
+/**
+ * المنطقة الزمنية من معرّفها (IANA)، وإلا منطقة الجهاز. تُحفظ بعد أول طلب: في iOS تقرأ المكتبة ملف المنطقة من القرص
+ * وتحلله في كل طلب، والعدّ التنازلي يطلبها مرات كل ثانية. منطقة الجهاز لا تُحفظ (قد يسافر المستخدم والتطبيق مفتوح)
+ */
+fun zoneOf(tz: String): TimeZone = knownZone(tz) ?: TimeZone.currentSystemDefault()
+
+/** المنطقة الزمنية من معرّفها، أو null لمعرّف غير معروف */
+internal fun knownZone(tz: String): TimeZone? =
+    zones[tz] ?: runCatching { TimeZone.of(tz) }.getOrNull()?.also { zones[tz] = it }
+
 /** فرق المنطقة الزمنية عن UTC بالساعات في وقت محلي معيّن (يتبع التوقيت الصيفي) */
 fun tzOffsetHours(tz: String, at: LocalDateTime): Double {
-    val zone = runCatching { TimeZone.of(tz) }.getOrElse { TimeZone.currentSystemDefault() }
+    val zone = zoneOf(tz)
     return zone.offsetAt(at.toInstant(zone)).totalSeconds / 3600.0
 }
 
@@ -57,7 +70,7 @@ private val UTC = TimeZone.UTC
 
 /** الوقت الآن في منطقة زمنية (معرّف IANA مثل Asia/Riyadh) */
 fun nowIn(tz: String): LocalDateTime {
-    val zone = runCatching { TimeZone.of(tz) }.getOrElse { TimeZone.currentSystemDefault() }
+    val zone = zoneOf(tz)
     return Clock.System.now().toLocalDateTime(zone)
 }
 

@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -90,13 +91,12 @@ fun QiblaScreen(onBack: (() -> Unit)? = null) {
     val place = AppSettings.place
     val qibla = PrayTimes.qibla(place.lat, place.lng)
     val compass = rememberCompass(place.lat, place.lng)
-    val heading = compass.heading
     val hasSensor = compass.available
     val accuracyLow = compass.accuracyLow
     val haptic = LocalHapticFeedback.current
 
-    val diff = (((qibla - heading) % 360) + 540) % 360 - 180 // موجب = لليمين
-    val aligned = hasSensor && abs(diff) < 4
+    // الاتجاه يتغير مع كل قراءة من الحساس: يُقرأ في رسم البوصلة وفي النصوص التي تعرضه وحدها، فلا تُعاد الصفحة كلها معه
+    val aligned by remember(compass, qibla) { derivedStateOf { compass.available && abs(turn(qibla, compass.heading)) < 4 } }
     LaunchedEffect(aligned) { if (aligned) haptic.performHapticFeedback(HapticFeedbackType.LongPress) }
 
     ToolPage(s.qiblaTitle, s.placeName(place), onBack, sharedKey = "qibla", icon = TOOL_ICONS["qibla"], plainIcon = true) {
@@ -104,8 +104,10 @@ fun QiblaScreen(onBack: (() -> Unit)? = null) {
             QiblaCard {
                 // البوصلة بعرض أقصاه 440 في الوسط (لا تملأ عرض iPad فتتجاوز ارتفاع الشاشة)
                 Box(Modifier.fillMaxWidth().wrapContentWidth().widthIn(max = 440.dp).aspectRatio(1f).padding(8.dp), contentAlignment = Alignment.Center) {
-                    Compass(heading = if (hasSensor) heading else 0f, qibla = qibla.toFloat(), aligned = aligned)
+                    Compass(heading = { if (compass.available) compass.heading else 0f }, qibla = qibla.toFloat(), aligned = aligned)
                 }
+                // الدرجات الصحيحة وجهتها (موجب = لليمين): يتبدل النص مع كل درجة لا مع كل قراءة
+                val degrees by remember(compass, qibla) { derivedStateOf { turn(qibla, compass.heading).let { if (it > 0) it.toInt() else -1 - (-it).toInt() } } }
                 val hintColor by animateColorAsState(
                     if (aligned) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface, tween(Motion.MEDIUM), label = "hint"
                 )
@@ -113,8 +115,8 @@ fun QiblaScreen(onBack: (() -> Unit)? = null) {
                     when {
                         !hasSensor -> s.noCompass
                         aligned -> s.facingQibla
-                        diff > 0 -> s.turnRight(abs(diff).toInt())
-                        else -> s.turnLeft(abs(diff).toInt())
+                        degrees >= 0 -> s.turnRight(degrees)
+                        else -> s.turnLeft(-1 - degrees)
                     },
                     Modifier.fillMaxWidth(), textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.bodyLarge.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold),
@@ -136,7 +138,10 @@ fun QiblaScreen(onBack: (() -> Unit)? = null) {
             QiblaCard {
                 QiblaStatRow(s.location, s.placeName(place))
                 QiblaStatRow(s.distanceToKaaba, Fmt.num(PrayTimes.distanceKm(place.lat, place.lng), 0) + " " + s.unitKm)
-                if (hasSensor) QiblaStatRow(s.phoneHeading, "${heading.toInt()}°")
+                if (hasSensor) {
+                    val heading by remember(compass) { derivedStateOf { compass.heading.toInt() } }
+                    QiblaStatRow(s.phoneHeading, "$heading°")
+                }
             }
         }
         item {
@@ -193,6 +198,9 @@ fun QiblaScreen(onBack: (() -> Unit)? = null) {
     }
 }
 
+/** كم يستدير من اتجاهه [heading] إلى القبلة بالدرجات، بأقصر طريق (موجب = لليمين) */
+private fun turn(qibla: Double, heading: Float): Double = (((qibla - heading) % 360) + 540) % 360 - 180
+
 /** بطاقة الصفحة كما في iPhone: بيضاء بزوايا 22 وحد رفيع، وحشوة 16 */
 @Composable
 private fun QiblaCard(content: @Composable ColumnScope.() -> Unit) {
@@ -244,7 +252,7 @@ private fun QiblaLinkRow(icon: ImageVector, title: String, sub: String, onClick:
 }
 
 @Composable
-private fun Compass(heading: Float, qibla: Float, aligned: Boolean) {
+private fun Compass(heading: () -> Float, qibla: Float, aligned: Boolean) {
     // عند الاتجاه الصحيح: الحلقة تتذهّب وتنبض هالة حولها
     val ring by animateColorAsState(if (aligned) Gold else MaterialTheme.colorScheme.primaryContainer, tween(Motion.MEDIUM), label = "ring")
     val glowOn by animateFloatAsState(if (aligned) 1f else 0f, tween(Motion.LONG), label = "glow")
@@ -268,7 +276,7 @@ private fun Compass(heading: Float, qibla: Float, aligned: Boolean) {
         val mw = 12.dp.toPx(); val mh = 18.dp.toPx(); val my = c.y - r + 7.dp.toPx() - mh / 2
         val mark = Path().apply { moveTo(c.x, my); lineTo(c.x - mw, my + mh); lineTo(c.x + mw, my + mh); close() }
         drawPath(mark, primary)
-        rotate(-heading, c) {
+        rotate(-heading(), c) {
             for (a in 0 until 360 step 10) {
                 val long = a % 30 == 0
                 val rad = a.toDouble() * kotlin.math.PI / 180.0

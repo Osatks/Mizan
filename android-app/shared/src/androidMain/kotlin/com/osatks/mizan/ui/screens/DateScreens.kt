@@ -41,6 +41,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -269,10 +270,11 @@ fun AgeScreen(onBack: () -> Unit) {
 @Composable
 fun EventsScreen(onBack: () -> Unit) {
     val s = LocalStrings.current
-    var now by remember { mutableStateOf(LocalDateTime.now()) }
+    // الثواني تُقرأ في العدّ التنازلي وحده، واليوم مشتق منها: لا تُعاد الصفحة كلها كل ثانية
+    val now = remember { mutableStateOf(LocalDateTime.now()) }
     val active = com.osatks.mizan.ui.LocalPageActive.current
-    LaunchedEffect(active) { while (true) { now = LocalDateTime.now(); if (!active) break; delay(1000L) } }
-    val today = now.toLocalDate()
+    LaunchedEffect(active) { while (true) { now.value = LocalDateTime.now(); if (!active) break; delay(1000L) } }
+    val today by remember { derivedStateOf { now.value.toLocalDate() } }
     val upcoming = remember(today) { upcomingEvents(today) }
     var sel by remember {
         val wanted = Pending.event
@@ -283,10 +285,10 @@ fun EventsScreen(onBack: () -> Unit) {
     ToolPage(s.eventsTitle, s.eventsSubtitle, onBack, sharedKey = "events", icon = TOOL_ICONS["events"]) {
         if (upcoming.isNotEmpty()) {
             val (e, date, y) = upcoming[sel.coerceIn(upcoming.indices)]
-            val left = durationBetween(now, date.atStartOfDay()).let { if (it.isNegative()) Duration.ZERO else it }
             val text = s.events.getValue(e.key)
             item {
                 ResultCard("${e.emoji} ${text.name}", s.hijriDate(e.d, e.m, y), s.greg(date)) {
+                    val left = durationBetween(now.value, date.atStartOfDay()).let { if (it.isNegative()) Duration.ZERO else it }
                     Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         CountTile(left.inWholeDays, s.unitDays)
                         CountTile(left.inWholeHours % 24, s.unitHours)

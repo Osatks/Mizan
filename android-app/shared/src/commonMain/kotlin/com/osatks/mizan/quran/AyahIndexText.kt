@@ -21,7 +21,13 @@ object AyahIndexText {
                 else -> append(ch)
             }
         }
-    }.replace(SPACES, " ").trim()
+    }.let { if (needsSpacing(it)) it.replace(SPACES, " ") else it }.trim()
+
+    /** أفي النص مسافتان متتاليتان أو فراغ غير المسافة؟ (نص المصحف بلا شيء منها، فيُكتفى به دون التعبير النمطي) */
+    private fun needsSpacing(t: String): Boolean {
+        for (i in t.indices) if (t[i] == ' ') { if (i > 0 && t[i - 1] == ' ') return true } else if (t[i].isWhitespace()) return true
+        return false
+    }
 
     /** صيغتا نص الآية للبحث: بلا تشكيل كما يُكتب، ومطبَّعاً كما يطبّعه بحث التطبيق (بلا تكرار) */
     fun alternates(clean: String, uthmani: String): List<String> {

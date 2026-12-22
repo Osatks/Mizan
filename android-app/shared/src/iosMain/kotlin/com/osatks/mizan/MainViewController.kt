@@ -37,10 +37,11 @@ fun MainViewController(): UIViewController {
     PlaceNames.onNamed = { IosWidgets.refresh() }
     // طلب التقييم بلطف بعد استعمال حقيقي (IosNav.shown)
     ReviewPrompt.onLaunch()
-    // الأذكار من أكثر ما يُفتح من الرئيسية: تُقرأ أقسامها مسبقاً، فتظهر كاملة من أول فتح
+    // الأذكار من أكثر ما يُفتح من الرئيسية: تُقرأ أقسامها وترجمتها مسبقاً، فتظهر كاملة من أول فتح
     MainScope().launch {
         delay(3000)
-        withContext(Dispatchers.IO) { runCatching { com.osatks.mizan.adhkar.Adhkar.sections() } }
+        val lang = com.osatks.mizan.i18n.Lang.current
+        withContext(Dispatchers.IO) { com.osatks.mizan.adhkar.Adhkar.warm(lang) }
     }
     // المتحكم الجذر من Swift (MizanNavigation.install)؛ احتياطاً إن لم يُسجَّل: الرئيسية وحدها
     return IosNav.root() ?: IosNav.page("home", tab = true).also { IosStatusBar.controller = it }

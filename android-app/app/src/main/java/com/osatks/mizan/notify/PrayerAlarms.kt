@@ -54,7 +54,13 @@ object PrayerAlarms {
     fun notificationId(key: String) = key.hashCode()
     private fun endNotificationId(key: String) = "end-$key".hashCode()
 
+    /*
+     * الجدولة تُطلب من الواجهة (تغيير إعداد) ومن الخلفية (مع كل فتح للتطبيق، LaunchWork) ومن المستقبلات، فهي واحدة بعد
+     * واحدة (Synchronized): كل منها تقرأ الإعدادات حين يأتي دورها، فالأخيرة تجدول بآخر إعداد
+     */
+
     /** إنشاء القنوات أو تحديث أسمائها بلغة الواجهة الحالية (لا يغيّر إعدادات المستخدم للقناة) */
+    @Synchronized
     fun ensureChannel(ctx: Context) {
         AppSettings.init(ctx)
         val s = Lang.current.strings
@@ -106,11 +112,13 @@ object PrayerAlarms {
         return PendingIntent.getBroadcast(ctx, REQ, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
+    @Synchronized
     fun cancel(ctx: Context) {
         val am = ctx.getSystemService(AlarmManager::class.java)
         am.cancel(pending(ctx, ""))
     }
 
+    @Synchronized
     fun scheduleNext(ctx: Context) {
         AppSettings.init(ctx)
         // تذكير قبل خروج الوقت مستقل عن تنبيه الأذان: يُعاد قبل أي خروج مبكر هنا
@@ -154,6 +162,7 @@ object PrayerAlarms {
      * يجدول تذكير «قبل خروج الوقت» القادم: أقرب موعد بعد الآن بين صلوات اليوم المفعّلة، ومن الأمس (العشاء ينتهي بمنتصف
      * الليل وقد يقع تذكيرها بعد الثانية عشرة) ومن الغد. الحساب في [EndAlerts] المشترك مع iOS.
      */
+    @Synchronized
     fun scheduleEnd(ctx: Context) {
         AppSettings.init(ctx)
         val am = ctx.getSystemService(AlarmManager::class.java)

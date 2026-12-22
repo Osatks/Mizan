@@ -152,6 +152,8 @@ internal fun NativeTasbihView(onBack: (() -> Unit)?, modifier: Modifier) {
         val st = Tasbih.state
         val goal = st.goal
         val taps = session.taps
+        // الأدلة لا تتغير مع العدّ: تُبنى مرة لا مع كل لمسة على الحبة
+        val proofs = remember(lang, quran, trText) { nativeProofs(Evidence.tasbih, lang, quran, trText) }
         // ما يُكتب حين يبلغ العدد هدف الذكر الحالي (كرسالة شاشة Compose)
         val doneMessage = when {
             goal <= 0 -> ""
@@ -198,7 +200,7 @@ internal fun NativeTasbihView(onBack: (() -> Unit)?, modifier: Modifier) {
                     "kinds" to linkedMapOf(
                         "quran" to s.proofQuran, "hadith" to s.proofHadith, "consensus" to s.proofConsensus, "scholars" to s.proofScholars,
                     ),
-                    "points" to nativeProofs(Evidence.tasbih, lang, quran, trText),
+                    "points" to proofs,
                 ),
                 "c" to linkedMapOf(
                     "primary" to hex(cs.primary), "primaryContainer" to hex(cs.primaryContainer),

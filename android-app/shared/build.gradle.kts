@@ -49,6 +49,26 @@ kotlin {
     }
 }
 
+// إطار iPhone للنسخة النهائية بلا جدول رموزه المحلية (نحو ٢٠٧ آلاف اسم، ١٥ م.ب من حجم التطبيق في الجهاز): لا يلزم للتشغيل،
+// و Xcode ينزعه من أهدافه هو (strip -x للأُطر) ولا ينزعه من إطار جاهز يُضمَّن كما هو. رموز تقارير الأعطال في
+// Shared.framework.dSYM الذي يُنشئه مترجم Kotlin قبل هذا (والمعرّف UUID نفسه)
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinNativeLink>().matching { it.name == "linkReleaseFrameworkIosArm64" }.configureEach {
+    doLast {
+        val binary = outputFile.get().resolve("Shared")
+        // بلا dSYM تبقى الرموز في الإطار فلا يضيع معنى تقارير الأعطال
+        if (!binary.isFile || !outputFile.get().resolveSibling("Shared.framework.dSYM").isDirectory) return@doLast
+        val before = binary.length()
+        val code = ProcessBuilder("xcrun", "strip", "-x", binary.path).inheritIO().start().waitFor()
+        // تعذّر النزع لا يوقف البناء: الإطار يبقى صالحاً كما هو
+        logger.lifecycle("strip -x Shared: exit $code, ${before / 1_000_000} MB -> ${binary.length() / 1_000_000} MB")
+    }
+}
+
+// التخطي القوي (strong skipping) مفعّل افتراضياً منذ Kotlin 2.0.20؛ وهذه أنواع من مكتبات تُقارَن بقيمتها فيُتخطى ما لم يتغير
+composeCompiler {
+    stabilityConfigurationFiles.add(rootProject.layout.projectDirectory.file("compose-stability.conf"))
+}
+
 android {
     namespace = "com.osatks.mizan.shared"
     compileSdk = 36

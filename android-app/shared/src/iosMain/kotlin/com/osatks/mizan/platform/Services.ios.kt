@@ -3,9 +3,7 @@
 package com.osatks.mizan.platform
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import com.osatks.mizan.core.ALERT_PRAYERS
 import com.osatks.mizan.core.AlertMode
 import com.osatks.mizan.core.AppSettings
@@ -48,6 +46,8 @@ import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNNotificationSound
 import platform.UserNotifications.UNUserNotificationCenter
 import platform.darwin.NSObject
+import platform.darwin.dispatch_async
+import platform.darwin.dispatch_queue_create
 
 /**
  * تنبيهات الأذان في iOS: إشعارات محلية مجدولة مسبقاً لأيام قادمة (لا يوجد منبّه يعمل في الخلفية).
@@ -73,6 +73,14 @@ actual object PrayerAlerts {
         val center = UNUserNotificationCenter.currentNotificationCenter()
         // التطبيق مفتوح عند دخول الوقت: الأذان كاملاً أو نمط الاهتزاز المختار بدل صوت الإشعار
         if (center.delegate == null) center.delegate = alertPresenter
+        // عشرات الطلبات إلى خدمة الإشعارات (تُطلب مع كل فتح): على طابور متسلسل لا على خيط الواجهة. تُقرأ الإعدادات عند
+        // التنفيذ، فآخر طلب يجدول بآخر إعداد
+        dispatch_async(queue) { schedule(center) }
+    }
+
+    private val queue = dispatch_queue_create("mizan.alerts", null)
+
+    private fun schedule(center: UNUserNotificationCenter) {
         center.removeAllPendingNotificationRequests()
         val s = Lang.current.strings
         val p = AppSettings.place
@@ -300,11 +308,10 @@ private class HeadingWatcher(val onHeading: (Float, Boolean) -> Unit) : NSObject
 @Composable
 actual fun rememberCompass(lat: Double, lng: Double): Compass {
     val available = remember { CLLocationManager.headingAvailable() }
-    var heading by androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
-    var low by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val compass = remember { Compass(available) }
     androidx.compose.runtime.DisposableEffect(available) {
-        val w = if (available) HeadingWatcher { h, l -> heading = h; low = l }.also { it.start() } else null
+        val w = if (available) HeadingWatcher { h, l -> compass.heading = h; compass.accuracyLow = l }.also { it.start() } else null
         onDispose { w?.stop() }
     }
-    return Compass(heading, available, low)
+    return compass
 }

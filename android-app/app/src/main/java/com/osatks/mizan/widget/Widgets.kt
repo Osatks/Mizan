@@ -348,7 +348,7 @@ class AyahWidget : MizanWidget() {
         setTextViewText(R.id.title, s.ayahOfDay)
         setTextViewText(R.id.ayah, "﴿${QuranData.withoutBismillah(text, i)}﴾")
         // المعنى بلغة الواجهة إن كانت ترجمته على الجهاز (تُنزَّل من موقع ميزان لغير المضمّن)
-        val meaning = Sources.translationFor(lang)?.let { tr -> runBlocking { QuranData.sourceOrNull(tr.id) }?.getOrNull(i) }
+        val meaning = Sources.translationFor(lang)?.let { tr -> runBlocking { QuranData.pick(tr.id, listOf(i)) }?.get(i) }
         if (!meaning.isNullOrBlank()) {
             setTextViewText(R.id.meaning, meaning)
             setViewVisibility(R.id.meaning, View.VISIBLE)

@@ -160,7 +160,7 @@ internal fun NativeAdhkarView(
                     linkedMapOf<String, Any?>(
                         "key" to gr.key, "title" to if (x.groups.size > 1) title else null,
                         "items" to gr.items.map { d ->
-                            val itr = tr.items[d.id]
+                            val itr = if (lang == Lang.AR) null else tr.items[d.id]
                             val note = if (lang == Lang.AR) d.note else itr?.note ?: d.note
                             linkedMapOf<String, Any?>(
                                 "id" to d.id, "ar" to d.ar, "tr" to translation(d, tr, lang, quranTr),

@@ -165,6 +165,16 @@ object QuranMeta {
 
     fun index(surah: Int, ayah: Int): Int = STARTS[surah - 1] + ayah - 1
 
+    /** أهي أول آية في سورتها؟ (بلا إنشاء زوج كما في [locate]، فتُسأل عن آيات المصحف كلها) */
+    fun isSurahStart(index: Int): Boolean {
+        var lo = 0; var hi = SURAHS - 1
+        while (lo < hi) {
+            val mid = (lo + hi + 1) / 2
+            if (STARTS[mid] <= index) lo = mid else hi = mid - 1
+        }
+        return STARTS[lo] == index
+    }
+
     /** (السورة، الآية) من الفهرس العام */
     fun locate(index: Int): Pair<Int, Int> {
         var lo = 0; var hi = SURAHS - 1

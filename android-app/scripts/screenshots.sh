@@ -5,11 +5,11 @@ PKG=com.mizan.almuslim
 # وصف زر إعداد العرض في صفحة السورة بالعربية (s.displayTitle)
 DISPLAY_DESC="العرض"
 # اسم الملف يحمل رقم الإصدار (mizan-2.1.N-debug.apk)
-APK=$(ls android-app/app/build/outputs/apk/debug/*.apk | head -1)
+APK=$(ls android-app/app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)
 OUT=screenshots
 mkdir -p "$OUT"
 
-adb install -r "$APK"
+[ -z "$APK" ] || adb install -r "$APK"
 adb logcat -c || true
 adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS || true
 adb shell settings put system screen_off_timeout 600000 || true
@@ -44,6 +44,79 @@ tap_text() {
   set -- $b
   [ $# -eq 4 ] && adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
 }
+
+# ---------- ONLY=perf: قياس السرعة ----------
+# سرعة الفتح من إغلاق تام (TotalTime من am start -W)، وتقطّع الإطارات (dumpsys gfxinfo) في تمرير الرئيسية وعشر صفحات من
+# المصحف، والذاكرة. لا يعتمد إلا على ما في النسخ السابقة أيضاً (الوسيطان route و demo)، فيُقارن به القديم بالجديد:
+#   ONLY=perf bash android-app/scripts/screenshots.sh                         النسخة المثبتة
+#   ONLY=perf PERF_APKS="old.apk new.apk" bash android-app/scripts/screenshots.sh   كل نسخة بعد تثبيتها من جديد
+# نسخة release هي المقياس (نسخة debug بلا R8 ولا ترجمة مسبقة)؛ وغير الموقَّعة منها تُوقَّع هنا بمفتاح تجريبي.
+PERF_RUNS="${PERF_RUNS:-12}"
+stats() { sort -n | awk '{ v[NR]=$1 } END { if (!NR) { print "no data"; exit } m = NR % 2 ? v[(NR+1)/2] : (v[NR/2]+v[NR/2+1])/2; printf "median %s  min %s  max %s  (n=%d)", m, v[1], v[NR], NR }'; }
+perf_start() { adb shell am start -W -S -n $PKG/com.osatks.mizan.MainActivity --es route "'$1'" --es lang ar --ez demo true | tr -d '\r'; }
+perf_frames() {
+  adb shell dumpsys gfxinfo $PKG | tr -d '\r' | grep -E '^(Total frames rendered|Janky frames|50th percentile|90th percentile|95th percentile|99th percentile|Number Missed Vsync|Number Slow UI thread|Number Slow issue draw commands|Number Frame deadline missed)' | sed 's/^/    /'
+}
+# نسخة بلا توقيع لا تُثبَّت: تُوقَّع بمفتاح تجريبي (الأداتان من Android SDK و JDK)
+perf_install() {
+  apk="$1"
+  signer=$(command -v apksigner || ls "${ANDROID_HOME:-/opt/sdk}"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
+  if [ -n "$signer" ] && ! "$signer" verify "$apk" > /dev/null 2>&1; then
+    ks="$OUT/perf.keystore"
+    [ -f "$ks" ] || keytool -genkeypair -keystore "$ks" -storepass android -keypass android -alias perf -keyalg RSA -keysize 2048 -validity 1000 -dname CN=perf > /dev/null 2>&1
+    "$signer" sign --ks "$ks" --ks-pass pass:android --out "$OUT/perf-signed.apk" "$apk" && apk="$OUT/perf-signed.apk"
+  fi
+  adb uninstall $PKG > /dev/null 2>&1 || true
+  adb install "$apk"
+  adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS > /dev/null 2>&1 || true
+}
+perf() {
+  size=$(adb shell wm size | tr -d '\r' | grep -o '[0-9]*x[0-9]*' | tail -1); W=${size%x*}; H=${size#*x}
+  echo "== $1 ($(adb shell dumpsys package $PKG | tr -d '\r' | grep -m1 -o 'versionName=[^ ]*'))"
+  # كما يفعل متجر Play عند التثبيت: القواعد المضمّنة في الحزمة (assets/dexopt) تُثبَّت ثم تُترجم بها
+  perf_start home > /dev/null; sleep 8
+  adb shell am broadcast -a androidx.profileinstaller.action.INSTALL_PROFILE -n $PKG/androidx.profileinstaller.ProfileInstallReceiver > /dev/null 2>&1
+  sleep 2; adb shell am force-stop $PKG
+  echo "  compile: $(adb shell cmd package compile -f -m speed-profile $PKG | tr -d '\r' | tail -1), $(adb shell dumpsys package dexopt | tr -d '\r' | grep -A3 "\[$PKG\]" | grep -m1 -o 'status=[^]]*')"
+  # أول فتح بعد الترجمة لا يُحسب
+  perf_start home > /dev/null; sleep 5
+  : > "$OUT/perf-times.txt"
+  for i in $(seq "$PERF_RUNS"); do
+    adb shell am force-stop $PKG; sleep 2
+    r=$(perf_start home)
+    echo "$r" | grep -q 'LaunchState: \(WARM\|HOT\)' && continue
+    echo "$r" | sed -n 's/^TotalTime: *//p' >> "$OUT/perf-times.txt"
+    sleep 3
+  done
+  echo "  cold start TotalTime (ms): $(stats < "$OUT/perf-times.txt")   [$(tr '\n' ' ' < "$OUT/perf-times.txt")]"
+
+  perf_start home > /dev/null; sleep 6
+  adb shell dumpsys gfxinfo $PKG reset > /dev/null
+  for i in 1 2 3 4 5; do
+    adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 4)) 250; sleep 1
+    adb shell input swipe $((W / 2)) $((H / 4)) $((W / 2)) $((H * 3 / 4)) 250; sleep 1
+  done
+  echo "  Home scroll (10 swipes):"; perf_frames
+
+  # الصفحات تُقلَّب من اليسار إلى اليمين. مرة أولى تُنزَّل فيها خطوط الصفحات فلا تدخل الشبكة في القياس، ثم من بداية جديدة
+  for pass in warm measured; do
+    perf_start "surah/2" > /dev/null; sleep $([ $pass = warm ] && echo 16 || echo 6)
+    adb shell dumpsys gfxinfo $PKG reset > /dev/null
+    for i in 1 2 3 4 5 6 7 8 9 10; do
+      adb shell input swipe $((W / 5)) $((H / 2)) $((W * 4 / 5)) $((H / 2)) 180; sleep $([ $pass = warm ] && echo 3 || echo 1)
+    done
+  done
+  echo "  Mushaf (10 pages):"; perf_frames
+  echo "  memory: $(adb shell dumpsys meminfo $PKG | tr -d '\r' | grep -m1 -E 'TOTAL PSS|TOTAL ' | tr -s ' ')"
+}
+if [ "${ONLY:-}" = "perf" ]; then
+  adb shell cmd uimode night no > /dev/null 2>&1 || true
+  if [ -n "${PERF_APKS:-}" ]; then
+    for a in $PERF_APKS; do perf_install "$a"; perf "$a"; done
+  else perf "installed"; fi | tee "$OUT/perf.txt"
+  rm -f "$OUT/perf-times.txt" "$OUT/perf-signed.apk" "$OUT/perf.keystore"
+  exit 0
+fi
 
 # ONLY=new: لقطات ميزات 2.5.0 وحدها (Actions ← Android Screenshots ← only=new)
 swipe_up() { adb shell input swipe 540 1900 540 700 500; sleep 2; }

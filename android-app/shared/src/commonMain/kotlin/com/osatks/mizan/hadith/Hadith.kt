@@ -39,7 +39,20 @@ object Hadiths {
 
     private val lock = Lock()
     private var order: List<String>? = null
-    private val files = SyncMap<String, Map<String, HadithText>>()
+    private val files = SyncMap<String, Items>()
+
+    /**
+     * أحاديث ملف لغة: مواضعها في نصه، ويُحلَّل الحديث حين يُطلب. الرئيسية والأدوات تعرض حديثاً واحداً من ٣٦٦ (بشروحها
+     * وفوائدها نحو نصف مليون حرف)، فلا تُحلَّل كلها له
+     */
+    private class Items(private val at: Map<String, Json.Slice>) {
+        @Suppress("UNCHECKED_CAST")
+        operator fun get(id: String): HadithText? {
+            val m = at[id]?.read() as? Map<String, Any?> ?: return null
+            fun s(k: String) = (m[k] as? String).orEmpty()
+            return HadithText(s("title"), s("text"), s("expl"), (m["benefits"] as? List<Any?>).orEmpty().filterIsInstance<String>(), s("grade"), s("takhrij"))
+        }
+    }
 
     private val FALLBACK = mapOf("ms" to "id", "kk" to "ru", "uz" to "ru")
 
@@ -50,14 +63,10 @@ object Hadiths {
     fun clearCache() = files.removeKeys { it != "ar" }
 
     @Suppress("UNCHECKED_CAST")
-    private fun file(code: String): Map<String, HadithText> = files.getOrPut(code) {
-        val o = open("hadith/$code.json")?.let { Json.obj(it.decodeToString()) } ?: return@getOrPut emptyMap()
+    private fun file(code: String): Items = files.getOrPut(code) {
+        val o = open("hadith/$code.json")?.let { Json.Doc(it.decodeToString(), split = "items") } ?: return@getOrPut Items(emptyMap())
         if (code == "ar") lock.locked { order = (o["order"] as? List<Any?>).orEmpty().filterIsInstance<String>() }
-        (o["items"] as? Map<String, Any?>).orEmpty().mapNotNull { (id, v) ->
-            val m = v as? Map<String, Any?> ?: return@mapNotNull null
-            fun s(k: String) = (m[k] as? String).orEmpty()
-            id to HadithText(s("title"), s("text"), s("expl"), (m["benefits"] as? List<Any?>).orEmpty().filterIsInstance<String>(), s("grade"), s("takhrij"))
-        }.toMap()
+        Items((o["items"] as? Map<String, Json.Slice>).orEmpty())
     }
 
     /** ترتيب الأحاديث (معرّفاتها) */

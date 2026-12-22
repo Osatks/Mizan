@@ -3,9 +3,11 @@ package com.osatks.mizan.core
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.osatks.mizan.platform.Lock
+import com.osatks.mizan.platform.locked
+import kotlin.concurrent.Volatile
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 
 /** سبب صيام التطوع في يوم؛ [key] مفتاح اسمه في Strings.fastingKinds */
@@ -164,16 +166,22 @@ object Fasting {
     const val LOG_SIZE = 40
     const val SUNNAH_SIZE = 500
 
+    @Volatile
     private var loaded = false
+    private val lock = Lock()
 
     var state by mutableStateOf(FastingState())
         private set
 
+    /** يُستدعى من الواجهة ومن جدولة التنبيهات في الخلفية: الحال تُقرأ كاملة قبل أن يراها أحد مقروءة */
     fun ensure() {
         if (loaded) return
-        loaded = true
-        AppSettings.init()
-        state = read()
+        lock.locked {
+            if (loaded) return
+            AppSettings.init()
+            state = read()
+            loaded = true
+        }
     }
 
     /** يُعاد قراءة المفاتيح fast_* من الإعدادات (بعد استعادة نسخة احتياطية مثلاً) */
@@ -242,7 +250,7 @@ object Fasting {
 
     /** لحظة وقت محلي بالموقع المختار (ميلي ثانية منذ 1970) */
     fun epochMillis(at: LocalDateTime): Long {
-        val zone = runCatching { TimeZone.of(AppSettings.place.tz) }.getOrElse { TimeZone.currentSystemDefault() }
+        val zone = zoneOf(AppSettings.place.tz)
         return at.toInstant(zone).toEpochMilliseconds()
     }
 

@@ -35,39 +35,57 @@ class DhikrTr(val t: String?, val narr: String?, val fadl: String?, val note: St
  * ترجمة الأذكار بلغة: عناوين الأقسام والمجموعات، وأسماء الكتب ودرجات الأحاديث، وترجمة كل ذكر.
  * تأتي من assets/adhkar/<code>.json أو من حقل "adhkar" في حزمة اللغة؛ وما نقص يؤخذ من الإنجليزية.
  */
-class AdhkarTr(
-    val sections: Map<String, Pair<String, String>>,
-    val groups: Map<String, String>,
-    val books: Map<String, String>,
-    val grades: Map<String, String>,
-    val by: Map<String, String>,
-    val items: Map<String, DhikrTr>,
-) {
+class AdhkarTr private constructor(sections: Lazy<Map<String, Pair<String, String>>>, names: Lazy<Names>, items: Lazy<Map<String, DhikrTr>>) {
+    private class Names(
+        val groups: Map<String, String>,
+        val books: Map<String, String>,
+        val grades: Map<String, String>,
+        val by: Map<String, String>,
+    )
+
+    // تُقرأ العناوين حين تُعرض، وترجمة الأذكار (أكثر الملف) حين تُعرض الأذكار نفسها؛ الرئيسية لا تعرض إلا عنوان قسم واحد
+    val sections: Map<String, Pair<String, String>> by sections
+    private val names by names
+    val groups: Map<String, String> get() = names.groups
+    val books: Map<String, String> get() = names.books
+    val grades: Map<String, String> get() = names.grades
+    val by: Map<String, String> get() = names.by
+    val items: Map<String, DhikrTr> by items
+
     /** يكمل الناقص من ترجمة أخرى (الإنجليزية) */
     fun orElse(o: AdhkarTr) = AdhkarTr(
-        o.sections + sections, o.groups + groups, o.books + books, o.grades + grades, o.by + by,
-        (o.items.keys + items.keys).associateWith { k ->
-            val a = items[k]; val b = o.items[k]
-            DhikrTr(a?.t ?: b?.t, a?.narr ?: b?.narr, a?.fadl ?: b?.fadl, a?.note ?: b?.note)
+        lazy { o.sections + sections },
+        lazy { Names(o.groups + groups, o.books + books, o.grades + grades, o.by + by) },
+        lazy {
+            (o.items.keys + items.keys).associateWith { k ->
+                val a = items[k]; val b = o.items[k]
+                DhikrTr(a?.t ?: b?.t, a?.narr ?: b?.narr, a?.fadl ?: b?.fadl, a?.note ?: b?.note)
+            }
         },
     )
 
     companion object {
-        val EMPTY = AdhkarTr(emptyMap(), emptyMap(), emptyMap(), emptyMap(), emptyMap(), emptyMap())
+        fun from(o: Map<String, Any?>): AdhkarTr = lazily { o::get }
 
+        /** [read] يُنادى حين تُطلب الترجمة أول مرة؛ وقد يعيد الأذكار (items) مكاناً في النص لم يُحلَّل ([Json.Slice]) */
         @Suppress("UNCHECKED_CAST")
-        fun from(o: Map<String, Any?>): AdhkarTr {
-            fun strMap(k: String) = (o[k] as? Map<String, Any?>).orEmpty().mapNotNull { (a, b) -> (b as? String)?.takeIf { it.isNotBlank() }?.let { a to it } }.toMap()
+        fun lazily(read: () -> ((String) -> Any?)?): AdhkarTr {
+            val doc = lazy { read() ?: { null } }
             fun s(m: Map<String, Any?>?, k: String) = (m?.get(k) as? String)?.takeIf { it.isNotBlank() }
+            fun strMap(k: String) = (doc.value(k) as? Map<String, Any?>).orEmpty().mapNotNull { (a, b) -> (b as? String)?.takeIf { it.isNotBlank() }?.let { a to it } }.toMap()
             return AdhkarTr(
-                sections = (o["sections"] as? Map<String, Any?>).orEmpty().mapNotNull { (k, v) ->
-                    val m = v as? Map<String, Any?>
-                    s(m, "title")?.let { k to (it to (s(m, "desc") ?: "")) }
-                }.toMap(),
-                groups = strMap("groups"), books = strMap("books"), grades = strMap("grades"), by = strMap("by"),
-                items = (o["items"] as? Map<String, Any?>).orEmpty().mapValues { (_, v) ->
-                    val m = v as? Map<String, Any?>
-                    DhikrTr(s(m, "t"), s(m, "narr"), s(m, "fadl"), s(m, "note"))
+                lazy {
+                    (doc.value("sections") as? Map<String, Any?>).orEmpty().mapNotNull { (k, v) ->
+                        val m = v as? Map<String, Any?>
+                        s(m, "title")?.let { k to (it to (s(m, "desc") ?: "")) }
+                    }.toMap()
+                },
+                lazy { Names(strMap("groups"), strMap("books"), strMap("grades"), strMap("by")) },
+                lazy {
+                    (doc.value("items").let { if (it is Json.Slice) it.read() else it } as? Map<String, Any?>).orEmpty().mapValues { (_, v) ->
+                        val m = v as? Map<String, Any?>
+                        DhikrTr(s(m, "t"), s(m, "narr"), s(m, "fadl"), s(m, "note"))
+                    }
                 },
             )
         }
@@ -83,10 +101,14 @@ object Adhkar {
     var open: (String) -> ByteArray? = { Platform.asset(it) ?: ContentStore.read(it) }
 
     private var cached: List<AdhkarSection>? = null
+    private var titles: Map<String, String>? = null
     private val lock = Lock()
     private val trs = SyncMap<String, AdhkarTr>()
 
     private fun read(path: String): Map<String, Any?>? = open(path)?.let { Json.obj(it.decodeToString()) }
+
+    /** الملف تُقرأ أقسامه حين تُطلب، وأذكاره (items) مكانها في النص وحده، فتُعرف العناوين سريعاً */
+    private fun doc(path: String): Json.Doc? = open(path)?.let { Json.Doc(it.decodeToString(), later = setOf("items")) }
 
     fun sections(): List<AdhkarSection> = cached ?: lock.locked {
         cached ?: parse(read("adhkar/adhkar.json") ?: emptyMap()).also { cached = it }
@@ -97,15 +119,29 @@ object Adhkar {
 
     fun section(id: String) = sections().firstOrNull { it.id == id }
 
+    /** عنوان القسم بالعربية؛ دون قراءة الأذكار نفسها إن لم تُقرأ بعد (الرئيسية والأدوات تعرض العنوان وحده) */
+    @Suppress("UNCHECKED_CAST")
+    fun titleAr(id: String): String? {
+        cached?.let { all -> return all.firstOrNull { it.id == id }?.titleAr }
+        val t = titles ?: (doc("adhkar/adhkar.json")?.get("sections") as? List<Any?>).orEmpty().mapNotNull { v ->
+            val m = v as? Map<String, Any?>
+            (m?.get("id") as? String)?.let { it to (m["title"] as? String ?: it) }
+        }.toMap().also { titles = it }
+        return t[id]
+    }
+
     fun byId(id: String) = sections().asSequence().flatMap { it.items }.firstOrNull { it.id == id }
 
     /** ترجمة لغة الواجهة مكمَّلة بالإنجليزية (والعربية تأخذ عناوينها وأسماء الكتب من ar.json) */
     fun tr(lang: Lang): AdhkarTr = trs.getOrPut(lang.code) {
-        val en = read("adhkar/en.json")?.let(AdhkarTr::from) ?: AdhkarTr.EMPTY
+        val en = AdhkarTr.lazily { doc("adhkar/en.json")?.let { it::get } }
         if (lang == Lang.EN) return@getOrPut en
-        @Suppress("UNCHECKED_CAST")
-        val own = (lang.pack?.adhkar ?: read("adhkar/${lang.code}.json"))?.let(AdhkarTr::from) ?: AdhkarTr.EMPTY
-        own.orElse(en)
+        AdhkarTr.lazily { (lang.pack?.adhkar ?: return@lazily doc("adhkar/${lang.code}.json")?.let { it::get })::get }.orElse(en)
+    }
+
+    /** يقرأ الأقسام وترجمتها في الخلفية قبل أن تُعرض، فلا يقرؤها الخيط الرئيسي (والعربية لا تحتاج إلا أسماء الكتب والدرجات) */
+    fun warm(lang: Lang) {
+        runCatching { sections(); tr(lang).let { if (lang == Lang.AR) it.books else it.items } }
     }
 
     /** بعد تثبيت حزمة أو تحديثها */
