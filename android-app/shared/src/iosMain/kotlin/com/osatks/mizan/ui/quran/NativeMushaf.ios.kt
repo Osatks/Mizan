@@ -21,6 +21,7 @@ import com.osatks.mizan.i18n.LocalStrings
 import com.osatks.mizan.i18n.ScriptText
 import com.osatks.mizan.i18n.pack.Json
 import com.osatks.mizan.quran.Madinah
+import com.osatks.mizan.quran.PageJourneys
 import com.osatks.mizan.quran.QuranData
 import com.osatks.mizan.quran.QuranMeta
 import com.osatks.mizan.quran.QuranPrefs
@@ -68,6 +69,7 @@ class NativeMushafSession internal constructor() {
     internal var onLongPress: (Int) -> Unit = {}
     internal var onFrameTap: () -> Unit = {}
     internal var onEdge: (Int) -> Unit = {}
+    internal var onPageTap: () -> Unit = {}
     /** صفحات تعذّر تنزيل خطها (بلا اتصال): يعرض القارئ فيها زر إعادة المحاولة */
     internal val failed = mutableStateListOf<Int>()
     private val scope = MainScope()
@@ -96,6 +98,8 @@ class NativeMushafSession internal constructor() {
     fun frameTap() = onFrameTap()
     /** لمس طرف الصفحة في وضع التركيز: 1 للتالية (الطرف الأيسر)، -1 للسابقة */
     fun edge(dir: Int) = onEdge(dir)
+    /** لمس رقم الصفحة في أسفلها (أو فعل «انتقل إلى صفحة» من VoiceOver): يفتح اختيار الصفحة */
+    fun pageTap() = onPageTap()
 
     // ---------- بيانات الصفحة ----------
 
@@ -137,13 +141,14 @@ private fun hex(c: Color): String = "#" + (c.toArgb().toLong() and 0xFFFFFFFFL).
 internal actual fun NativeMushafPager(
     turns: NativeTurns, text: Array<String>, selected: Int, bottomInset: Dp, frame: Dp, focus: Boolean,
     onTap: (Int) -> Unit, onLongPress: (Int) -> Unit, onFrameTap: () -> Unit, onEdge: (Int) -> Unit,
-    hifz: Boolean, revealed: Set<Int>, modifier: Modifier,
+    onPageTap: () -> Unit, hifz: Boolean, revealed: Set<Int>, modifier: Modifier,
 ) {
     val session = remember { NativeMushafSession() }
     val tap by rememberUpdatedState(onTap)
     val long by rememberUpdatedState(onLongPress)
     val frameTap by rememberUpdatedState(onFrameTap)
     val edge by rememberUpdatedState(onEdge)
+    val pageTap by rememberUpdatedState(onPageTap)
     session.turns = turns
     session.text = text
     DisposableEffect(session) {
@@ -151,8 +156,9 @@ internal actual fun NativeMushafPager(
         session.onLongPress = { long(it) }
         session.onFrameTap = { frameTap() }
         session.onEdge = { edge(it) }
+        session.onPageTap = { pageTap() }
         onDispose {
-            session.onTap = {}; session.onLongPress = {}; session.onFrameTap = {}; session.onEdge = {}
+            session.onTap = {}; session.onLongPress = {}; session.onFrameTap = {}; session.onEdge = {}; session.onPageTap = {}
         }
     }
 
@@ -187,6 +193,18 @@ internal actual fun NativeMushafPager(
             "gold" to hex(p.gold), "goldDeep" to hex(p.goldDeep), "fill" to hex(p.fill), "fillDeep" to hex(p.fillDeep),
             "select" to hex(p.select), "press" to hex(p.press), "accent" to hex(accent), "backdrop" to hex(backdrop),
             "downloading" to st.downloading, "retry" to s.retry,
+            // فعل VoiceOver على الصفحة، ومعنى لمس رقمها في أسفلها
+            "goToPage" to s.goToPage,
+            // رحلة الانتقال إلى صفحة اختارها القارئ (مع الانتقال المطلوب نفسه، seq): أوراقها وأرقامها ومدد تقليباتها،
+            // وأسماء الأجزاء يعبر أحدها تحت الرقم الدوّار حين تتجاوز الأوراق بداية جزء
+            "journey" to jump.journey?.let { j ->
+                linkedMapOf(
+                    "kind" to j.kind.name.lowercase(), "forward" to j.forward,
+                    "sheets" to j.sheets, "pages" to j.pages, "turns" to j.turns,
+                    "lift" to PageJourneys.LIFT_MS, "land" to PageJourneys.LAND_MS,
+                    "juzStarts" to JUZ_START_PAGES, "juzNames" to (1..30).map { s.juzName(it) },
+                )
+            },
         )
     )
     session.prime(json)

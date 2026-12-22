@@ -117,6 +117,9 @@ object Kids {
         reciter = Reciters.ALL.firstOrNull { it.id == id }?.id ?: DEFAULT_RECITER
     }
 
+    /** بعد استعادة نسخة احتياطية */
+    fun reload() { loaded = false; ensure() }
+
     /** عدد النجوم كلها */
     val total: Int get() = stars.size
 

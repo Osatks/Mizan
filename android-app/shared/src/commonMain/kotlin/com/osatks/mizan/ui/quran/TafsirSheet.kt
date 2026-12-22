@@ -128,7 +128,7 @@ internal fun TafsirBody(surah: Int, ayah: Int, text: Array<String>, onAyah: (Int
                 }) { Icon(Icons.Filled.ContentCopy, s.copy, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                 IconButton(onClick = {
                     val tafsir = entry?.text.orEmpty()
-                    shareText(s, "﴿$ayahText﴾\n[$ref]\n\n${Sources.label(src, s, lang)}:\n$tafsir")
+                    shareText(s, "﴿${ayahText}﴾\n[$ref]\n\n${Sources.label(src, s, lang)}:\n$tafsir")
                 }) { Icon(Icons.Filled.Share, s.share, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
             }
 
