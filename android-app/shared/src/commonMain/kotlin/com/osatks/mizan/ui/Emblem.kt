@@ -34,9 +34,9 @@ import kotlin.math.sin
 
 /** نجمة ثمانية (ربع الحزب): مربعان متراكبان، شعار ميزان الزخرفي */
 fun DrawScope.drawStar8(center: Offset, radius: Float, color: Color, stroke: Float, rings: Boolean = true) =
-    drawStar8(star8Path(center, radius), center, radius, color, stroke, rings)
+    drawStar8(star8Squares(center, radius), center, radius, color, stroke, rings)
 
-private fun star8Path(center: Offset, radius: Float): Path {
+private fun star8Squares(center: Offset, radius: Float): Path {
     val path = Path()
     for (sq in 0..1) {
         for (i in 0..3) {
@@ -114,7 +114,7 @@ fun Modifier.starBackdrop(color: Color, radius: Dp, anchor: Alignment, dx: Dp, d
         val sign = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f
         val c = Offset(p.x + sign * dx.toPx(), p.y + dy.toPx())
         val r = radius.toPx()
-        val path = star8Path(c, r)
+        val path = star8Squares(c, r)
         onDrawBehind { rotate(if (Motion.reduced) 0f else angle.value, c) { drawStar8(path, c, r, color, stroke, rings = true) } }
     }
 }

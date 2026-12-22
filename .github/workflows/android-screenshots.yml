@@ -8,9 +8,14 @@ on:
         description: "new = only the 2.5.0 feature screens; empty = all screens"
         type: string
         default: ""
+      baseline_run:
+        description: "only=perf: run id of an earlier Android App run whose release APK is measured against this one"
+        type: string
+        default: ""
 
 permissions:
   contents: read
+  actions: read  # قياس السرعة ينزّل APK إصدار سابق للمقارنة
 
 jobs:
   screenshots:
@@ -37,6 +42,23 @@ jobs:
       - name: Build debug APK
         working-directory: android-app
         run: gradle assembleDebug --no-daemon
+
+      # قياس السرعة على نسختي الإصدار (نسخة التجربة تخفي أكثر الفرق)
+      - name: Release APKs to compare
+        if: inputs.only == 'perf'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASELINE: ${{ inputs.baseline_run }}
+        run: |
+          (cd android-app && gradle assembleRelease --no-daemon -q)
+          mkdir -p perf-apks
+          cp android-app/app/build/outputs/apk/release/*.apk perf-apks/new.apk
+          if [ -n "$BASELINE" ]; then
+            id=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$BASELINE/artifacts" --jq '.artifacts[]|select(.name=="mizan-android").id')
+            gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$id/zip" > old.zip && unzip -q old.zip -d old
+            cp "$(find old -name '*release*.apk' | head -1)" perf-apks/old.apk
+          fi
+          echo "PERF_APKS=$(ls $PWD/perf-apks/*.apk | sort -r | tr '\n' ' ')" >> "$GITHUB_ENV"
 
       - name: Enable KVM
         run: |

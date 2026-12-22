@@ -110,8 +110,10 @@ internal typealias NativePrayerSlot = @Composable (locating: Boolean, onLocate: 
 internal fun PrayerScreen(open: (String) -> Unit, nativeView: NativePrayerSlot?) {
     val s = LocalStrings.current
     val lang = LocalLang.current
-    var next by remember { mutableStateOf(PrayerUtil.next()) }
-    var now by remember { mutableStateOf(PrayerUtil.now()) }
+    // تتغيران كل ثانية: لا تُقرآن هنا بل في العدّادين وحدهما، فلا تُعاد الصفحة كلها كل ثانية
+    val next = remember { mutableStateOf(PrayerUtil.next()) }
+    val now = remember { mutableStateOf(PrayerUtil.now()) }
+    val today by remember { androidx.compose.runtime.derivedStateOf { now.value.date } }
     // اليوم المختار وجدول الشهر يبقيان بعد تبديل التبويب أو الرجوع من إعدادات الأذان
     var day by androidx.compose.runtime.saveable.rememberSaveable(
         saver = androidx.compose.runtime.saveable.Saver({ it.value.toEpochDays() }, { mutableStateOf(LocalDate.fromEpochDays(it)) })
@@ -127,7 +129,7 @@ internal fun PrayerScreen(open: (String) -> Unit, nativeView: NativePrayerSlot?)
     // العدّ كل ثانية والصفحة ظاهرة فقط (تبقى حية تحت غيرها في iOS)
     val active = com.osatks.mizan.ui.LocalPageActive.current
     LaunchedEffect(place, AppSettings.method, AppSettings.hanafi, active, native) {
-        while (true) { next = PrayerUtil.next(); now = PrayerUtil.now(); if (!active || native) break; delay(1000) }
+        while (true) { next.value = PrayerUtil.next(); now.value = PrayerUtil.now(); if (!active || native) break; delay(1000) }
     }
 
     val locate = rememberLocationRequest { r ->
@@ -151,7 +153,8 @@ internal fun PrayerScreen(open: (String) -> Unit, nativeView: NativePrayerSlot?)
     }
 
     // سجل الصلاة: يوم الصلاة الآن (بعد منتصف الليل وقبل الفجر ما زال أمس)، يُحسب كل دقيقة لا كل ثانية
-    val logDay = remember(now.date, now.hour, now.minute, place, AppSettings.method, AppSettings.hanafi) { PrayerLog.ensure(); PrayerLog.today(now) }
+    val minute by remember { androidx.compose.runtime.derivedStateOf { now.value.let { it.hour * 60 + it.minute } } }
+    val logDay = remember(today, minute, place, AppSettings.method, AppSettings.hanafi) { PrayerLog.ensure(); PrayerLog.today(PrayerUtil.now()) }
     val subtitle = s.placeLine(place, lang)
     // على الشاشة الواسعة: مواقيت اليوم وجدول الشهر متجاوران، والجدول ظاهر دائماً يتبع اليوم المختار
     ToolPage(s.prayerTitle, subtitle, sharedKey = "prayer", icon = TOOL_ICONS["prayer"], plainIcon = true) {
@@ -182,9 +185,9 @@ internal fun PrayerScreen(open: (String) -> Unit, nativeView: NativePrayerSlot?)
                             SizeTransform(clip = false)
                     },
                     label = "day"
-                ) { d -> DayTimes(d, next, now, checks = d == now.date || d == logDay) }
+                ) { d -> DayTimes(d, today, next, now, checks = d == today || d == logDay) }
                 Text(s.prayerEndsNote, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                val isToday = day == now.date
+                val isToday = day == today
                 val showMonthPill = LocalPageColumns.current == 1
                 if (!isToday || showMonthPill) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     // «اليوم» حين يكون المختار غيره
@@ -288,10 +291,16 @@ private fun PrayerCard(title: String? = null, content: @Composable androidx.comp
     }
 }
 
+/** عدّاد كل ثانية: يقرأ [text] هنا وحده، فلا يُعاد معه ما حوله */
+@Composable
+private fun Ticking(text: () -> String, style: TextStyle, color: Color) = RollingText(text(), style, color)
+
 /** الصلاة القادمة في بطاقة بتدرج لون التطبيق (كبطاقة القرآن في الرئيسية)، والعدّ إليها كل ثانية */
 @Composable
-private fun PrayerNextHero(next: NextPrayer) {
+private fun PrayerNextHero(state: androidx.compose.runtime.State<NextPrayer>) {
     val s = LocalStrings.current
+    // الصلاة ووقتها يتغيران عند الأذان، والعدّاد وحده كل ثانية
+    val next by remember(state) { androidx.compose.runtime.derivedStateOf { state.value.copy(remaining = kotlin.time.Duration.ZERO) } }
     Surface(shape = RoundedCornerShape(22.dp), color = Color.Transparent, modifier = Modifier.fillMaxWidth()) {
         Row(
             Modifier.background(HeroBrush).starBackdrop(Color.White.copy(alpha = .07f), 70.dp, Alignment.CenterEnd, (-30).dp, 0.dp, 90_000)
@@ -307,7 +316,7 @@ private fun PrayerNextHero(next: NextPrayer) {
                 Text(s.nextPrayerLabel(s.prayer(next.key)), color = Gold, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 // العدّاد بأرقام من اليسار دائماً
                 androidx.compose.runtime.CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                    RollingText(PrayerUtil.hms(next.remaining), TextStyle(fontSize = 34.sp, fontWeight = FontWeight.Black, lineHeight = 40.sp), Color.White)
+                    Ticking({ PrayerUtil.hms(state.value.remaining) }, TextStyle(fontSize = 34.sp, fontWeight = FontWeight.Black, lineHeight = 40.sp), Color.White)
                 }
                 Text(s.atTime(s.time(next.hours)), color = Color.White.copy(alpha = .8f), fontSize = 13.sp)
             }
@@ -365,25 +374,35 @@ private fun PrayerLocateButton(locating: Boolean, onClick: () -> Unit) {
  * ونهاية كل وقت وإقامته. [checks]: علامة سجل الصلاة في نهاية كل صف من صلوات اليوم
  */
 @Composable
-private fun DayTimes(day: LocalDate, next: NextPrayer, now: kotlinx.datetime.LocalDateTime, checks: Boolean) {
+private fun DayTimes(
+    day: LocalDate, today: LocalDate, next: androidx.compose.runtime.State<NextPrayer>,
+    now: androidx.compose.runtime.State<kotlinx.datetime.LocalDateTime>, checks: Boolean,
+) {
     val s = LocalStrings.current
     val ht = com.osatks.mizan.i18n.HomeText.of(LocalLang.current.code)
     val cs = MaterialTheme.colorScheme
     val t = PrayerUtil.times(day)
-    val isToday = day == now.date
-    val sec = now.time.toSecondOfDay().toDouble()
+    val isToday = day == today
     val keys = PrayTimes.PRAYERS
     // الحاضرة حتى الوقت الذي بعدها (الشروق ينهي الفجر)
-    val current = if (!isToday) null else keys.filter { !t[it].isNaN() }.let { valid ->
-        valid.lastOrNull { it != "sunrise" && t[it] * 3600 <= sec }?.takeIf { cur ->
-            val after = valid.getOrNull(valid.indexOf(cur) + 1)
-            after == null || sec < t[after] * 3600
+    val current by remember(day, isToday, t) {
+        androidx.compose.runtime.derivedStateOf {
+            val sec = now.value.time.toSecondOfDay().toDouble()
+            if (!isToday) null else keys.filter { !t[it].isNaN() }.let { valid ->
+                valid.lastOrNull { it != "sunrise" && t[it] * 3600 <= sec }?.takeIf { cur ->
+                    val after = valid.getOrNull(valid.indexOf(cur) + 1)
+                    after == null || sec < t[after] * 3600
+                }
+            }
         }
+    }
+    val nextKey by remember(day, isToday) {
+        androidx.compose.runtime.derivedStateOf { next.value.takeIf { isToday && it.at.toLocalDate() == day }?.key }
     }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         keys.forEach { key ->
             val isCur = key == current
-            val isNext = isToday && !isCur && key == next.key && next.at.toLocalDate() == day
+            val isNext = !isCur && key == nextKey
             val sunrise = key == "sunrise"
             val fg = if (isCur) cs.onPrimaryContainer else cs.onSurface
             val bg by animateColorAsState(if (isCur) cs.primaryContainer else cs.background.copy(alpha = .6f), tween(Motion.LONG), label = "row")
@@ -417,16 +436,13 @@ private fun DayTimes(day: LocalDate, next: NextPrayer, now: kotlinx.datetime.Loc
                     Spacer(Modifier.width(6.dp))
                     Column(horizontalAlignment = Alignment.End) {
                         Text(s.time(t[key]), fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = fg)
-                        val extra = when {
-                            isCur -> PrayerUtil.hms((sec - t[key] * 3600).toLong().seconds)
-                            isNext -> PrayerUtil.hms(next.remaining)
-                            else -> null
-                        }
                         val iq = AppSettings.iqama[key] ?: 0
-                        if (extra != null) Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (isCur || isNext) Row(verticalAlignment = Alignment.CenterVertically) {
                             if (isCur) { Text(ht.sinceAdhan, fontSize = 11.sp, fontWeight = FontWeight.Medium, color = fg.copy(alpha = .7f)); Spacer(Modifier.width(4.dp)) }
                             androidx.compose.runtime.CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-                                RollingText(extra, TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold), if (isCur) cs.primary else GoldDeep)
+                                Ticking({
+                                    if (isCur) PrayerUtil.hms((now.value.time.toSecondOfDay() - t[key] * 3600).toLong().seconds) else PrayerUtil.hms(next.value.remaining)
+                                }, TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold), if (isCur) cs.primary else GoldDeep)
                             }
                         } else if (iq > 0 && !t[key].isNaN()) {
                             Text(s.iqamaAt(s.time(t[key] + iq / 60.0)), fontSize = 12.sp, color = cs.primary, fontWeight = FontWeight.SemiBold)
@@ -434,7 +450,8 @@ private fun DayTimes(day: LocalDate, next: NextPrayer, now: kotlinx.datetime.Loc
                     }
                     if (check) {
                         Spacer(Modifier.width(2.dp))
-                        PrayerRowCheck(day, key, entered = PrayerLog.entered(day, t, key, now))
+                        val entered by remember(day, t, key) { androidx.compose.runtime.derivedStateOf { PrayerLog.entered(day, t, key, now.value) } }
+                        PrayerRowCheck(day, key, entered = entered)
                     }
                     // الشروق بلا علامة: وقته بمحاذاة أوقات الصلوات
                     else if (checks) Spacer(Modifier.width(37.dp))
