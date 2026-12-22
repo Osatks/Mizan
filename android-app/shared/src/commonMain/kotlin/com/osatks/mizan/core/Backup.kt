@@ -208,6 +208,10 @@ object Backup {
         QuranPrefs.reload()
         QuranProgress.reload()
         Tasbih.reload()
+        // الصيام وسجل الصلاة وركن الأطفال: حالاتها في الذاكرة تُقرأ من المستعاد
+        Fasting.reload()
+        PrayerLog.reload()
+        Kids.reload()
         LiveCountdown.forget()
         LiveTasbih.forget()
         // أندرويد 13+: اللغة إلى «لغات التطبيقات» في النظام، وإلا أعادها النظام عند العودة إلى التطبيق
