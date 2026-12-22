@@ -132,7 +132,7 @@ fun AdhkarScreen(onBack: () -> Unit, start: String = com.osatks.mizan.widget.Wid
     val list = sections
     // ترجمة الأذكار تُقرأ مع الأقسام في الخلفية، فلا ينتظرها فتح أول قسم
     val lang = LocalLang.current
-    LaunchedEffect(lang, com.osatks.mizan.content.ContentStore.version) { withContext(Dispatchers.IO) { runCatching { Adhkar.tr(lang).items } } }
+    LaunchedEffect(lang, com.osatks.mizan.content.ContentStore.version) { withContext(Dispatchers.IO) { Adhkar.warm(lang) } }
     // القسم صفحة فوق الأقسام (رجوع بالزر أو بسحب الحافة الذي يتبع الإصبع)؛ تحميل الأقسام لا يحرّك الصفحة
     com.osatks.mizan.ui.SubPages(open, root = "", onBack = { open = "" }) { id ->
         val ready = list != null

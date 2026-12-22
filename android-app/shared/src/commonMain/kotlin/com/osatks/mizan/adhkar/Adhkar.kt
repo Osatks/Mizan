@@ -139,6 +139,11 @@ object Adhkar {
         AdhkarTr.lazily { (lang.pack?.adhkar ?: return@lazily doc("adhkar/${lang.code}.json")?.let { it::get })::get }.orElse(en)
     }
 
+    /** يقرأ الأقسام وترجمتها في الخلفية قبل أن تُعرض، فلا يقرؤها الخيط الرئيسي (والعربية لا تحتاج إلا أسماء الكتب والدرجات) */
+    fun warm(lang: Lang) {
+        runCatching { sections(); tr(lang).let { if (lang == Lang.AR) it.books else it.items } }
+    }
+
     /** بعد تثبيت حزمة أو تحديثها */
     fun clearTranslations() = trs.clear()
 

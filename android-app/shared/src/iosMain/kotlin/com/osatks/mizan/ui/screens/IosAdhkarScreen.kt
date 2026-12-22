@@ -30,7 +30,7 @@ internal fun IosAdhkarScreen(onBack: () -> Unit, start: String = com.osatks.miza
     val list = sections
     val lang = LocalLang.current
     // ترجمة الأذكار تُقرأ مع الأقسام في الخلفية، فلا ينتظرها فتح أول قسم
-    LaunchedEffect(lang, com.osatks.mizan.content.ContentStore.version) { withContext(Dispatchers.IO) { runCatching { Adhkar.tr(lang).items } } }
+    LaunchedEffect(lang, com.osatks.mizan.content.ContentStore.version) { withContext(Dispatchers.IO) { Adhkar.warm(lang) } }
     var shareId by remember { mutableStateOf<String?>(null) }
     // فتح القسم والرجوع منه بانتقال النظام نفسه بين الصفحات (ينمو القسم من بطاقته ويصغر إليها)
     var origin by remember { mutableStateOf<Any?>(null) }

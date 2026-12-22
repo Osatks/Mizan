@@ -41,9 +41,7 @@ fun MainViewController(): UIViewController {
     MainScope().launch {
         delay(3000)
         val lang = com.osatks.mizan.i18n.Lang.current
-        withContext(Dispatchers.IO) {
-            runCatching { com.osatks.mizan.adhkar.Adhkar.sections(); com.osatks.mizan.adhkar.Adhkar.tr(lang).items }
-        }
+        withContext(Dispatchers.IO) { com.osatks.mizan.adhkar.Adhkar.warm(lang) }
     }
     // المتحكم الجذر من Swift (MizanNavigation.install)؛ احتياطاً إن لم يُسجَّل: الرئيسية وحدها
     return IosNav.root() ?: IosNav.page("home", tab = true).also { IosStatusBar.controller = it }

@@ -1,0 +1,122 @@
+# ما يُترجم مسبقاً من ميزان عند التثبيت (Baseline Profile)، فلا يُفسَّر سطراً سطراً في أول تشغيل بعد كل تحديث:
+# البدء، والرئيسية، وصفحات التبويبات، وصفحة المصحف وتقليبها. قواعد مكتبات Compose و AndroidX تأتي معها.
+# القواعد بأسماء الأصناف قبل R8 (يعيد تسميتها معه)، و** تشمل ما فيها من دوال ولامدا. H: كثير الاستعمال، S: في البدء، P: بعده.
+# للتحقق: gradle :app:assembleRelease ثم unzip -l على الحزمة (assets/dexopt/baseline.prof)، والقواعد بعد التوسيع في
+# app/build/intermediates/combined_art_profile/release
+
+# ---------- البدء والرئيسية ----------
+Lcom/osatks/mizan/MainActivity;
+Lcom/osatks/mizan/ui/screens/HomeScreenKt;
+HSPLcom/osatks/mizan/MainActivity;->**(**)**
+HSPLcom/osatks/mizan/MainActivity$**;->**(**)**
+SPLcom/osatks/mizan/LaunchWork;->**(**)**
+SPLcom/osatks/mizan/LaunchWork$**;->**(**)**
+SPLcom/osatks/mizan/AppShortcuts;->**(**)**
+SPLcom/osatks/mizan/AppShortcuts$**;->**(**)**
+SPLcom/osatks/mizan/notify/PrayerAlarms;->**(**)**
+SPLcom/osatks/mizan/notify/FastReminders;->schedule(**)**
+HSPLcom/osatks/mizan/App**;->**(**)**
+HSPLcom/osatks/mizan/AndroidNav;->**(**)**
+HSPLcom/osatks/mizan/PlatformRoute**;->**(**)**
+# الإعدادات والمنصة
+HSPLcom/osatks/mizan/platform/AndroidContext;->**(**)**
+HSPLcom/osatks/mizan/platform/Prefs**;->**(**)**
+HSPLcom/osatks/mizan/platform/Platform**;->**(**)**
+HSPLcom/osatks/mizan/platform/Fs;->**(**)**
+HSPLcom/osatks/mizan/platform/SyncMap;->**(**)**
+HSPLcom/osatks/mizan/platform/Lock;->**(**)**
+HSPLcom/osatks/mizan/platform/Services**;->**(**)**
+HSPLcom/osatks/mizan/platform/PrayerAlerts**;->**(**)**
+HSPLcom/osatks/mizan/core/AppSettings**;->**(**)**
+HSPLcom/osatks/mizan/core/Place**;->**(**)**
+HSPLcom/osatks/mizan/core/City;->**(**)**
+HSPLcom/osatks/mizan/core/Method;->**(**)**
+HSPLcom/osatks/mizan/core/PrayTimes**;->**(**)**
+HSPLcom/osatks/mizan/core/PrayerTimes;->**(**)**
+HSPLcom/osatks/mizan/core/DatesKt;->**(**)**
+HSPLcom/osatks/mizan/core/Hijri;->**(**)**
+HSPLcom/osatks/mizan/core/HDate;->**(**)**
+HSPLcom/osatks/mizan/core/Fmt**;->**(**)**
+HSPLcom/osatks/mizan/core/Format**;->**(**)**
+HSPLcom/osatks/mizan/core/Search;->**(**)**
+HSPLcom/osatks/mizan/core/ReviewPrompt;->**(**)**
+HSPLcom/osatks/mizan/core/AdhanResume;->**(**)**
+HSPLcom/osatks/mizan/core/LocationHelper;->**(**)**
+SPLcom/osatks/mizan/core/Fasting;->**(**)**
+SPLcom/osatks/mizan/core/EndAlerts;->**(**)**
+# اللغة: اختيارها ونصوصها المختصرة (ملفات النصوص الكبيرة تُنشأ مرة واحدة فلا تستحق الترجمة)
+HSPLcom/osatks/mizan/i18n/Lang;->**(**)**
+HSPLcom/osatks/mizan/i18n/Lang$**;->**(**)**
+HSPLcom/osatks/mizan/i18n/LangKt**;->**(**)**
+HSPLcom/osatks/mizan/i18n/LocaleSync;->**(**)**
+HSPLcom/osatks/mizan/i18n/HomeText$Companion;->**(**)**
+HSPLcom/osatks/mizan/i18n/pack/Json**;->**(**)**
+HSPLcom/osatks/mizan/i18n/pack/LangPack**;->**(**)**
+HSPLcom/osatks/mizan/i18n/pack/LanguagePacks**;->**(**)**
+# محتوى الرئيسية: آية اليوم وحديثه وأذكار الوقت
+HSPLcom/osatks/mizan/quran/QuranData**;->**(**)**
+HSPLcom/osatks/mizan/quran/QuranPrefs;->**(**)**
+HSPLcom/osatks/mizan/quran/QuranMeta;->**(**)**
+HSPLcom/osatks/mizan/quran/AyahOfDayKt;->**(**)**
+HSPLcom/osatks/mizan/quran/ShortAyahs;->**(**)**
+HSPLcom/osatks/mizan/hadith/**;->**(**)**
+HSPLcom/osatks/mizan/adhkar/Adhkar;->**(**)**
+HSPLcom/osatks/mizan/adhkar/AdhkarTr**;->**(**)**
+HSPLcom/osatks/mizan/content/ContentStore**;->**(**)**
+HSPLcom/osatks/mizan/widget/AdhkarClock**;->**(**)**
+HSPLcom/osatks/mizan/widget/AdhkarWindow;->**(**)**
+HSPLcom/osatks/mizan/widget/WidgetData;->**(**)**
+# الواجهة المشتركة: المظهر والحركة والزجاج وشريط التبويبات
+HSPLcom/osatks/mizan/ui/*;->**(**)**
+HSPLcom/osatks/mizan/ui/theme/**;->**(**)**
+HSPLcom/osatks/mizan/ui/screens/HomeScreen**;->**(**)**
+HSPLcom/osatks/mizan/ui/screens/PrayerUtil;->**(**)**
+HSPLcom/osatks/mizan/ui/screens/NextPrayer;->**(**)**
+HSPLcom/osatks/mizan/ui/screens/LocationPrompt**;->**(**)**
+HSPLcom/osatks/mizan/ui/quran/ContinueCard**;->**(**)**
+HSPLcom/osatks/mizan/ui/quran/QuranUi**;->**(**)**
+HSPLcom/osatks/mizan/ui/quran/QuranRoutes**;->**(**)**
+HSPLcom/osatks/mizan/ui/quran/GlyphPaint**;->**(**)**
+
+# ---------- الترحيب (أول ما يراه من ثبّت التطبيق) ----------
+HPLcom/osatks/mizan/ui/screens/Welcome**;->**(**)**
+HPLcom/osatks/mizan/ui/screens/ComposableSingletons$Welcome**;->**(**)**
+
+# ---------- صفحات التبويبات ----------
+HPLcom/osatks/mizan/ui/screens/PrayerScreen**;->**(**)**
+HPLcom/osatks/mizan/ui/screens/ComposableSingletons$PrayerScreen**;->**(**)**
+HPLcom/osatks/mizan/ui/screens/ToolsScreen**;->**(**)**
+HPLcom/osatks/mizan/ui/screens/SettingsScreen**;->**(**)**
+HPLcom/osatks/mizan/ui/screens/ComposableSingletons$SettingsScreen**;->**(**)**
+HPLcom/osatks/mizan/ui/screens/EvidenceCard**;->**(**)**
+HPLcom/osatks/mizan/ui/screens/EndAlertToggle**;->**(**)**
+HPLcom/osatks/mizan/ui/quran/QuranScreen**;->**(**)**
+HPLcom/osatks/mizan/ui/quran/ComposableSingletons$QuranScreen**;->**(**)**
+HPLcom/osatks/mizan/ui/quran/KhatmaCard**;->**(**)**
+HPLcom/osatks/mizan/quran/QuranProgress;->**(**)**
+HPLcom/osatks/mizan/quran/QuranSearch**;->**(**)**
+
+# ---------- المصحف وتقليب صفحاته ----------
+HPLcom/osatks/mizan/ui/quran/SurahScreen**;->**(**)**
+HPLcom/osatks/mizan/ui/quran/ComposableSingletons$SurahScreen**;->**(**)**
+HPLcom/osatks/mizan/ui/quran/MushafText**;->**(**)**
+HPLcom/osatks/mizan/ui/quran/MushafStyle**;->**(**)**
+HPLcom/osatks/mizan/ui/quran/MushafPalette;->**(**)**
+HPLcom/osatks/mizan/ui/quran/MadinahPage**;->**(**)**
+HPLcom/osatks/mizan/ui/quran/MadinahPaints;->**(**)**
+HPLcom/osatks/mizan/ui/quran/PageLayout**;->**(**)**
+HPLcom/osatks/mizan/ui/quran/MWord;->**(**)**
+HPLcom/osatks/mizan/ui/quran/MBlock;->**(**)**
+HPLcom/osatks/mizan/ui/quran/MRow;->**(**)**
+HPLcom/osatks/mizan/ui/quran/Placed;->**(**)**
+HPLcom/osatks/mizan/ui/quran/TextRow;->**(**)**
+HPLcom/osatks/mizan/ui/quran/BannerRow;->**(**)**
+HPLcom/osatks/mizan/ui/quran/BasmalaRow;->**(**)**
+HPLcom/osatks/mizan/ui/quran/AndroidGlyphPaint;->**(**)**
+HPLcom/osatks/mizan/ui/quran/Spreads;->**(**)**
+HPLcom/osatks/mizan/ui/quran/FocusMode**;->**(**)**
+HPLcom/osatks/mizan/ui/quran/ReadingControls**;->**(**)**
+HPLcom/osatks/mizan/ui/quran/ReadingPanelSlot**;->**(**)**
+HPLcom/osatks/mizan/ui/quran/AyahActions**;->**(**)**
+HPLcom/osatks/mizan/ui/quran/DeviceTilt**;->**(**)**
+HPLcom/osatks/mizan/quran/Madinah**;->**(**)**

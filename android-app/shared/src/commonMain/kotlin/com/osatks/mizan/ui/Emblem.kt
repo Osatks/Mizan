@@ -58,7 +58,7 @@ private fun DrawScope.drawStar8(path: Path, center: Offset, radius: Float, color
     }
 }
 
-/** بين خطوتين من دوران النجوم البطيء بالملي ثانية */
+/** بين خطوتين من دوران النجوم البطيء بالملي ثانية (والأسرع منها، دقيقة للدورة، بنصفها) */
 private const val STAR_STEP = 48L
 
 /**
@@ -79,12 +79,13 @@ private fun rotationAngle(periodMs: Int, label: String): State<Float> {
     val active = LocalPageActive.current
     LaunchedEffect(periodMs, active) {
         if (Motion.reduced || IsIos || !active) return@LaunchedEffect
+        val step = if (periodMs >= 90_000) STAR_STEP else STAR_STEP / 2
         val start = withFrameMillis { it }
         var now = start
         while (true) {
             // النجوم كلها على ساعة واحدة: خطوة كل ستة إطارات من 120 (ثلاثة من 60) في الإطار نفسه. في الرئيسية نجمتان أو ثلاث،
             // وكل خطوة تعيد رسم الصفحة وتمويه ما تحت الشريطين، فلا تتفرق خطواتها على إطارات متعددة
-            delay(STAR_STEP - now % STAR_STEP)
+            delay(step - now % step)
             withFrameMillis { now = it; angle.floatValue = ((it - start) % periodMs) * 360f / periodMs }
         }
     }

@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.osatks.mizan.core.AppSettings
+import com.osatks.mizan.platform.SyncMap
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cbrt
@@ -66,9 +67,11 @@ fun Color.recolor(a: Accent): Color {
 val Color.themed: Color
     @Composable @ReadOnlyComposable get() = recolor(LocalAccent.current)
 
-private val heroBrushes = Accent.entries.associateWith { Brush.linearGradient(listOf(BrandGreen.recolor(it), BrandGreenDeep.recolor(it))) }
+// لكل لون حين يُطلب: حساب العشرة كلها (بحثاً في نطاق sRGB) كان مع أول إطار، ولا يُعرض منها إلا واحد
+private val heroBrushes = SyncMap<Accent, Brush>()
 
-fun heroBrush(a: Accent): Brush = heroBrushes.getValue(a)
+fun heroBrush(a: Accent): Brush =
+    heroBrushes.getOrPut(a) { Brush.linearGradient(listOf(BrandGreen.recolor(a), BrandGreenDeep.recolor(a))) }
 
 /** تدرّج الترويسات والبطاقات البارزة بلون التطبيق */
 val HeroBrush: Brush
