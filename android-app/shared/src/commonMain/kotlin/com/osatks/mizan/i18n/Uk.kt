@@ -119,7 +119,7 @@ object Uk : Strings {
     override val searchSettingsGroup = "Налаштування"
     override val searchEmpty = "Шукайте інструменти, міста, зікри, дати й налаштування"
     override val setAsMyCity = "Використовувати для часу намазу"
-    override fun searchNoResults(q: String) = "За запитом «$q» нічого не знайдено"
+    override fun searchNoResults(q: String) = "За запитом «${q}» нічого не знайдено"
 
     // ---------- Prayer ----------
     override val prayers = mapOf(
@@ -269,8 +269,8 @@ object Uk : Strings {
     override val qiblaTitle = "Напрямок кібли"
     override val noCompass = "У вашому пристрої немає компаса. Спрямуйте його вручну за кутом нижче."
     override val facingQibla = "✓ Ви повернуті до кібли"
-    override fun turnRight(deg: Int) = "Поверніть телефон праворуч на $deg°"
-    override fun turnLeft(deg: Int) = "Поверніть телефон ліворуч на $deg°"
+    override fun turnRight(deg: Int) = "Поверніть телефон праворуч на ${deg}°"
+    override fun turnLeft(deg: Int) = "Поверніть телефон ліворуч на ${deg}°"
     override val qiblaAngle = "Кут кібли від істинної півночі"
     override fun towards(dir: String) = "Напрямок: $dir"
     override val directions = listOf("північ", "північний схід", "схід", "південний схід", "південь", "південний захід", "захід", "північний захід")
@@ -682,6 +682,15 @@ object Uk : Strings {
     override val newKhatma = "Почати новий хатм"
     override fun khatmasCompleted(n: Int) = "Завершених хатмів: $n"
     override val continuePortion = "Продовжити мою частину"
+    override val pagesTab = "Сторінки"
+    override val goToPage = "Перейти до сторінки"
+    override val openPage = "Відкрити сторінку"
+    override val goButton = "Перейти"
+    override val lastReadChip = "Останнє читання"
+    override val prevPage = "Попередня сторінка"
+    override val nextPage = "Наступна сторінка"
+    override val typePageHint = "Ввести номер сторінки"
+    override fun pageSpan(from: Int, to: Int) = "Стор. ${from}–$to"
     override val ayahOfDay = "Аят дня"
     override val focusMode = "Режим фокусування"
     override val exitFocus = "Вийти з режиму фокусування"
@@ -697,7 +706,7 @@ object Uk : Strings {
     override fun downloadingPct(pct: Int) = "Завантаження… $pct%"
     override val cancel = "Скасувати"
     override val delete = "Видалити"
-    override fun deleteTafsirQ(name: String) = "Видалити «$name» з цього пристрою?"
+    override fun deleteTafsirQ(name: String) = "Видалити «${name}» з цього пристрою?"
     override val showInTafsir = "Показувати в тафсірі"
     override val builtIn = "Вбудований"
     override fun sizeMb(mb: String) = "≈ $mb МБ"
@@ -720,7 +729,7 @@ object Uk : Strings {
     override fun downloadSized(mb: String) = "Завантажити ($mb МБ)"
     override val translationMissing = "Перекладу смислів вашою мовою ще немає на цьому пристрої."
     override val hadithMissing = "Перекладу хадису вашою мовою ще немає на цьому пристрої."
-    override fun ayahRange(from: Int, to: Int) = "Коментар до аятів $from–$to"
+    override fun ayahRange(from: Int, to: Int) = "Коментар до аятів ${from}–$to"
     override val recitation = "Читання Корану"
     override val reciter = "Читець"
     override val playRecitation = "Слухати читання"
@@ -837,13 +846,46 @@ object Uk : Strings {
     override val locationNeeded = "Укажіть своє місцезнаходження, щоб бачити точний час намазу для вашого міста"
     override val appGuide = "Огляд застосунку"
     override val appGuideSub = "Короткий огляд того, що вміє Мізан"
-    override val onboarding = listOf(
-        "Ласкаво просимо до Мізану" to "Інструменти мусульманина в одному застосунку: намаз, кібла, Коран, закят і спадщина. Без реклами, і майже все працює без інтернету.",
-        "Час намазу та кібла" to "Точний час для вашого міста зі сповіщеннями про азан, кібла за компасом, дата за хіджрою та ісламські дати.",
-        "Священний Коран" to "Сторінки Мусхафу, тафсір і читання Корану, режими фокусування та заучування, а також щоденний хатм, що відстежує ваш поступ і серію днів.",
-        "Калькулятори з доказами" to "Закят п'яти видів, спадщина та спокутування — кожне положення супроводжується доказами з Корану, Сунни та думок учених.",
-        "Знайдіть будь-що" to "Скористайтеся рядком пошуку на Головній, щоб знайти інструменти, міста, сури, аяти та зікри будь-якою мовою. Цей огляд можна повторити в Налаштуваннях.",
-    )
+    override fun guideProgress(done: Int, total: Int) = "Випробувано $done з $total"
+    override val guideTry = "Спробувати"
+    override val guideTried = "Випробувано"
+    override val guideNew = "Нове"
+    override val guideWhatsNew = "Нове в Мізані"
+    override val guideSecWorship = "Поклоніння"
+    override val guideSecQuran = "Коран"
+    override val guideSecTools = "Азкари та інструменти"
+    override val guideSecMore = "Більше"
+    override val guideGotIt = "Зрозуміло"
+    override val guideEndDesc = "Лагідне нагадування за кілька хвилин до кінця часу намазу"
+    override val guideMushafTitle = "Мединський мусхаф"
+    override val guideMushafDesc = "Друковані сторінки мусхафу з кольорами сторінки та 3D-виглядом"
+    override val guidePageDesc = "Виберіть сторінку у вкладці «Сторінки» й дивіться, як мусхаф гортається до неї"
+    override val guideTafsirDesc = "Тафсири та переклади смислів багатьма мовами: завантажуються один раз і працюють без інтернету"
+    override val guideKhatmaTitle = "Хатм і щоденний вірд"
+    override val guideKhatmaDesc = "План хатму ділить Коран на щоденні частини й стежить за вашою сталістю"
+    override val guideMemorizeTitle = "Режим заучування"
+    override val guideMemorizeDesc = "Аяти приховуються, ви читаєте напам'ять і торкаєтеся аята, щоб перевірити себе"
+    override val guideHadithTitle = "Хадис дня"
+    override val guideHadithDesc = "Достовірний хадис щодня з поясненням і уроками"
+    override val guideCalcTitle = "Закят, спадщина та калькулятори"
+    override val guideCalcDesc = "Закят усіх видів, спадщина, фідья та спокута, кожне рішення з доказом"
+    override val guideWidgetsTitle = "Віджети на головний екран"
+    override val guideWidgetsDesc = "Наступний намаз, час на сьогодні, азкари за часом і аят дня на вашому екрані"
+    override val guideWidgetsIosTitle = "Віджети, екран блокування та Watch"
+    override val guideWidgetsIosDesc = "Віджети для екрана «Початок» і екрана блокування, зворотний відлік у «Живих активностях» і Мізан на Apple Watch"
+    override val guideSpotlightTitle = "Пошук через пошук iPhone"
+    override val guideSpotlightDesc = "Введіть суру або аят у пошуку iPhone і відкрийте їх одразу в Мізані"
+    override val guideShortcutsTitle = "Ярлики значка застосунку"
+    override val guideShortcutsDesc = "Натисніть і утримуйте значок Мізану, щоб перейти до кібли, тасбіху або продовжити читання"
+    override val guideBackupDesc = "Збережіть копію налаштувань, хатму та збережених аятів. Мізан також автоматично копіюється у ваш обліковий запис Google"
+    override val guideBackupIosDesc = "Збережіть копію налаштувань, хатму та збережених аятів і синхронізуйте їх між пристроями через iCloud"
+    override val guideShareTitle = "Поділитися аятом в історії"
+    override val guideShareDesc = "Вишукане зображення формату історії для будь-якого аята зі смислом вашою мовою"
+    override val guideWidgetSteps = listOf("Натисніть і утримуйте порожнє місце на головному екрані", "Виберіть «Віджети»", "Знайдіть Мізан і перетягніть віджет на місце")
+    override val guideWidgetIosSteps = listOf("Торкніться екрана «Початок» і утримуйте, доки значки не почнуть хитатися", "Натисніть «Редагувати» › «Додати віджет» і знайдіть Мізан", "Для екрана блокування: торкніться й утримуйте його, натисніть «Налаштувати» й додайте віджет Мізану")
+    override val guideSpotlightSteps = listOf("Проведіть униз від середини екрана «Початок»", "Введіть суру або аят, наприклад «Аль-Кахф»", "Торкніться результату, щоб відкрити його одразу в Мізані")
+    override val guideShortcutSteps = listOf("Натисніть і утримуйте значок Мізану", "Виберіть ярлик: продовжити читання, кібла або тасбіх", "Або перетягніть ярлик на головний екран, щоб він був під рукою")
+    override val guideShareSteps = listOf("Відкрийте будь-яку суру й торкніться аята", "Натисніть «Поділитися» й виберіть «Зображення»", "Виберіть колір і смисл та поділіться у своїй історії")
     override val quranSources = "Текст Корану (письмо Усмані) взято з проєкту Tanzil (tanzil.net). «Тафсір аль-Муяссар» (Комплекс імені короля Фахда), «Тафсір аль-Джалалайн» і переклади смислів — із сайту tanzil.net/trans. Шрифт Корану: Amiri Quran, ліцензія SIL Open Font License. Читання Корану: EveryAyah.com."
 
     // ---------- Settings ----------

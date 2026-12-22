@@ -100,7 +100,7 @@ object Bn : Strings {
     override val searchSettingsGroup = "সেটিংস"
     override val searchEmpty = "টুল, শহর, জিকির, দিবস ও সেটিংস খুঁজুন"
     override val setAsMyCity = "নামাজের সময়ের জন্য ব্যবহার করুন"
-    override fun searchNoResults(q: String) = "“$q”-এর জন্য কোনো ফলাফল নেই"
+    override fun searchNoResults(q: String) = "“${q}”-এর জন্য কোনো ফলাফল নেই"
 
     // ---------- Prayer ----------
     override val prayers = mapOf(
@@ -250,8 +250,8 @@ object Bn : Strings {
     override val qiblaTitle = "কিবলার দিক"
     override val noCompass = "আপনার ডিভাইসে কম্পাস নেই। নিচের কোণ অনুযায়ী হাতে দিক ঠিক করুন।"
     override val facingQibla = "✓ আপনি কিবলামুখী আছেন"
-    override fun turnRight(deg: Int) = "ফোনটি $deg° ডানে ঘোরান"
-    override fun turnLeft(deg: Int) = "ফোনটি $deg° বাঁয়ে ঘোরান"
+    override fun turnRight(deg: Int) = "ফোনটি ${deg}° ডানে ঘোরান"
+    override fun turnLeft(deg: Int) = "ফোনটি ${deg}° বাঁয়ে ঘোরান"
     override val qiblaAngle = "প্রকৃত উত্তর থেকে কিবলার কোণ"
     override fun towards(dir: String) = "$dir দিকে"
     override val directions = listOf("উত্তর", "উত্তর-পূর্ব", "পূর্ব", "দক্ষিণ-পূর্ব", "দক্ষিণ", "দক্ষিণ-পশ্চিম", "পশ্চিম", "উত্তর-পশ্চিম")
@@ -663,6 +663,15 @@ object Bn : Strings {
     override val newKhatma = "নতুন খতম শুরু করুন"
     override fun khatmasCompleted(n: Int) = "সম্পন্ন খতম: $n"
     override val continuePortion = "আমার অংশ চালিয়ে যান"
+    override val pagesTab = "পৃষ্ঠা"
+    override val goToPage = "পৃষ্ঠায় যান"
+    override val openPage = "পৃষ্ঠা খুলুন"
+    override val goButton = "যান"
+    override val lastReadChip = "সর্বশেষ পড়া"
+    override val prevPage = "আগের পৃষ্ঠা"
+    override val nextPage = "পরের পৃষ্ঠা"
+    override val typePageHint = "পৃষ্ঠা নম্বর লিখুন"
+    override fun pageSpan(from: Int, to: Int) = "পৃষ্ঠা ${from}–$to"
     override val ayahOfDay = "আজকের আয়াত"
     override val focusMode = "ফোকাস মোড"
     override val exitFocus = "ফোকাস মোড থেকে বের হোন"
@@ -678,7 +687,7 @@ object Bn : Strings {
     override fun downloadingPct(pct: Int) = "ডাউনলোড হচ্ছে… $pct%"
     override val cancel = "বাতিল"
     override val delete = "মুছুন"
-    override fun deleteTafsirQ(name: String) = "“$name” এই ডিভাইস থেকে মুছবেন?"
+    override fun deleteTafsirQ(name: String) = "“${name}” এই ডিভাইস থেকে মুছবেন?"
     override val showInTafsir = "তাফসিরে দেখান"
     override val builtIn = "অ্যাপে অন্তর্ভুক্ত"
     override fun sizeMb(mb: String) = "≈ $mb MB"
@@ -701,7 +710,7 @@ object Bn : Strings {
     override fun downloadSized(mb: String) = "ডাউনলোড ($mb MB)"
     override val translationMissing = "আপনার ভাষায় অর্থের অনুবাদ এখনো এই ডিভাইসে নেই।"
     override val hadithMissing = "আপনার ভাষায় হাদিসের অনুবাদ এখনো এই ডিভাইসে নেই।"
-    override fun ayahRange(from: Int, to: Int) = "আয়াত $from–$to-এর তাফসির"
+    override fun ayahRange(from: Int, to: Int) = "আয়াত ${from}–$to-এর তাফসির"
     override val recitation = "তিলাওয়াত"
     override val reciter = "কারী"
     override val playRecitation = "তিলাওয়াত শুনুন"
@@ -818,13 +827,46 @@ object Bn : Strings {
     override val locationNeeded = "আপনার শহরের সঠিক নামাজের সময় দেখতে অবস্থান নির্ধারণ করুন"
     override val appGuide = "অ্যাপ নির্দেশিকা"
     override val appGuideSub = "মিজান কী কী করতে পারে তার এক ঝলক"
-    override val onboarding = listOf(
-        "মিজানে স্বাগতম" to "মুসলিমের প্রয়োজনীয় টুলস এক অ্যাপে: নামাজ, কিবলা, কুরআন, যাকাত ও উত্তরাধিকার। কোনো বিজ্ঞাপন নেই, আর বেশির ভাগই ইন্টারনেট ছাড়া চলে।",
-        "নামাজের সময় ও কিবলা" to "আপনার শহরের সঠিক সময় ও আজানের অ্যালার্ট, কম্পাসে কিবলা, এবং হিজরি তারিখ ও ইসলামি দিবস।",
-        "পবিত্র কুরআন" to "মুসহাফের পৃষ্ঠা, তাফসির ও তিলাওয়াত, ফোকাস ও হিফজ মোড, এবং দৈনিক খতম যা আপনার অগ্রগতি ও টানা দিনের হিসাব রাখে।",
-        "দলিলসহ ক্যালকুলেটর" to "পাঁচ প্রকারের যাকাত, উত্তরাধিকার ও কাফফারা — প্রতিটি বিধানের সঙ্গে কুরআন, সুন্নাহ ও ফকিহদের থেকে দলিল রয়েছে।",
-        "যেকোনো কিছু খুঁজুন" to "হোমের সার্চ বারে টুল, শহর, সূরা, আয়াত ও জিকির খুঁজুন, যেকোনো ভাষায়। এই পরিচিতি সেটিংস থেকে আবার দেখতে পারবেন।",
-    )
+    override fun guideProgress(done: Int, total: Int) = "${total}টির মধ্যে ${done}টি চেষ্টা করেছেন"
+    override val guideTry = "চেষ্টা করুন"
+    override val guideTried = "চেষ্টা করা হয়েছে"
+    override val guideNew = "নতুন"
+    override val guideWhatsNew = "মিজানে নতুন কী"
+    override val guideSecWorship = "ইবাদত"
+    override val guideSecQuran = "কুরআন"
+    override val guideSecTools = "যিকির ও টুলস"
+    override val guideSecMore = "আরও"
+    override val guideGotIt = "বুঝেছি"
+    override val guideEndDesc = "নামাজের সময় শেষ হওয়ার কয়েক মিনিট আগে একটি কোমল অনুস্মারক"
+    override val guideMushafTitle = "মদিনার মুসহাফ"
+    override val guideMushafDesc = "ছাপা মুসহাফের পৃষ্ঠা, পৃষ্ঠার রং ও থ্রিডি দৃশ্যসহ"
+    override val guidePageDesc = "«পৃষ্ঠা» ট্যাব থেকে একটি পৃষ্ঠা বেছে নিন এবং মুসহাফকে সেখানে উল্টে যেতে দেখুন"
+    override val guideTafsirDesc = "বহু ভাষায় তাফসির ও অর্থের অনুবাদ, একবার ডাউনলোড করে ইন্টারনেট ছাড়াই ব্যবহার করুন"
+    override val guideKhatmaTitle = "খতম ও দৈনিক ওয়ির্দ"
+    override val guideKhatmaDesc = "খতমের পরিকল্পনা কুরআনকে দৈনিক অংশে ভাগ করে এবং আপনার নিয়মিততা অনুসরণ করে"
+    override val guideMemorizeTitle = "হিফজ মোড"
+    override val guideMemorizeDesc = "আয়াত লুকানো থাকে যাতে আপনি মুখস্থ থেকে পড়েন, তারপর যাচাই করতে আয়াতটি স্পর্শ করুন"
+    override val guideHadithTitle = "আজকের হাদিস"
+    override val guideHadithDesc = "প্রতিদিন একটি সহিহ হাদিস, ব্যাখ্যা ও শিক্ষাসহ"
+    override val guideCalcTitle = "যাকাত, উত্তরাধিকার ও ক্যালকুলেটর"
+    override val guideCalcDesc = "সব ধরনের যাকাত, উত্তরাধিকার, ফিদইয়া ও কাফফারা, প্রতিটি বিধান দলিলসহ"
+    override val guideWidgetsTitle = "হোম স্ক্রিন উইজেট"
+    override val guideWidgetsDesc = "পরবর্তী নামাজ, আজকের সময়সূচি, সময়ের যিকির ও আজকের আয়াত আপনার স্ক্রিনে"
+    override val guideWidgetsIosTitle = "উইজেট, লক স্ক্রিন ও Watch"
+    override val guideWidgetsIosDesc = "হোম ও লক স্ক্রিনের জন্য উইজেট, লাইভ অ্যাক্টিভিটিতে নামাজের কাউন্টডাউন, আর Apple Watch-এ মিজান"
+    override val guideSpotlightTitle = "iPhone সার্চ থেকে খুঁজুন"
+    override val guideSpotlightDesc = "iPhone সার্চে সূরা বা আয়াত লিখুন এবং সরাসরি মিজানে খুলুন"
+    override val guideShortcutsTitle = "অ্যাপ আইকন শর্টকাট"
+    override val guideShortcutsDesc = "কিবলা, তাসবিহ বা পড়া চালিয়ে যেতে মিজানের আইকন চেপে ধরে রাখুন"
+    override val guideBackupDesc = "আপনার সেটিংস, খতম ও সংরক্ষিত আয়াতের একটি কপি রাখুন। মিজান স্বয়ংক্রিয়ভাবে আপনার Google অ্যাকাউন্টেও ব্যাকআপ হয়"
+    override val guideBackupIosDesc = "আপনার সেটিংস, খতম ও সংরক্ষিত আয়াতের একটি কপি রাখুন এবং iCloud দিয়ে আপনার ডিভাইসগুলোতে সিঙ্ক রাখুন"
+    override val guideShareTitle = "আয়াত স্টোরি হিসেবে শেয়ার করুন"
+    override val guideShareDesc = "যেকোনো আয়াতের স্টোরি মাপের সুন্দর ছবি, আপনার ভাষায় অর্থসহ"
+    override val guideWidgetSteps = listOf("হোম স্ক্রিনের ফাঁকা জায়গা চেপে ধরে রাখুন", "«উইজেট» ট্যাপ করুন", "মিজান খুঁজে উইজেটটি জায়গামতো টেনে আনুন")
+    override val guideWidgetIosSteps = listOf("আইকনগুলো কাঁপা পর্যন্ত হোম স্ক্রিন চেপে ধরে রাখুন", "«সম্পাদনা» › «উইজেট যোগ করুন» ট্যাপ করে মিজান খুঁজুন", "লক স্ক্রিনের জন্য: সেটি চেপে ধরে «কাস্টমাইজ» ট্যাপ করুন, তারপর মিজান উইজেট যোগ করুন")
+    override val guideSpotlightSteps = listOf("হোম স্ক্রিনের মাঝখান থেকে নিচে সোয়াইপ করুন", "সূরা বা আয়াত লিখুন, যেমন «আল-কাহফ»", "ফলাফলে ট্যাপ করুন, সরাসরি মিজানে খুলবে")
+    override val guideShortcutSteps = listOf("মিজানের আইকন চেপে ধরে রাখুন", "একটি শর্টকাট বেছে নিন: পড়া চালিয়ে যান, কিবলা বা তাসবিহ", "অথবা শর্টকাটটি হোম স্ক্রিনে টেনে আনুন, এক ট্যাপেই পাবেন")
+    override val guideShareSteps = listOf("যেকোনো সূরা খুলে একটি আয়াত স্পর্শ করুন", "«শেয়ার» ট্যাপ করে «ছবি» বেছে নিন", "রং ও অর্থ বেছে নিয়ে আপনার স্টোরিতে শেয়ার করুন")
     override val quranSources = "কুরআনের পাঠ (উসমানি লিপি) তানযিল প্রকল্প (tanzil.net) থেকে নেওয়া। তাফসিরে মুয়াসসার (বাদশাহ ফাহাদ কমপ্লেক্স), তাফসিরে জালালাইন ও অর্থানুবাদগুলো tanzil.net/trans থেকে নেওয়া। কুরআনের ফন্ট: Amiri Quran, SIL ওপেন ফন্ট লাইসেন্স। তিলাওয়াত: EveryAyah.com।"
 
     // ---------- Settings ----------
