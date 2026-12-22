@@ -75,7 +75,7 @@ private data class FitSize(private val min: TextUnit, private val max: TextUnit)
     override fun androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope.getFontSize(
         constraints: androidx.compose.ui.unit.Constraints, text: androidx.compose.ui.text.AnnotatedString,
     ): TextUnit {
-        fun fits(size: TextUnit) = !performLayout(constraints, text, size).hasVisualOverflow
+        fun fits(size: TextUnit) = performLayout(constraints, text, size).let { it.lineCount == 0 || !it.isLineEllipsized(it.lineCount - 1) }
         if (fits(max)) return max
         // بين أصغر مقاس (يُقبل ولو لم يتسع) وأكبر مقاس لم يتسع
         var lo = 0; var hi = ((max.value - min.value) * 2).toInt()
