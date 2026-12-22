@@ -2,5 +2,5 @@
 • Gebetstagebuch: Gebete mit einem Tippen festhalten, Woche und Monat überblicken, nachzuholende Gebete zählen.
 • „Ihr Tag“: drei Ringe für Gebete, Koranabschnitt und Adhkar.
 • Gedanken: eigene Notizen zu jedem Vers, nur für Sie.
-• Schnellerer Start und flüssigere Navigation.
+• Besser sichtbare Tasten über der Mushaf-Seite im hellen Modus und gut lesbarer Tafsir auf Nachtpapier.
 • Behoben: Nach dem Wiederherstellen einer Sicherung erscheinen Fasten- und Kinderecke-Daten sofort.

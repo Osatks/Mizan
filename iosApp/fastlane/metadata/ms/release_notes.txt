@@ -2,5 +2,5 @@
 • Log solat: catat solat dengan satu ketikan, lihat minggu dan bulan anda, dan kira solat yang perlu diqada.
 • “Hari anda”: tiga gelang untuk solat, bacaan al-Quran dan zikir.
 • Tadabur: tulis renungan anda pada mana-mana ayat, untuk anda sahaja.
-• Lebih pantas dibuka dan navigasi lebih lancar.
+• Butang di atas halaman Mushaf lebih jelas dalam mod cerah, dan tafsir mudah dibaca pada kertas malam.
 • Dibaiki: memulihkan sandaran terus memaparkan data puasa dan Sudut Kanak-kanak.

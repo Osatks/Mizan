@@ -189,7 +189,8 @@ private fun DrawScope.glow(sky: Sky, o: Offset, pos: Float, shown: Float) {
     val c = Color(sky.glow)
     val a = sky.glowAlpha * shown
     val r = (70 + 150 * low).dp.toPx()
-    drawRect(Brush.radialGradient(0f to c.copy(alpha = a), .35f to c.copy(alpha = a * .38f), 1f to c.copy(alpha = 0f), center = o, radius = r))
+    // دائرة بقدره لا الترويسة كلها: ما وراءه شفاف فلا يُرسم
+    drawCircle(Brush.radialGradient(0f to c.copy(alpha = a), .35f to c.copy(alpha = a * .38f), 1f to c.copy(alpha = 0f), center = o, radius = r), r, o)
 }
 
 private fun DrawScope.sun(sky: Sky, o: Offset, shown: Float) {

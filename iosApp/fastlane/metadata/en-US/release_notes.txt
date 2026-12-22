@@ -2,5 +2,5 @@
 • Prayer log: record your prayers with one tap, see your week and month, and keep count of prayers to make up.
 • "Your day": three rings for your prayers, Quran portion and adhkar.
 • Reflections: write your own thoughts on any ayah, private to you.
-• Faster opening and smoother navigation.
+• Clearer buttons above the Mushaf page in light mode, and tafsir that reads well on night paper.
 • Fixed: restoring a backup now shows fasting and Kids' Corner data right away.

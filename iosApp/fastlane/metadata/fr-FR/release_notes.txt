@@ -2,5 +2,5 @@
 • Journal des prières : notez vos prières d'un toucher, suivez votre semaine et votre mois, et comptez les prières à rattraper.
 • « Votre journée » : trois anneaux pour vos prières, votre lecture du Coran et vos invocations.
 • Réflexions : écrivez vos pensées sur chaque verset, pour vous seul.
-• Ouverture plus rapide et navigation plus fluide.
+• Boutons plus visibles au-dessus de la page du Mushaf en mode clair, et tafsir bien lisible sur papier nuit.
 • Corrigé : la restauration d'une sauvegarde affiche aussitôt les données du jeûne et du Coin des enfants.

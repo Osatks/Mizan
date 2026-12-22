@@ -2,5 +2,5 @@
 • Namaz günlüğü: namazlarınızı tek dokunuşla kaydedin, haftanızı ve ayınızı görün, kaza namazlarınızı sayın.
 • “Gününüz”: namaz, Kur'an ve zikirleriniz için üç halka.
 • Tefekkürlerim: her ayete kendi notunuzu yazın, yalnızca size özel.
-• Daha hızlı açılış ve daha akıcı gezinme.
+• Açık temada Mushaf sayfasının üstündeki düğmeler daha belirgin, gece kâğıdında tefsir rahat okunur.
 • Düzeltildi: yedek geri yüklenince oruç ve Çocuk Köşesi verileri hemen görünür.

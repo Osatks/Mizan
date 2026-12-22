@@ -2,5 +2,5 @@
 • Catatan salat: catat salat dengan sekali ketuk, lihat minggu dan bulan Anda, dan hitung salat yang perlu diqadha.
 • “Hari Anda”: tiga cincin untuk salat, bacaan Al-Qur'an, dan zikir.
 • Tadabur: tulis renungan Anda pada ayat mana pun, hanya untuk Anda.
-• Lebih cepat dibuka dan navigasi lebih mulus.
+• Tombol di atas halaman Mushaf lebih jelas dalam mode terang, dan tafsir mudah dibaca di kertas malam.
 • Diperbaiki: memulihkan cadangan langsung menampilkan data puasa dan Pojok Anak.
