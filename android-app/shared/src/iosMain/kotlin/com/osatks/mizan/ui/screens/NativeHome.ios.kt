@@ -29,7 +29,6 @@ import com.osatks.mizan.core.AppSettings
 import com.osatks.mizan.core.Hijri
 import com.osatks.mizan.core.PrayTimes
 import com.osatks.mizan.core.plusDays
-import com.osatks.mizan.core.zoneOf
 import com.osatks.mizan.hadith.Hadiths
 import com.osatks.mizan.i18n.HomeText
 import com.osatks.mizan.i18n.LocalLang
@@ -66,6 +65,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.Clock
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import platform.Foundation.NSNotificationCenter
 import platform.UIKit.UIViewController
@@ -161,7 +161,7 @@ internal fun NativeHomeView(open: (String) -> Unit, onLanguage: () -> Unit, modi
     val today = now.date
     val next = remember(minute, active, AppSettings.place, AppSettings.method, AppSettings.hanafi) { PrayerUtil.next() }
     // الأوقات لحظات مطلقة (epoch) في منطقة الموقع، لا تتعلق بوقت إعادة البناء
-    val zone = remember(AppSettings.place) { zoneOf(AppSettings.place.tz) }
+    val zone = remember(AppSettings.place) { runCatching { TimeZone.of(AppSettings.place.tz) }.getOrElse { TimeZone.currentSystemDefault() } }
     val nextEpoch = next.at.toInstant(zone).epochSeconds
     val nextAt by rememberUpdatedState(nextEpoch * 1000)
     LaunchedEffect(active) {
