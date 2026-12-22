@@ -28,6 +28,11 @@ on:
         description: "Reuse shared-framework-simulator from this earlier run (run id) and skip the Kotlin build"
         type: string
         default: ""
+      framework_runner:
+        description: "Mac runner for the Kotlin framework (macos-15-intel when macos-15 has no free machines)"
+        type: choice
+        options: [macos-15, macos-15-intel]
+        default: macos-15
 
 permissions:
   contents: write
@@ -66,8 +71,9 @@ jobs:
 
   framework:
     if: ${{ inputs.framework_run == '' }}
-    runs-on: macos-15
-    timeout-minutes: 45
+    # macos-15-intel (بنفس Xcode 16.4) حين لا يتوفر مشغّل macos-15: الهدف نفسه يُربط من أي منهما
+    runs-on: ${{ inputs.framework_runner || 'macos-15' }}
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v5
 

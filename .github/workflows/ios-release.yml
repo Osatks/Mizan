@@ -35,6 +35,11 @@ on:
         description: "With metadata_only + submit: submit this already-uploaded build number for review (no new build)"
         type: string
         default: ""
+      framework_runner:
+        description: "Mac runner for the Kotlin framework (macos-15-intel when macos-15 has no free machines)"
+        type: choice
+        options: [macos-15, macos-15-intel]
+        default: macos-15
 
 # لا يُرفع بناءان معاً (رقم البناء نفسه يُرفض في المرة الثانية)
 concurrency:
@@ -101,8 +106,9 @@ jobs:
   framework:
     needs: preflight
     if: ${{ !inputs.metadata_only }}
-    runs-on: macos-15
-    timeout-minutes: 45
+    # macos-15-intel (بنفس Xcode 16.4) حين لا يتوفر مشغّل macos-15: الهدف نفسه يُربط من أي منهما
+    runs-on: ${{ inputs.framework_runner || 'macos-15' }}
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v5
 
