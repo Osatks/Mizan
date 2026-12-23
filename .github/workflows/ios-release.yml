@@ -161,8 +161,9 @@ jobs:
     needs: [preflight, framework]
     # metadata_only: لا إطار ولا بناء، النصوص واللقطات وحدها
     if: ${{ !cancelled() && needs.preflight.result == 'success' && (needs.framework.result == 'success' || (inputs.metadata_only && needs.framework.result == 'skipped')) }}
-    # صورة Xcode 27 (معاينة arm64): Xcode 27.1 افتراضي و SDK iOS 27.1
-    runs-on: xcode-27
+    # صورة Xcode 27 (معاينة arm64): Xcode 27.1 افتراضي و SDK iOS 27.1. والنصوص والإرسال للمراجعة (metadata_only) طلبات
+    # إلى App Store Connect فقط: على لينكس، بلا انتظار جهاز Mac
+    runs-on: ${{ inputs.metadata_only && 'ubuntu-latest' || 'xcode-27' }}
     timeout-minutes: 90
     env:
       RAW_ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
