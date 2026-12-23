@@ -188,17 +188,41 @@ shot() {
   return 1
 }
 
+# تقارير انهيار التطبيق من المحاكي: تُنسخ إلى السجلات ويُكتب سببها
+crashes() {
+  local f
+  for f in "$HOME"/Library/Logs/DiagnosticReports/Mizan*.ips; do
+    [ -f "$f" ] && [ ! -f "$LOGS/$(basename "$f")" ] || continue
+    cp "$f" "$LOGS/"
+    echo "::error title=Crash report::$(basename "$f")"
+    python3 - "$f" <<'PY' || true
+import json,sys
+t=open(sys.argv[1]).read(); d=json.loads(t[t.index("\n"):])
+print(d.get("exception"),d.get("termination"),d.get("asi"))
+im=d.get("usedImages",[]); th=d["threads"][d.get("faultingThread",0)]
+for x in th["frames"][:25]: print("  ",im[x["imageIndex"]].get("name"),x.get("symbol"),x.get("imageOffset"))
+PY
+  done
+}
 launch() {
   local lang="$1" route="${2:-}"
   xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1 || true
   sleep 1
   # المدينة المنورة (لا مكة: القبلة منها بمسافة واتجاه)، مفتاحها وإحداثياتها كما في PrayTimes.CITIES.
   # الجولة الأولى وصفحات الدليل الجديدة بعد التحديث (guideSeen) مُشاهَدة، والمصحف بصفحاته في كل لغة (q_mode)
-  xcrun simctl launch "$UDID" "$BUNDLE" \
-    -mizan.onboarded YES -mizan.guideSeen 99 -mizan.q_mode mushaf -mizan.lang "$lang" \
-    -mizan.place_key madinah -mizan.place_lat 24.4672 -mizan.place_lng 39.6111 \
-    -mizan.place_tz Asia/Riyadh -mizan.place_method makkah -mizan.place_gps NO -mizan.method makkah \
-    -mizan.theme light -mizan.q_tone "${TONE:-}" ${route:+-mizan.open_route "$route"} >/dev/null
+# أول تشغيل بعد إقلاع محاكي جديد قد لا يعيد عملية (POSIX 3 على جهاز مزدحم): يُعاد. وانهيار التطبيق نفسه يترك تقريراً
+  local n
+  for n in 1 2 3 4; do
+    xcrun simctl launch "$UDID" "$BUNDLE" \
+      -mizan.onboarded YES -mizan.guideSeen 99 -mizan.q_mode mushaf -mizan.lang "$lang" \
+      -mizan.place_key madinah -mizan.place_lat 24.4672 -mizan.place_lng 39.6111 \
+      -mizan.place_tz Asia/Riyadh -mizan.place_method makkah -mizan.place_gps NO -mizan.method makkah \
+      -mizan.theme light -mizan.q_tone "${TONE:-}" ${route:+-mizan.open_route "$route"} >/dev/null && break
+    crashes
+    [ "$n" -lt 4 ] || { echo "::error title=Launch::the app did not start after 4 attempts"; return 3; }
+    log "launch attempt $n failed, trying again"; sleep 15
+    xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1 || true
+  done
   sleep "$LAUNCH_WAIT"
   [ -z "$route" ] || sleep "$ROUTE_WAIT"
 }
@@ -514,5 +538,6 @@ for device in $DEVICES; do
   esac
 done
 
+crashes
 log "Done"
 find "$OUT" "$CHECK_OUT" -name '*.png' 2>/dev/null | sort || true
