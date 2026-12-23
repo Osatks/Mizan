@@ -24,8 +24,11 @@
 
   function update() {
     qibla = P.qibla(loc.lat, loc.lng);
-    $("qb-angle").innerHTML = `${qibla.toFixed(1)}°`;
-    $("qb-dir").textContent = t("باتجاه {dir}", { dir: dirName(qibla) });
+    // مدينة مكة إحداثياتها الكعبة نفسها، فلا تُعطى زاوية: داخل مكة لا بد من الموقع الدقيق
+    const atKaaba = P.distanceKm(loc.lat, loc.lng) < 0.2;
+    $("qb-angle").innerHTML = atKaaba ? "—" : `${qibla.toFixed(1)}°`;
+    $("qb-dir").textContent = atKaaba ? t("داخل مكة: استخدم موقعك") : t("باتجاه {dir}", { dir: dirName(qibla) });
+    $("qb-needle").style.opacity = atKaaba ? 0 : 1;
     $("qb-loc").textContent = loc.name;
     $("qb-dist").textContent = t("{n} كم", { n: M.fmt(P.distanceKm(loc.lat, loc.lng), 0) });
     $("qb-needle").style.transform = `rotate(${qibla}deg)`;

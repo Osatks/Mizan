@@ -1,8 +1,8 @@
 /* يولَّد بواسطة scripts/fetch_fonts.py — الرخصة: src/assets/fonts/OFL.txt */
-@font-face{font-family:"Amiri";font-style:normal;font-weight:400;font-display:swap;src:url("/assets/fonts/amiri-arabic-400.106756ad.woff2") format("woff2");unicode-range:U+0600-060C,U+0610-0614,U+061B-061C,U+061F,U+0621-063A,U+0640-0656,U+0660-0671,U+06CC,U+06D4,U+06D6-06ED,U+200C-200F,U+2010-2011,U+25CC,U+FD3E-FD3F,U+FDFA-FDFB}
-@font-face{font-family:"Amiri";font-style:normal;font-weight:400;font-display:swap;src:url("/assets/fonts/amiri-latin-400.40bf0115.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Amiri";font-style:normal;font-weight:700;font-display:swap;src:url("/assets/fonts/amiri-arabic-700.e23d275f.woff2") format("woff2");unicode-range:U+0600-060C,U+0610-0614,U+061B-061C,U+061F,U+0621-063A,U+0640-0656,U+0660-0671,U+06CC,U+06D4,U+06D6-06ED,U+200C-200F,U+2010-2011,U+25CC,U+FD3E-FD3F,U+FDFA-FDFB}
-@font-face{font-family:"Amiri";font-style:normal;font-weight:700;font-display:swap;src:url("/assets/fonts/amiri-latin-700.a73a7c3b.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Amiri";font-style:normal;font-weight:400;font-display:swap;src:url("/assets/fonts/amiri-400.faf5c9dd.woff2") format("woff2");unicode-range:U+0600-060C,U+0610-0614,U+061B-061C,U+061F,U+0621-063A,U+0640-0656,U+0660-0671,U+06CC,U+06D4,U+06D6-06ED,U+200C-200F,U+2010-2011,U+25CC,U+FD3E-FD3F,U+FDFA-FDFB,U+0020-007E,U+00A0,U+00A9,U+00AB,U+00B0,U+00B7,U+00BB,U+00D7,U+00E9,U+2013-2014,U+2018-201E,U+2022,U+2026,U+20AC,U+2212}
+@font-face{font-family:"Amiri";font-style:normal;font-weight:700;font-display:swap;src:url("/assets/fonts/amiri-700.f0743478.woff2") format("woff2");unicode-range:U+0600-060C,U+0610-0614,U+061B-061C,U+061F,U+0621-063A,U+0640-0656,U+0660-0671,U+06CC,U+06D4,U+06D6-06ED,U+200C-200F,U+2010-2011,U+25CC,U+FD3E-FD3F,U+FDFA-FDFB,U+0020-007E,U+00A0,U+00A9,U+00AB,U+00B0,U+00B7,U+00BB,U+00D7,U+00E9,U+2013-2014,U+2018-201E,U+2022,U+2026,U+20AC,U+2212}
+@font-face{font-family:"Tajawal";font-style:normal;font-weight:400;font-display:swap;src:url("/assets/fonts/tajawal-400.0fa9a04d.woff2") format("woff2");unicode-range:U+0600-060C,U+0610-0614,U+061B-061C,U+061F,U+0621-063A,U+0640-0656,U+0660-0671,U+06CC,U+06D4,U+06D6-06ED,U+200C-200F,U+2010-2011,U+25CC,U+FD3E-FD3F,U+FDFA-FDFB,U+0020-007E,U+00A0,U+00A9,U+00AB,U+00B0,U+00B7,U+00BB,U+00D7,U+00E9,U+2013-2014,U+2018-201E,U+2022,U+2026,U+20AC,U+2212}
+@font-face{font-family:"Tajawal";font-style:normal;font-weight:700;font-display:swap;src:url("/assets/fonts/tajawal-700.bd127486.woff2") format("woff2");unicode-range:U+0600-060C,U+0610-0614,U+061B-061C,U+061F,U+0621-063A,U+0640-0656,U+0660-0671,U+06CC,U+06D4,U+06D6-06ED,U+200C-200F,U+2010-2011,U+25CC,U+FD3E-FD3F,U+FDFA-FDFB,U+0020-007E,U+00A0,U+00A9,U+00AB,U+00B0,U+00B7,U+00BB,U+00D7,U+00E9,U+2013-2014,U+2018-201E,U+2022,U+2026,U+20AC,U+2212}
 @font-face{font-family:"Noto Naskh Arabic";font-style:normal;font-weight:400 700;font-display:swap;src:url("/assets/fonts/noto-naskh-arabic-arabic.ec19cd0d.woff2") format("woff2");unicode-range:U+0600-060C,U+0610-0614,U+061B-061C,U+061F,U+0621-063A,U+0640-0656,U+0660-0671,U+06CC,U+06D4,U+06D6-06ED,U+200C-200F,U+2010-2011,U+25CC,U+FD3E-FD3F,U+FDFA-FDFB,U+0679,U+067E,U+0686,U+0688,U+0691,U+0698,U+06A9,U+06AF,U+06BA,U+06BE,U+06C0-06C3,U+06D2-06D3,U+06F0-06F9}
 @font-face{font-family:"Noto Naskh Arabic";font-style:normal;font-weight:400 700;font-display:swap;src:url("/assets/fonts/noto-naskh-arabic-latin.61ca5486.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Noto Sans";font-style:normal;font-weight:400 800;font-display:swap;src:url("/assets/fonts/noto-sans-cyrillic-ext.b0f5f7b2.woff2") format("woff2");unicode-range:U+0490-0493,U+049A-049B,U+04A2-04A3,U+04AE-04B1,U+04BA-04BB,U+04D8-04D9,U+04E8-04E9,U+20B4,U+2116}
@@ -15,16 +15,12 @@
 @font-face{font-family:"Noto Serif";font-style:normal;font-weight:700;font-display:swap;src:url("/assets/fonts/noto-serif-cyrillic-700.b18c0b2a.woff2") format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:"Noto Serif";font-style:normal;font-weight:700;font-display:swap;src:url("/assets/fonts/noto-serif-latin-ext-700.2bdbd586.woff2") format("woff2");unicode-range:U+0100-017F,U+0218-021B,U+02BB-02BF,U+1E0C-1E0D,U+1E24-1E25,U+1E62-1E63,U+1E6C-1E6D,U+1E92-1E93,U+20BA}
 @font-face{font-family:"Noto Serif";font-style:normal;font-weight:700;font-display:swap;src:url("/assets/fonts/noto-serif-latin-700.1b696bbf.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Tajawal";font-style:normal;font-weight:400;font-display:swap;src:url("/assets/fonts/tajawal-arabic-400.86dcc015.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC7,U+10EC9-10EEE,U+10EF0-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
-@font-face{font-family:"Tajawal";font-style:normal;font-weight:400;font-display:swap;src:url("/assets/fonts/tajawal-latin-400.a9e8e937.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Tajawal";font-style:normal;font-weight:500;font-display:swap;src:url("/assets/fonts/tajawal-arabic-500.bd45ba01.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC7,U+10EC9-10EEE,U+10EF0-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
-@font-face{font-family:"Tajawal";font-style:normal;font-weight:500;font-display:swap;src:url("/assets/fonts/tajawal-latin-500.abeac1b7.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Tajawal";font-style:normal;font-weight:700;font-display:swap;src:url("/assets/fonts/tajawal-arabic-700.18fca0c1.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC7,U+10EC9-10EEE,U+10EF0-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
-@font-face{font-family:"Tajawal";font-style:normal;font-weight:700;font-display:swap;src:url("/assets/fonts/tajawal-latin-700.aba40d14.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:"Tajawal";font-style:normal;font-weight:800;font-display:swap;src:url("/assets/fonts/tajawal-arabic-800.2e9470a6.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC7,U+10EC9-10EEE,U+10EF0-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
-@font-face{font-family:"Tajawal";font-style:normal;font-weight:800;font-display:swap;src:url("/assets/fonts/tajawal-latin-800.0bda7570.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Vazirmatn";font-style:normal;font-weight:400 800;font-display:swap;src:url("/assets/fonts/vazirmatn-arabic.55397bc2.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC,U+102E0-102FB,U+10E60-10E7E,U+10EC2-10EC7,U+10EC9-10EEE,U+10EF0-10EFF,U+1EE00-1EE03,U+1EE05-1EE1F,U+1EE21-1EE22,U+1EE24,U+1EE27,U+1EE29-1EE32,U+1EE34-1EE37,U+1EE39,U+1EE3B,U+1EE42,U+1EE47,U+1EE49,U+1EE4B,U+1EE4D-1EE4F,U+1EE51-1EE52,U+1EE54,U+1EE57,U+1EE59,U+1EE5B,U+1EE5D,U+1EE5F,U+1EE61-1EE62,U+1EE64,U+1EE67-1EE6A,U+1EE6C-1EE72,U+1EE74-1EE77,U+1EE79-1EE7C,U+1EE7E,U+1EE80-1EE89,U+1EE8B-1EE9B,U+1EEA1-1EEA3,U+1EEA5-1EEA9,U+1EEAB-1EEBB,U+1EEF0-1EEF1}
 @font-face{font-family:"Vazirmatn";font-style:normal;font-weight:400 800;font-display:swap;src:url("/assets/fonts/vazirmatn-latin.ee0a5328.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Amiri Base";font-style:normal;font-weight:400 700;font-display:swap;src:url("/assets/fonts/tajawal-400.0fa9a04d.woff2") format("woff2");unicode-range:U+0600-060C,U+0610-0614,U+061B-061C,U+061F,U+0621-063A,U+0640-0656,U+0660-0671,U+06CC,U+06D4,U+06D6-06ED,U+200C-200F,U+2010-2011,U+25CC,U+FD3E-FD3F,U+FDFA-FDFB,U+0020-007E,U+00A0,U+00A9,U+00AB,U+00B0,U+00B7,U+00BB,U+00D7,U+00E9,U+2013-2014,U+2018-201E,U+2022,U+2026,U+20AC,U+2212;size-adjust:81.5%}
+@font-face{font-family:"Tajawal Base";font-style:normal;font-weight:700 900;font-display:swap;src:url("/assets/fonts/tajawal-400.0fa9a04d.woff2") format("woff2");unicode-range:U+0600-060C,U+0610-0614,U+061B-061C,U+061F,U+0621-063A,U+0640-0656,U+0660-0671,U+06CC,U+06D4,U+06D6-06ED,U+200C-200F,U+2010-2011,U+25CC,U+FD3E-FD3F,U+FDFA-FDFB,U+0020-007E,U+00A0,U+00A9,U+00AB,U+00B0,U+00B7,U+00BB,U+00D7,U+00E9,U+2013-2014,U+2018-201E,U+2022,U+2026,U+20AC,U+2212;size-adjust:107%}
+@font-face{font-family:"Noto Serif Base";font-style:normal;font-weight:400 700;font-display:swap;src:url("/assets/fonts/noto-sans-latin.c916a811.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F;size-adjust:102.4%}
+@font-face{font-family:"Noto Serif Base";font-style:normal;font-weight:400 700;font-display:swap;src:url("/assets/fonts/noto-sans-cyrillic.6da63da2.woff2") format("woff2");unicode-range:U+0400-045F;size-adjust:102.4%}
 /* ==========================================================
    ميزان — أدوات المسلم
    ========================================================== */
@@ -61,8 +57,8 @@
   --shadow-lg: 0 20px 50px -20px rgba(10, 50, 40, .35);
   --radius: 16px;
   --radius-sm: 10px;
-  --font: "Tajawal", system-ui, "Segoe UI", Tahoma, sans-serif;
-  --font-display: "Amiri", "Tajawal", serif;
+  --font: "Tajawal", "Tajawal Base", system-ui, "Segoe UI", Tahoma, sans-serif;
+  --font-display: "Amiri", "Amiri Base", "Tajawal", serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -118,6 +114,7 @@
 :root { interpolate-size: allow-keywords; }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--bg); color: var(--text);
@@ -239,8 +236,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero-search svg { position: absolute; inset-inline-start: 18px; top: 50%; transform: translateY(-50%); width: 22px; color: #5b6a65; }
 
 .today { padding: 20px; border-radius: 24px; background: rgba(8,16,32,.36); border: 1px solid rgba(255,255,255,.18); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 24px 50px -28px rgba(0,0,0,.6); backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2); }
-.today-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.home-hero .today-date { margin: 0; line-height: 1.5; font-size: .92rem; }
+.today-head { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 12px; }
+.home-hero .today-date { display: contents; font-size: .92rem; }
+.today-date b, .today-date span { line-height: 1.5; }
+.today-date span { grid-area: 2 / 1 / 3 / -1; }
 .today-date b { display: block; font-size: 1.12rem; font-weight: 700; color: var(--gold-sky); }
 .today-city { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; background: rgba(255,255,255,.12); color: #fff; font-size: .92rem; font-weight: 700; text-decoration: none; }
 .today-city:hover { background: rgba(255,255,255,.22); color: #fff; }
@@ -537,7 +536,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 .prayer-next .countdown { font-size: clamp(2rem, 6vw, 3rem); font-weight: 800; letter-spacing: 1px; font-variant-numeric: tabular-nums; direction: ltr; }
 .prayer-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .prayer-list li { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); font-size: 1.05rem; }
-.prayer-list li .time { font-weight: 800; font-variant-numeric: tabular-nums; direction: ltr; }
+.prayer-list li .time { font-weight: 800; font-variant-numeric: tabular-nums; }
 .prayer-list li.sun { opacity: .7; font-size: .97rem; }
 .prayer-list li.current { background: var(--primary-soft); border-color: var(--primary); }
 .prayer-list li.next { border-color: var(--gold); box-shadow: inset 4px 0 0 var(--gold); }
@@ -675,7 +674,6 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 
 /* ---------- ورقة المظهر (الوضع + لون التطبيق) ---------- */
 .appearance { position: fixed; inset: 0; z-index: 120; }
-.appearance[hidden] { display: none; }
 .ap-scrim { position: absolute; inset: 0; background: rgba(5, 15, 12, .45); opacity: 0; transition: opacity var(--t-medium) var(--ease-emph); }
 .ap-sheet {
   position: absolute; inset-inline: 0; bottom: 0; margin-inline: auto; width: min(100%, 460px);
@@ -767,7 +765,7 @@ body.tool .page-hero { view-transition-name: tool-hero; }
 /* ==========================================================
    وضع التطبيق (عند التثبيت على Android أو كتطبيق ويب)
    ========================================================== */
-.install-btn { white-space: nowrap; }
+.install-btn { white-space: nowrap; text-decoration: none; }
 @media (max-width: 480px) { .install-btn span { display: none; } .install-btn { padding: 0; width: 42px; height: 42px; } }
 .app-tabbar { display: none; }
 
@@ -841,7 +839,7 @@ body.tool .page-hero { view-transition-name: tool-hero; }
 a.store-badge:hover { transform: translateY(-2px); border-color: rgba(255,255,255,.5); box-shadow: 0 16px 30px -14px rgba(0,0,0,.9); color: #fff; }
 a.store-badge:focus-visible { outline: 3px solid #f1cf72; outline-offset: 3px; }
 .device-note { margin: 16px 0 0; padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); font-size: .95rem; max-width: 560px; }
-.apk-link { margin: 14px 0 0; font-size: .92rem; opacity: .85; margin-top: 14px; }
+.apk-link, .app-hero .apk-link { margin: 16px 0 0; font-size: .92rem; opacity: .85; margin-top: 14px; }
 .apk-link a { color: #f1cf72; font-weight: 700; }
 .is-android .store-badge.play, .is-ios .store-badge.apple { border-color: #f1cf72; box-shadow: 0 0 0 4px rgba(241,207,114,.2), 0 10px 24px -14px rgba(0,0,0,.8); }
 /* زائر iPhone/iPad: زر App Store أولًا، ولا حاجة لرابط ملف APK */
@@ -1003,7 +1001,7 @@ a.store-badge:focus-visible { outline: 3px solid #f1cf72; outline-offset: 3px; }
 /* خطوط كل لغة؛ الآيات القرآنية تبقى بخط أميري */
 :root:not([lang="ar"]):not([lang="ur"]):not([lang="fa"]):not([lang="bn"]) {
   --font: "Noto Sans", system-ui, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Noto Serif", Georgia, serif;
+  --font-display: "Noto Serif", "Noto Serif Base", Georgia, serif;
 }
 :root[lang="ur"] { --font: "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif; --font-display: "Noto Naskh Arabic", "Amiri", serif; }
 :root[lang="fa"] { --font: "Vazirmatn", "Segoe UI", Tahoma, sans-serif; --font-display: "Vazirmatn", "Amiri", serif; }

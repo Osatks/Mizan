@@ -32,10 +32,10 @@ CONFIG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
 # العربية في جذر الموقع، وكل لغة أخرى في مجلدها (/en/ و/fr/ …) بنفس المسارات.
 # الترجمات في src/i18n/<code>.json (قاموس مفتاحه النص العربي، للقالب وbuild.py وسكربتات الصفحات)
 # وفي src/i18n/<code>/pages و src/i18n/<code>/content (نسخ مترجمة من الصفحات وشروح الأدوات).
-# الخطوط ملفات في src/assets/fonts (انظر scripts/fetch_fonts.py)، وهذه ما يُحمَّل أولاً: خط العناوين وخط النص
-_AR_FONT = ["amiri-arabic-700", "tajawal-arabic-400"]
-_LATIN_FONT = ["noto-serif-latin-700", "noto-sans-latin"]
-_CYR_FONT = ["noto-serif-cyrillic-700", "noto-sans-cyrillic"]
+# الخطوط ملفات في src/assets/fonts (انظر scripts/fetch_fonts.py)، وهذه ما يُحمَّل مع الصفحة: خط النص
+_AR_FONT = ["tajawal-400"]
+_LATIN_FONT = ["noto-sans-latin"]
+_CYR_FONT = ["noto-sans-cyrillic"]
 LANGS = [
     # الرمز، الاسم بلغته، الاتجاه، لغة Intl، og:locale، الخطوط
     {"code": "ar", "native": "العربية", "dir": "rtl", "locale": "ar-EG-u-nu-latn", "og": "ar_AR", "fonts": _AR_FONT},
@@ -683,7 +683,7 @@ def build():
                 "{{description}}": esc(meta["description"]),
                 "{{canonical}}": esc(url),
                 "{{og_type}}": "article" if meta.get("type") == "article" else "website",
-                "{{og_image}}": esc(CONFIG["site_url"] + CONFIG["default_image"]),
+                "{{og_image}}": esc(f'{CONFIG["site_url"]}/assets/img/og-{"ar" if code == "ar" else "en"}.jpg'),
                 "{{site_name}}": esc(site_name),
                 "{{site_tagline}}": esc(T(CONFIG["site_tagline"])),
                 "{{nav}}": nav_html(meta.get("nav", "")),
@@ -757,7 +757,7 @@ def build():
                 precache.append(meta["path"])
         # لقطات التطبيق وخطوط اللغات الأخرى تُخزَّن عند زيارة صفحاتها، فلا تُثقل الزيارة الأولى
         for f in sorted((DIST / "assets").rglob("*")):
-            if (f.is_file() and f.name not in ("og-image.png", "OFL.txt") and f.parent.parent.name != "app"
+            if (f.is_file() and not f.name.startswith("og-") and f.name != "OFL.txt" and f.parent.parent.name != "app"
                     and (f.suffix != ".woff2" or f.name.startswith(("amiri", "tajawal")))):
                 precache.append("/" + f.relative_to(DIST).as_posix())
         h = hashlib.sha1()

@@ -47,6 +47,8 @@
     const nightLen = tf - times.maghrib;
     $("pt-midnight").textContent = P.fmtTime(times.maghrib + nightLen / 2, h12());
     $("pt-lastthird").textContent = P.fmtTime(times.maghrib + (nightLen * 2) / 3, h12());
+    // عند الكعبة نفسها (إحداثيات مدينة مكة) لا معنى لاتجاه من الشمال
+    $("pt-qibla").closest("li").hidden = P.distanceKm(loc.lat, loc.lng) < 0.2;
     $("pt-qibla").textContent = t("{deg}° من الشمال", { deg: P.qibla(loc.lat, loc.lng).toFixed(1) });
     app.times = times;
   }

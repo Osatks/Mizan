@@ -95,7 +95,6 @@
     }
     if (best) {
       pill.innerHTML = best.days === 0 ? t("اليوم {name}", { name: `<b>${best.name}</b>` }) : t("{name} بعد {n} يوماً", { name: `<b>${best.name}</b>`, n: best.days });
-      pill.hidden = false;
     }
   }
 })();

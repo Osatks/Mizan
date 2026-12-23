@@ -421,10 +421,11 @@
   addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredPrompt = e;
-    if (installBtn) installBtn.hidden = false;
   });
-  installBtn?.addEventListener("click", async () => {
+  // حيث يتيح المتصفح التثبيت يثبّت الزر الموقع، وإلا فتح صفحة التطبيق (iPhone و Safari و Firefox)
+  installBtn?.addEventListener("click", async (e) => {
     if (!deferredPrompt) return;
+    e.preventDefault();
     deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
     if (outcome === "accepted") { installBtn.hidden = true; toast(t("تم تثبيت التطبيق ✓")); }

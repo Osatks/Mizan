@@ -34,8 +34,8 @@
   --shadow-lg: 0 20px 50px -20px rgba(10, 50, 40, .35);
   --radius: 16px;
   --radius-sm: 10px;
-  --font: "Tajawal", system-ui, "Segoe UI", Tahoma, sans-serif;
-  --font-display: "Amiri", "Tajawal", serif;
+  --font: "Tajawal", "Tajawal Base", system-ui, "Segoe UI", Tahoma, sans-serif;
+  --font-display: "Amiri", "Amiri Base", "Tajawal", serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -64,6 +64,7 @@
 :root { interpolate-size: allow-keywords; }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; background: var(--bg); color: var(--text);
@@ -185,8 +186,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero-search svg { position: absolute; inset-inline-start: 18px; top: 50%; transform: translateY(-50%); width: 22px; color: #5b6a65; }
 
 .today { padding: 20px; border-radius: 24px; background: rgba(8,16,32,.36); border: 1px solid rgba(255,255,255,.18); box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 24px 50px -28px rgba(0,0,0,.6); backdrop-filter: blur(10px) saturate(1.2); -webkit-backdrop-filter: blur(10px) saturate(1.2); }
-.today-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-.home-hero .today-date { margin: 0; line-height: 1.5; font-size: .92rem; }
+.today-head { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 12px; }
+.home-hero .today-date { display: contents; font-size: .92rem; }
+.today-date b, .today-date span { line-height: 1.5; }
+.today-date span { grid-area: 2 / 1 / 3 / -1; }
 .today-date b { display: block; font-size: 1.12rem; font-weight: 700; color: var(--gold-sky); }
 .today-city { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; background: rgba(255,255,255,.12); color: #fff; font-size: .92rem; font-weight: 700; text-decoration: none; }
 .today-city:hover { background: rgba(255,255,255,.22); color: #fff; }
@@ -483,7 +486,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 .prayer-next .countdown { font-size: clamp(2rem, 6vw, 3rem); font-weight: 800; letter-spacing: 1px; font-variant-numeric: tabular-nums; direction: ltr; }
 .prayer-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .prayer-list li { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); font-size: 1.05rem; }
-.prayer-list li .time { font-weight: 800; font-variant-numeric: tabular-nums; direction: ltr; }
+.prayer-list li .time { font-weight: 800; font-variant-numeric: tabular-nums; }
 .prayer-list li.sun { opacity: .7; font-size: .97rem; }
 .prayer-list li.current { background: var(--primary-soft); border-color: var(--primary); }
 .prayer-list li.next { border-color: var(--gold); box-shadow: inset 4px 0 0 var(--gold); }
@@ -621,7 +624,6 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--p
 
 /* ---------- ورقة المظهر (الوضع + لون التطبيق) ---------- */
 .appearance { position: fixed; inset: 0; z-index: 120; }
-.appearance[hidden] { display: none; }
 .ap-scrim { position: absolute; inset: 0; background: rgba(5, 15, 12, .45); opacity: 0; transition: opacity var(--t-medium) var(--ease-emph); }
 .ap-sheet {
   position: absolute; inset-inline: 0; bottom: 0; margin-inline: auto; width: min(100%, 460px);
@@ -713,7 +715,7 @@ body.tool .page-hero { view-transition-name: tool-hero; }
 /* ==========================================================
    وضع التطبيق (عند التثبيت على Android أو كتطبيق ويب)
    ========================================================== */
-.install-btn { white-space: nowrap; }
+.install-btn { white-space: nowrap; text-decoration: none; }
 @media (max-width: 480px) { .install-btn span { display: none; } .install-btn { padding: 0; width: 42px; height: 42px; } }
 .app-tabbar { display: none; }
 
@@ -787,7 +789,7 @@ body.tool .page-hero { view-transition-name: tool-hero; }
 a.store-badge:hover { transform: translateY(-2px); border-color: rgba(255,255,255,.5); box-shadow: 0 16px 30px -14px rgba(0,0,0,.9); color: #fff; }
 a.store-badge:focus-visible { outline: 3px solid #f1cf72; outline-offset: 3px; }
 .device-note { margin: 16px 0 0; padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); font-size: .95rem; max-width: 560px; }
-.apk-link { margin: 14px 0 0; font-size: .92rem; opacity: .85; margin-top: 14px; }
+.apk-link, .app-hero .apk-link { margin: 16px 0 0; font-size: .92rem; opacity: .85; margin-top: 14px; }
 .apk-link a { color: #f1cf72; font-weight: 700; }
 .is-android .store-badge.play, .is-ios .store-badge.apple { border-color: #f1cf72; box-shadow: 0 0 0 4px rgba(241,207,114,.2), 0 10px 24px -14px rgba(0,0,0,.8); }
 /* زائر iPhone/iPad: زر App Store أولًا، ولا حاجة لرابط ملف APK */
@@ -949,7 +951,7 @@ a.store-badge:focus-visible { outline: 3px solid #f1cf72; outline-offset: 3px; }
 /* خطوط كل لغة؛ الآيات القرآنية تبقى بخط أميري */
 :root:not([lang="ar"]):not([lang="ur"]):not([lang="fa"]):not([lang="bn"]) {
   --font: "Noto Sans", system-ui, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Noto Serif", Georgia, serif;
+  --font-display: "Noto Serif", "Noto Serif Base", Georgia, serif;
 }
 :root[lang="ur"] { --font: "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif; --font-display: "Noto Naskh Arabic", "Amiri", serif; }
 :root[lang="fa"] { --font: "Vazirmatn", "Segoe UI", Tahoma, sans-serif; --font-display: "Vazirmatn", "Amiri", serif; }
