@@ -1,0 +1,23 @@
+<aside class="today" id="today" aria-label="{{t:مواقيت الصلاة}}">
+      <div class="today-head">
+        <p class="today-date"><b data-today-hijri>&nbsp;</b><span data-today-greg>&nbsp;</span></p>
+        <a class="today-city" href="/prayer-times/" title="{{t:تغيير المدينة}}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.2A7 7 0 0 1 12 3a7 7 0 0 1 7 6.8c0 5-7 11.2-7 11.2z"/><circle cx="12" cy="10" r="2.6"/></svg><span id="td-city">&nbsp;</span></a>
+      </div>
+      <div class="today-next">
+        <span class="today-label">{{t:الصلاة القادمة}}</span>
+        <b id="td-name">—</b>
+        <span class="today-left"><span id="td-left" dir="ltr">&nbsp;</span><small id="td-at">&nbsp;</small></span>
+      </div>
+      <ol class="today-times" id="td-list">
+        <li data-p="fajr"><span>{{t:الفجر}}</span><b>—</b></li>
+        <li data-p="sunrise"><span>{{t:الشروق}}</span><b>—</b></li>
+        <li data-p="dhuhr"><span>{{t:الظهر}}</span><b>—</b></li>
+        <li data-p="asr"><span>{{t:العصر}}</span><b>—</b></li>
+        <li data-p="maghrib"><span>{{t:المغرب}}</span><b>—</b></li>
+        <li data-p="isha"><span>{{t:العشاء}}</span><b>—</b></li>
+      </ol>
+      <div class="today-foot">
+        <button type="button" id="td-gps">{{t:📍 استخدم موقعي}}</button>
+        <a href="/islamic-events/" id="hero-next-event" hidden></a>
+      </div>
+    </aside>

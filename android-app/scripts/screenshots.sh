@@ -267,7 +267,7 @@ if [ "${ONLY:-}" = "web" ]; then
   for L in ar en; do
     seed $L
     shot home "web-$L-home" $L; swipe_up; cap "web-$L-day"
-    shot prayerlog "web-$L-log" $L; swipe_up; cap "web-$L-month"
+    shot prayerlog "web-$L-log" $L; swipe_up; adb shell input swipe 540 1700 540 900 600; sleep 2; cap "web-$L-month"
     shot prayer "web-$L-prayer" $L
     shot reflections "web-$L-notes" $L
     WAIT=14 shot "surah/67?ayah=2&from=note" "web-$L-note" $L

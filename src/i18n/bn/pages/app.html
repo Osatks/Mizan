@@ -1,5 +1,5 @@
 <!--META
-{"title": "মীযান অ্যাপ ডাউনলোড করুন: কুরআন মাজিদ, নামাজের সময়সূচি ও যিকির-আযকার", "h1": "মীযান অ্যাপ", "description": "Google Play ও App Store থেকে বিনামূল্যে মীযান অ্যাপ ডাউনলোড করুন: তাফসির ও তিলাওয়াতসহ কুরআন মাজিদ, দলিলসহ 334টি যিকির, নামাজের সময়সূচি ও আজানের অ্যালার্ট, কিবলা, যাকাত ও মিরাস — 15টি ভাষায়, বিজ্ঞাপনমুক্ত এবং ইন্টারনেট ছাড়াই চলে; Android, iPhone, iPad ও Apple Watch-এ।", "path": "/app/", "type": "app", "nav": "app", "custom_hero": true, "date": "2026-10-27", "breadcrumb": "অ্যাপ", "scripts": ["app.js"]}
+{"title": "মীযান অ্যাপ ডাউনলোড করুন: কুরআন মাজিদ, নামাজের সময়সূচি ও যিকির-আযকার", "h1": "মীযান অ্যাপ", "description": "Google Play ও App Store থেকে বিনামূল্যে মীযান অ্যাপ ডাউনলোড করুন: তাফসির ও তিলাওয়াতসহ কুরআন মাজিদ, দলিলসহ 334টি যিকির, নামাজের সময়সূচি ও আজানের অ্যালার্ট, কিবলা, যাকাত ও মিরাস — 15টি ভাষায়, বিজ্ঞাপনমুক্ত এবং ইন্টারনেট ছাড়াই চলে; Android, iPhone, iPad ও Apple Watch-এ।", "path": "/app/", "type": "app", "nav": "app", "custom_hero": true, "date": "2026-10-27", "breadcrumb": "অ্যাপ", "scripts": ["praytimes.js", "sky.js", "app.js"]}
 -->
 <!--HERO-->
 <section class="app-hero">
@@ -20,13 +20,13 @@
         </a>
       </div>
       <p class="device-note" hidden></p>
-      <p class="apk-link">অথবা Android ডিভাইসের জন্য <a href="/download/mizan.apk" download>সরাসরি APK ফাইল ডাউনলোড করুন</a> (প্রায় 11 মেগাবাইট)</p>
+      <p class="apk-link">অথবা Android ডিভাইসের জন্য <a href="/download/mizan.apk" download>সরাসরি APK ফাইল ডাউনলোড করুন</a> (প্রায় 10 মেগাবাইট)</p>
     </div>
 
     <div class="app-hero-phones" aria-hidden="true">
-      <figure class="phone side start"><img src="/assets/img/app/home.webp" alt="" width="540" height="1137" loading="eager"></figure>
-      <figure class="phone main"><img src="/assets/img/app/mushaf.webp" alt="" width="540" height="1137" loading="eager" fetchpriority="high"></figure>
-      <figure class="phone side end"><img src="/assets/img/app/adhkar.webp" alt="" width="540" height="1137" loading="eager"></figure>
+      <figure class="phone side start"><img src="{{app_img}}/log.webp" alt="" width="540" height="1200" loading="eager"></figure>
+      <figure class="phone main"><img src="{{app_img}}/home.webp" alt="" width="540" height="1200" loading="eager" fetchpriority="high"></figure>
+      <figure class="phone side end"><img src="{{app_img}}/mushaf.webp" alt="" width="540" height="1200" loading="eager"></figure>
     </div>
   </div>
 </section>
@@ -39,14 +39,13 @@
   <div><b>10</b><span>অ্যাপের রং</span></div>
 </section>
 
+<!--PART app-new-->
+
 <div class="section-title"><h2>iPhone-এর জন্য তৈরি</h2></div>
 <section class="ios-section">
   <p class="ios-lead">iPhone-এ অ্যাপ না খুলেই মীযান আপনার সঙ্গে: হোম স্ক্রিন ও লক স্ক্রিনে, Dynamic Island-এ এবং Apple Watch-এর মাধ্যমে আপনার কবজিতে।</p>
   <div class="ios-shots" role="group" aria-label="iPhone-এ মীযানের স্ক্রিনশট">
-    <img src="{{ios_home_img}}" alt="iPhone-এ মীযানের হোম স্ক্রিন" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-mushaf.webp" alt="iPhone-এ মীযানে কুরআন মাজিদ" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-adhkar.webp" alt="iPhone-এ মীযানে দলিলসহ যিকির" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-qibla.webp" alt="iPhone-এ মীযানে কিবলা কম্পাস" width="540" height="1173" loading="lazy">
+    <!--PART ios-shots-->
   </div>
   <div class="ios-features">
     <article class="app-feature card">
@@ -69,8 +68,8 @@
       <h3>Apple Watch অ্যাপ</h3>
       <p>নামাজের সময়সূচি, কিবলা, যিকির ও তাসবিহ আপনার কবজিতে, ঘড়ির ফেসের জন্য কমপ্লিকেশনসহ।</p>
       <div class="watch-shots">
-        <img src="/assets/img/app/watch-prayer.webp" alt="Apple Watch-এ নামাজের সময়সূচি" width="410" height="502" loading="lazy">
-        <img src="/assets/img/app/watch-tasbih.webp" alt="Apple Watch-এ তাসবিহ কাউন্টার" width="410" height="502" loading="lazy">
+        <img src="{{app_img}}/watch-prayer.webp" alt="Apple Watch-এ নামাজের সময়সূচি" width="410" height="502" loading="lazy">
+        <img src="{{app_img}}/watch-tasbih.webp" alt="Apple Watch-এ তাসবিহ কাউন্টার" width="410" height="502" loading="lazy">
       </div>
     </article>
   </div>
@@ -129,26 +128,14 @@
 <div class="section-title"><h2>অ্যাপটি দেখুন</h2></div>
 <section class="app-video">
   <button class="video-facade" type="button" data-yt="pcW4fvFGvnE" aria-label="অ্যাপের ভিডিও চালান">
-    <img src="/assets/img/app/home.webp" alt="" width="540" height="1137" loading="lazy">
+    <img src="{{app_img}}/home.webp" alt="" width="540" height="1200" loading="lazy">
     <span class="video-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
   </button>
   <p class="video-note">চাপলে YouTube থেকে চলবে</p>
 </section>
 
 <div class="section-title"><h2>অ্যাপের স্ক্রিনশট</h2></div>
-<section class="app-shots" aria-label="অ্যাপের স্ক্রিনশট">
-  <figure><div class="phone"><img src="/assets/img/app/quran.webp" alt="কুরআন মাজিদের সূচি ও পাঠ অনুসরণ" width="540" height="1137" loading="lazy"></div><figcaption>কুরআন মাজিদ</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/actions.webp" alt="দীর্ঘ চাপে আয়াতের অপশন বার" width="540" height="1137" loading="lazy"></div><figcaption>আয়াতের অপশন</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/tafsir.webp" alt="মুসহাফের পৃষ্ঠার ভেতরে আয়াতের তাফসির" width="540" height="1137" loading="lazy"></div><figcaption>তাফসির</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/listen.webp" alt="তিলাওয়াতের সেটিংস: কারি, অংশ ও পুনরাবৃত্তি" width="540" height="1137" loading="lazy"></div><figcaption>শোনার সেটিংস</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/focus.webp" alt="মুসহাফে ফোকাস মোড" width="540" height="1137" loading="lazy"></div><figcaption>ফোকাস মোড</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/prayer.webp" alt="নামাজের সময়সূচি" width="540" height="1137" loading="lazy"></div><figcaption>নামাজের সময়সূচি</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/qibla.webp" alt="কিবলা কম্পাস" width="540" height="1137" loading="lazy"></div><figcaption>কিবলা</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/tasbih.webp" alt="ইলেকট্রনিক তাসবিহ" width="540" height="1137" loading="lazy"></div><figcaption>তাসবিহ</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/inheritance.webp" alt="মিরাস ক্যালকুলেটর" width="540" height="1137" loading="lazy"></div><figcaption>মিরাস</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/colors.webp" alt="গোলাপি রঙে অ্যাপ" width="540" height="1137" loading="lazy"></div><figcaption>10টি রং</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/dark.webp" alt="নাইট মোড" width="540" height="1137" loading="lazy"></div><figcaption>নাইট মোড</figcaption></figure>
-</section>
+<!--PART app-shots-->
 
 <section class="app-platforms">
   <div class="card platform">
@@ -174,7 +161,7 @@
   </div>
 </section>
 
-<!--FAQ [["মীযান অ্যাপ কি বিনামূল্যে?","হ্যাঁ, অ্যাপটি সম্পূর্ণ বিনামূল্যে — কোনো বিজ্ঞাপন, সাবস্ক্রিপশন বা অ্যাপের ভেতরে কেনাকাটা নেই।"],["অ্যাপটি কি ইন্টারনেট ছাড়া চলে?","হ্যাঁ। মুসহাফ, মূল তাফসিরগুলো, যিকির-আযকার, নামাজের সময়সূচি, আজানের অ্যালার্ট ও ক্যালকুলেটর সবই সংযোগ ছাড়া চলে। ইন্টারনেট প্রয়োজন কেবল তিলাওয়াত শোনা এবং অতিরিক্ত তাফসির বা ভাষা ডাউনলোড করার জন্য।"],["কীভাবে কোনো আয়াতের তাফসির খুলব বা তা শুনব?","মুসহাফে বা আয়াতে আয়াতে প্রদর্শনে আয়াতটির ওপর দীর্ঘক্ষণ চাপ দিন, একটি বার আসবে যাতে আছে তাফসির, শোনা, সংরক্ষণ, কপি ও শেয়ার। «শুনুন» বেছে নিলে তিলাওয়াতের সেটিংস খোলে, যাতে আপনি পছন্দের কারি, অংশ ও পুনরাবৃত্তিসহ ঐ আয়াত থেকে শুরু করতে পারেন।"],["অ্যাপে কি নতুন ভাষা যোগ করা যায়?","হ্যাঁ। নতুন ভাষাগুলো প্যাক হিসেবে প্রকাশিত হয়, যা আপডেটের অপেক্ষা ছাড়াই অ্যাপের ভেতর থেকে ডাউনলোড করা যায়, সঙ্গে ঐ ভাষায় কুরআনের অর্থানুবাদ ও যিকিরের অনুবাদ।"],["মীযান কি iPhone-এ পাওয়া যায়?","হ্যাঁ। মীযান অ্যাপ এখন iPhone ও iPad-এর জন্য App Store-এ বিনামূল্যে পাওয়া যাচ্ছে, সঙ্গে আছে একটি Apple Watch অ্যাপ।"],["Google Play থেকে ইনস্টল করা আর APK ফাইলের মধ্যে পার্থক্য কী?","দুটো একই অ্যাপ। Google Play থেকে ইনস্টল করা সহজ এবং অ্যাপটি স্বয়ংক্রিয়ভাবে আপডেট হয়; আর APK ফাইল সেসব ডিভাইসের জন্য উপকারী যেখানে Google পরিষেবা নেই, তবে এতে অজানা উৎস থেকে অ্যাপ ইনস্টলের অনুমতি দিতে হয়।"],["অ্যাপটি কি আমার তথ্য সংগ্রহ করে?","না। অ্যাপটি অ্যাকাউন্ট খুলতে বলে না, এতে কোনো বিজ্ঞাপন বা ট্র্যাকিং টুল নেই, এবং আপনার অবস্থান ও খতমের অগ্রগতির মতো তথ্য কেবল আপনার ডিভাইসেই থাকে।"]] -->
+<!--FAQ [["মীযান অ্যাপ কি বিনামূল্যে?","হ্যাঁ, অ্যাপটি সম্পূর্ণ বিনামূল্যে — কোনো বিজ্ঞাপন, সাবস্ক্রিপশন বা অ্যাপের ভেতরে কেনাকাটা নেই।"],["অ্যাপটি কি ইন্টারনেট ছাড়া চলে?","হ্যাঁ। মুসহাফ, মূল তাফসিরগুলো, যিকির-আযকার, নামাজের সময়সূচি, আজানের অ্যালার্ট ও ক্যালকুলেটর সবই সংযোগ ছাড়া চলে। ইন্টারনেট প্রয়োজন কেবল তিলাওয়াত শোনা এবং অতিরিক্ত তাফসির বা ভাষা ডাউনলোড করার জন্য।"],["কীভাবে কোনো আয়াতের তাফসির খুলব বা তা শুনব?","মুসহাফে বা আয়াতে আয়াতে প্রদর্শনে আয়াতটির ওপর দীর্ঘক্ষণ চাপ দিন, একটি বার আসবে যাতে আছে তাফসির, শোনা, সংরক্ষণ, কপি ও শেয়ার। «শুনুন» বেছে নিলে তিলাওয়াতের সেটিংস খোলে, যাতে আপনি পছন্দের কারি, অংশ ও পুনরাবৃত্তিসহ ঐ আয়াত থেকে শুরু করতে পারেন।"],["অ্যাপে কি নতুন ভাষা যোগ করা যায়?","হ্যাঁ। নতুন ভাষাগুলো প্যাক হিসেবে প্রকাশিত হয়, যা আপডেটের অপেক্ষা ছাড়াই অ্যাপের ভেতর থেকে ডাউনলোড করা যায়, সঙ্গে ঐ ভাষায় কুরআনের অর্থানুবাদ ও যিকিরের অনুবাদ।"],["মীযান কি iPhone-এ পাওয়া যায়?","হ্যাঁ। মীযান অ্যাপ এখন iPhone ও iPad-এর জন্য App Store-এ বিনামূল্যে পাওয়া যাচ্ছে, সঙ্গে আছে একটি Apple Watch অ্যাপ।"],["Google Play থেকে ইনস্টল করা আর APK ফাইলের মধ্যে পার্থক্য কী?","দুটো একই অ্যাপ। Google Play থেকে ইনস্টল করা সহজ এবং অ্যাপটি স্বয়ংক্রিয়ভাবে আপডেট হয়; আর APK ফাইল সেসব ডিভাইসের জন্য উপকারী যেখানে Google পরিষেবা নেই, তবে এতে অজানা উৎস থেকে অ্যাপ ইনস্টলের অনুমতি দিতে হয়।"],["অ্যাপটি কি আমার তথ্য সংগ্রহ করে?","না। অ্যাপটি অ্যাকাউন্ট খুলতে বলে না, এতে কোনো বিজ্ঞাপন বা ট্র্যাকিং টুল নেই। নামাজের হিসাব, তাদাব্বুর ও খতমের অগ্রগতির মতো আপনার তথ্য আপনার ডিভাইসেই থাকে, শুধু আপনি নিজে যা বেছে নেন তা ছাড়া: এলাকার নাম বা কাছের মসজিদ জানতে অবস্থান ব্যবহার, এবং ব্যাকআপ ও সিঙ্ক। বিস্তারিত গোপনীয়তা নীতিতে আছে।"]] -->
 
 <section class="app-cta pattern-bg">
   <div>

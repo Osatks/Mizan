@@ -1,5 +1,5 @@
 <!--META
-{"title": "Mizan қосымшасын жүктеу: Құран Кәрім, намаз уақыттары және зікірлер", "h1": "Mizan қосымшасы", "description": "Mizan қосымшасын Google Play мен App Store-дан тегін жүктеңіз: тәпсірі мен қырағаты бар Құран Кәрім, дәлелі бар 334 зікір, намаз уақыттары мен азан ескертулері, құбыла, зекет пен мирас — 15 тілде, жарнамасыз, интернетсіз жұмыс істейді; Android, iPhone, iPad және Apple Watch үшін.", "path": "/app/", "type": "app", "nav": "app", "custom_hero": true, "date": "2026-10-27", "breadcrumb": "Қосымша", "scripts": ["app.js"]}
+{"title": "Mizan қосымшасын жүктеу: Құран Кәрім, намаз уақыттары және зікірлер", "h1": "Mizan қосымшасы", "description": "Mizan қосымшасын Google Play мен App Store-дан тегін жүктеңіз: тәпсірі мен қырағаты бар Құран Кәрім, дәлелі бар 334 зікір, намаз уақыттары мен азан ескертулері, құбыла, зекет пен мирас — 15 тілде, жарнамасыз, интернетсіз жұмыс істейді; Android, iPhone, iPad және Apple Watch үшін.", "path": "/app/", "type": "app", "nav": "app", "custom_hero": true, "date": "2026-10-27", "breadcrumb": "Қосымша", "scripts": ["praytimes.js", "sky.js", "app.js"]}
 -->
 <!--HERO-->
 <section class="app-hero">
@@ -20,13 +20,13 @@
         </a>
       </div>
       <p class="device-note" hidden></p>
-      <p class="apk-link">Немесе Android құрылғыларына <a href="/download/mizan.apk" download>APK файлын тікелей жүктеңіз</a> (шамамен 11 МБ)</p>
+      <p class="apk-link">Немесе Android құрылғыларына <a href="/download/mizan.apk" download>APK файлын тікелей жүктеңіз</a> (шамамен 10 МБ)</p>
     </div>
 
     <div class="app-hero-phones" aria-hidden="true">
-      <figure class="phone side start"><img src="/assets/img/app/home.webp" alt="" width="540" height="1137" loading="eager"></figure>
-      <figure class="phone main"><img src="/assets/img/app/mushaf.webp" alt="" width="540" height="1137" loading="eager" fetchpriority="high"></figure>
-      <figure class="phone side end"><img src="/assets/img/app/adhkar.webp" alt="" width="540" height="1137" loading="eager"></figure>
+      <figure class="phone side start"><img src="{{app_img}}/log.webp" alt="" width="540" height="1200" loading="eager"></figure>
+      <figure class="phone main"><img src="{{app_img}}/home.webp" alt="" width="540" height="1200" loading="eager" fetchpriority="high"></figure>
+      <figure class="phone side end"><img src="{{app_img}}/mushaf.webp" alt="" width="540" height="1200" loading="eager"></figure>
     </div>
   </div>
 </section>
@@ -39,14 +39,13 @@
   <div><b>10</b><span>қосымша түсі</span></div>
 </section>
 
+<!--PART app-new-->
+
 <div class="section-title"><h2>iPhone үшін жасалған</h2></div>
 <section class="ios-section">
   <p class="ios-lead">iPhone-да Mizan қосымшаны ашпай-ақ қасыңызда: негізгі экран мен құлып экранында, Dynamic Island-та және Apple Watch арқылы білегіңізде.</p>
   <div class="ios-shots" role="group" aria-label="iPhone-дағы Mizan скриншоттары">
-    <img src="{{ios_home_img}}" alt="iPhone-дағы Mizan басты экраны" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-mushaf.webp" alt="iPhone-дағы Mizan-да Құран Кәрім" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-adhkar.webp" alt="iPhone-дағы Mizan-да дәлелі бар зікірлер" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-qibla.webp" alt="iPhone-дағы Mizan-да құбыла компасы" width="540" height="1173" loading="lazy">
+    <!--PART ios-shots-->
   </div>
   <div class="ios-features">
     <article class="app-feature card">
@@ -69,8 +68,8 @@
       <h3>Apple Watch қосымшасы</h3>
       <p>Намаз уақыттары, құбыла, зікірлер мен тәспі білегіңізде, сағат беті үшін кеңейтімдерімен бірге.</p>
       <div class="watch-shots">
-        <img src="/assets/img/app/watch-prayer.webp" alt="Apple Watch-тағы намаз уақыттары" width="410" height="502" loading="lazy">
-        <img src="/assets/img/app/watch-tasbih.webp" alt="Apple Watch-тағы тәспі санағышы" width="410" height="502" loading="lazy">
+        <img src="{{app_img}}/watch-prayer.webp" alt="Apple Watch-тағы намаз уақыттары" width="410" height="502" loading="lazy">
+        <img src="{{app_img}}/watch-tasbih.webp" alt="Apple Watch-тағы тәспі санағышы" width="410" height="502" loading="lazy">
       </div>
     </article>
   </div>
@@ -129,26 +128,14 @@
 <div class="section-title"><h2>Қолданбаны көріңіз</h2></div>
 <section class="app-video">
   <button class="video-facade" type="button" data-yt="6d55pXGStjw" aria-label="Қолданба бейнесін ойнату">
-    <img src="/assets/img/app/home.webp" alt="" width="540" height="1137" loading="lazy">
+    <img src="{{app_img}}/home.webp" alt="" width="540" height="1200" loading="lazy">
     <span class="video-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
   </button>
   <p class="video-note">Басқанда YouTube арқылы ойнатылады</p>
 </section>
 
 <div class="section-title"><h2>Қосымшадан скриншоттар</h2></div>
-<section class="app-shots" aria-label="Қосымшадан скриншоттар">
-  <figure><div class="phone"><img src="/assets/img/app/quran.webp" alt="Құран Кәрім мазмұны және оқуды қадағалау" width="540" height="1137" loading="lazy"></div><figcaption>Құран Кәрім</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/actions.webp" alt="Ұзақ басқанда шығатын аят мәзірі" width="540" height="1137" loading="lazy"></div><figcaption>Аят мәзірі</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/tafsir.webp" alt="Мұсхаф беті ішіндегі аят тәпсірі" width="540" height="1137" loading="lazy"></div><figcaption>Тәпсір</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/listen.webp" alt="Қырағат баптаулары: қари, бөлік және қайталау" width="540" height="1137" loading="lazy"></div><figcaption>Тыңдау баптаулары</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/focus.webp" alt="Мұсхафтағы назар аудару режимі" width="540" height="1137" loading="lazy"></div><figcaption>Назар аудару режимі</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/prayer.webp" alt="Намаз уақыттары" width="540" height="1137" loading="lazy"></div><figcaption>Намаз уақыттары</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/qibla.webp" alt="Құбыла компасы" width="540" height="1137" loading="lazy"></div><figcaption>Құбыла</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/tasbih.webp" alt="Электронды тәспі" width="540" height="1137" loading="lazy"></div><figcaption>Тәспі</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/inheritance.webp" alt="Мирас калькуляторы" width="540" height="1137" loading="lazy"></div><figcaption>Мирас</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/colors.webp" alt="Қызғылт түсті қосымша" width="540" height="1137" loading="lazy"></div><figcaption>10 түс</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/dark.webp" alt="Түнгі режим" width="540" height="1137" loading="lazy"></div><figcaption>Түнгі режим</figcaption></figure>
-</section>
+<!--PART app-shots-->
 
 <section class="app-platforms">
   <div class="card platform">
@@ -174,7 +161,7 @@
   </div>
 </section>
 
-<!--FAQ [["Mizan қосымшасы тегін бе?","Иә, қосымша толығымен тегін: жарнама да, жазылым да, ішкі сатып алулар да жоқ."],["Қосымша интернетсіз жұмыс істей ме?","Иә. Құран, негізгі тәпсірлер, зікірлер, намаз уақыттары, азан ескертулері және калькуляторлардың бәрі желісіз жұмыс істейді. Интернет тек қырағат тыңдау және қосымша тәпсірлер мен тілдерді жүктеу үшін қажет."],["Аят тәпсірін қалай ашамын немесе оны қалай тыңдаймын?","Мұсхафта немесе аят-аятымен көрсету режимінде аятты ұзақ басыңыз — тәпсір, тыңдау, сақтау, көшіру және бөлісу мәзірі шығады. «Тыңдау» таңдалса, сол аяттан бастау үшін қалаған қариіңізді, бөлікті және қайталауды таңдайтын қырағат баптаулары ашылады."],["Қосымшаға жаңа тіл қосуға бола ма?","Иә. Жаңа тілдер қосымшаның ішінен жаңартуды күтпей-ақ жүктелетін бумалар түрінде жарияланады, оларда сол тілдегі Құран мағыналары мен зікірлердің аудармасы бар."],["Mizan iPhone-да бар ма?","Иә. Mizan қосымшасы қазір App Store-да iPhone мен iPad үшін тегін қолжетімді, Apple Watch қосымшасы да бар."],["Google Play-ден орнату мен APK файлының айырмашылығы неде?","Екеуі де бір қосымша. Google Play-ден орнату оңайырақ және қосымшаны автоматты түрде жаңартады, ал APK файлы Google қызметтері жоқ құрылғыларға пайдалы және белгісіз көздерден қосымша орнатуға рұқсат беруді талап етеді."],["Қосымша менің деректерімді жинай ма?","Жоқ. Қосымша тіркелгі ашуды талап етпейді, онда жарнама да, бақылау құралдары да жоқ; орналасқан жеріңіз және хатымдағы барысыңыз сияқты деректеріңіз тек құрылғыңызда қалады."]] -->
+<!--FAQ [["Mizan қосымшасы тегін бе?","Иә, қосымша толығымен тегін: жарнама да, жазылым да, ішкі сатып алулар да жоқ."],["Қосымша интернетсіз жұмыс істей ме?","Иә. Құран, негізгі тәпсірлер, зікірлер, намаз уақыттары, азан ескертулері және калькуляторлардың бәрі желісіз жұмыс істейді. Интернет тек қырағат тыңдау және қосымша тәпсірлер мен тілдерді жүктеу үшін қажет."],["Аят тәпсірін қалай ашамын немесе оны қалай тыңдаймын?","Мұсхафта немесе аят-аятымен көрсету режимінде аятты ұзақ басыңыз — тәпсір, тыңдау, сақтау, көшіру және бөлісу мәзірі шығады. «Тыңдау» таңдалса, сол аяттан бастау үшін қалаған қариіңізді, бөлікті және қайталауды таңдайтын қырағат баптаулары ашылады."],["Қосымшаға жаңа тіл қосуға бола ма?","Иә. Жаңа тілдер қосымшаның ішінен жаңартуды күтпей-ақ жүктелетін бумалар түрінде жарияланады, оларда сол тілдегі Құран мағыналары мен зікірлердің аудармасы бар."],["Mizan iPhone-да бар ма?","Иә. Mizan қосымшасы қазір App Store-да iPhone мен iPad үшін тегін қолжетімді, Apple Watch қосымшасы да бар."],["Google Play-ден орнату мен APK файлының айырмашылығы неде?","Екеуі де бір қосымша. Google Play-ден орнату оңайырақ және қосымшаны автоматты түрде жаңартады, ал APK файлы Google қызметтері жоқ құрылғыларға пайдалы және белгісіз көздерден қосымша орнатуға рұқсат беруді талап етеді."],["Қосымша менің деректерімді жинай ма?","Жоқ. Қосымша тіркелгі ашуды талап етпейді, онда жарнама да, бақылау құралдары да жоқ. Намаз күнделігі, ой-толғаулар және хатымдағы барысыңыз сияқты деректеріңіз құрылғыңызда қалады, тек өзіңіз таңдағандар бұған кірмейді: қалаңыздың атауын немесе жақын мешіттерді білу үшін орналасқан жерді пайдалану, сондай-ақ сақтық көшірме және синхрондау. Толығырақ құпиялылық саясатында."]] -->
 
 <section class="app-cta pattern-bg">
   <div>

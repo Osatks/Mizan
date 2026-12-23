@@ -32,8 +32,10 @@ CONFIG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
 # العربية في جذر الموقع، وكل لغة أخرى في مجلدها (/en/ و/fr/ …) بنفس المسارات.
 # الترجمات في src/i18n/<code>.json (قاموس مفتاحه النص العربي، للقالب وbuild.py وسكربتات الصفحات)
 # وفي src/i18n/<code>/pages و src/i18n/<code>/content (نسخ مترجمة من الصفحات وشروح الأدوات).
-_AR_FONT = "family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800"
-_LATIN_FONT = "family=Amiri:wght@400;700&family=Noto+Sans:wght@400;500;700;800&family=Noto+Serif:wght@700"
+# الخطوط ملفات في src/assets/fonts (انظر scripts/fetch_fonts.py)، وهذه ما يُحمَّل أولاً: خط العناوين وخط النص
+_AR_FONT = ["amiri-arabic-700", "tajawal-arabic-400"]
+_LATIN_FONT = ["noto-serif-latin-700", "noto-sans-latin"]
+_CYR_FONT = ["noto-serif-cyrillic-700", "noto-sans-cyrillic"]
 LANGS = [
     # الرمز، الاسم بلغته، الاتجاه، لغة Intl، og:locale، الخطوط
     {"code": "ar", "native": "العربية", "dir": "rtl", "locale": "ar-EG-u-nu-latn", "og": "ar_AR", "fonts": _AR_FONT},
@@ -41,19 +43,19 @@ LANGS = [
     {"code": "fr", "native": "Français", "dir": "ltr", "locale": "fr-u-nu-latn", "og": "fr_FR", "fonts": _LATIN_FONT},
     {"code": "tr", "native": "Türkçe", "dir": "ltr", "locale": "tr-u-nu-latn", "og": "tr_TR", "fonts": _LATIN_FONT},
     {"code": "ur", "native": "اردو", "dir": "rtl", "locale": "ur-u-nu-latn", "og": "ur_PK",
-     "fonts": "family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;700"},
+     "fonts": ["noto-naskh-arabic-arabic"]},
     {"code": "id", "native": "Bahasa Indonesia", "dir": "ltr", "locale": "id-u-nu-latn", "og": "id_ID", "fonts": _LATIN_FONT},
     {"code": "ms", "native": "Bahasa Melayu", "dir": "ltr", "locale": "ms-u-nu-latn", "og": "ms_MY", "fonts": _LATIN_FONT},
     {"code": "fa", "native": "فارسی", "dir": "rtl", "locale": "fa-u-nu-latn", "og": "fa_IR",
-     "fonts": "family=Amiri:wght@400;700&family=Vazirmatn:wght@400;500;700;800"},
+     "fonts": ["vazirmatn-arabic"]},
     {"code": "bn", "native": "বাংলা", "dir": "ltr", "locale": "bn-u-nu-latn", "og": "bn_BD",
-     "fonts": "family=Amiri:wght@400;700&family=Noto+Sans+Bengali:wght@400;500;700;800&family=Noto+Sans:wght@400;700"},
-    {"code": "ru", "native": "Русский", "dir": "ltr", "locale": "ru-u-nu-latn", "og": "ru_RU", "fonts": _LATIN_FONT},
+     "fonts": ["noto-sans-bengali-bengali"]},
+    {"code": "ru", "native": "Русский", "dir": "ltr", "locale": "ru-u-nu-latn", "og": "ru_RU", "fonts": _CYR_FONT},
     {"code": "de", "native": "Deutsch", "dir": "ltr", "locale": "de-u-nu-latn", "og": "de_DE", "fonts": _LATIN_FONT},
     {"code": "es", "native": "Español", "dir": "ltr", "locale": "es-u-nu-latn", "og": "es_ES", "fonts": _LATIN_FONT},
-    {"code": "uk", "native": "Українська", "dir": "ltr", "locale": "uk-u-nu-latn", "og": "uk_UA", "fonts": _LATIN_FONT},
+    {"code": "uk", "native": "Українська", "dir": "ltr", "locale": "uk-u-nu-latn", "og": "uk_UA", "fonts": _CYR_FONT},
     {"code": "uz", "native": "Oʻzbekcha", "dir": "ltr", "locale": "uz-u-nu-latn", "og": "uz_UZ", "fonts": _LATIN_FONT},
-    {"code": "kk", "native": "Қазақша", "dir": "ltr", "locale": "kk-u-nu-latn", "og": "kk_KZ", "fonts": _LATIN_FONT},
+    {"code": "kk", "native": "Қазақша", "dir": "ltr", "locale": "kk-u-nu-latn", "og": "kk_KZ", "fonts": _CYR_FONT},
 ]
 LANG = LANGS[0]   # اللغة التي تُبنى صفحاتها الآن
 _DICT = {}        # قاموسها: النص العربي ← الترجمة
@@ -89,11 +91,13 @@ def arrow():
 
 
 TR_RE = re.compile(r"\{\{t:(.*?)\}\}")
+RAW_RE = re.compile(r"\{\{h:(.*?)\}\}")
 JS_T_RE = re.compile(r'\bt\("((?:[^"\\]|\\.)*)"')
 
 
 META_RE = re.compile(r"^\s*<!--META\s*(\{.*?\})\s*-->", re.S)
 INCLUDE_RE = re.compile(r"<!--INCLUDE\s+([\w/.\-]+)\s*-->")
+PART_RE = re.compile(r"<!--PART\s+([\w\-]+)\s*-->")
 FAQ_RE = re.compile(r"<!--FAQ\s*(\[.*?\])\s*-->", re.S)
 
 # سجل الأدوات: يُستخدم في الصفحة الرئيسية والقائمة و"أدوات ذات صلة"
@@ -141,14 +145,14 @@ ACCENTS = [  # (key, hue, chroma, الاسم كما في التطبيق)
 # ألوان الموقع الأساسية (الزمردي) — مطابقة لـ LightColors / DarkColors في التطبيق
 PALETTE_LIGHT = {
     "--bg": "#f8f5ee", "--bg-alt": "#f1ece0", "--surface": "#ffffff", "--surface-2": "#fbf9f4",
-    "--text": "#1d2b27", "--text-soft": "#4f5e59", "--muted": "#7a8783", "--border": "#e5dfd0",
+    "--text": "#1d2b27", "--text-soft": "#4f5e59", "--muted": "#5b6a64", "--border": "#e5dfd0",
     "--primary": "#0d5c4b", "--primary-strong": "#08463a", "--primary-soft": "#e3efe9",
     "--primary-bright": "#1a8a6f", "--on-primary": "#ffffff",
     "--hero-1": "#0b4a3d", "--hero-2": "#0f6a55",
 }
 PALETTE_DARK = {
     "--bg": "#0e1715", "--bg-alt": "#121e1b", "--surface": "#16231f", "--surface-2": "#1a2925",
-    "--text": "#e8efec", "--text-soft": "#b5c3be", "--muted": "#8a9a95", "--border": "#263a34",
+    "--text": "#e8efec", "--text-soft": "#b5c3be", "--muted": "#94a49f", "--border": "#263a34",
     "--primary": "#3fb595", "--primary-strong": "#6fd0b3", "--primary-soft": "#183a31",
     "--primary-bright": "#1a8a6f", "--on-primary": "#07231c",
     "--hero-1": "#082e26", "--hero-2": "#0c4538",
@@ -255,7 +259,7 @@ def appearance_sheet():
 
 
 ICONS = {
-    "coins": '<circle cx="9" cy="9" r="6"/><path d="M15.5 9.5a6 6 0 1 1-6 6"/><path d="M9 6v6M7 8h4"/>',
+    "coins": '<ellipse cx="9" cy="6" rx="6" ry="2.6"/><path d="M3 6v4.2c0 1.5 2.7 2.6 6 2.6M3 10.2v4.2c0 1.3 2 2.3 4.8 2.5M15 6v2.8"/><ellipse cx="15.5" cy="13" rx="5.5" ry="2.5"/><path d="M10 13v5.3c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5V13M10 15.7c0 1.4 2.5 2.5 5.5 2.5s5.5-1.1 5.5-2.5"/>',
     "wheat": '<path d="M12 22V8"/><path d="M12 8c-2-1-3-3-3-5 2 0 3 2 3 5zM12 8c2-1 3-3 3-5-2 0-3 2-3 5z"/><path d="M12 13c-2-1-4-2-4-4 2 0 4 1 4 4zM12 13c2-1 4-2 4-4-2 0-4 1-4 4zM12 18c-2-1-4-2-4-4 2 0 4 1 4 4zM12 18c2-1 4-2 4-4-2 0-4 1-4 4z"/>',
     "scale": '<path d="M12 3v18M5 21h14M4 7h16"/><path d="M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z"/>',
     "calendar": '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M15 14.5a2.5 2.5 0 1 1-2-3 2 2 0 0 0 2 3z"/>',
@@ -307,6 +311,15 @@ def resolve_includes(body, depth=0):
         return resolve_includes(f.read_text(encoding="utf-8"), depth + 1)
 
     return INCLUDE_RE.sub(repl, body)
+
+
+def resolve_parts(body):
+    """أجزاء مشتركة بين اللغات (src/partials): بنية واحدة، ونصوصها {{t:…}} من القاموس، و{{h:…}} نص فيه وسوم."""
+    def repl(m):
+        part = (SRC / "partials" / f"{m.group(1)}.html").read_text(encoding="utf-8").strip()
+        return resolve_parts(RAW_RE.sub(lambda x: T(x.group(1)), TR_RE.sub(lambda x: esc(T(x.group(1))), part)))
+
+    return PART_RE.sub(repl, body)
 
 
 def extract_faq(body):
@@ -436,8 +449,16 @@ def fingerprint_assets():
     """
     import hashlib
     mapping = {}
-    for f in sorted((DIST / "assets").rglob("*")):
-        if f.is_file() and f.suffix in (".css", ".js"):
+    css = DIST / "assets" / "css"
+    fonts_css = css / "fonts.css"
+    (css / "style.css").write_text(fonts_css.read_text(encoding="utf-8") + (css / "style.css").read_text(encoding="utf-8"),
+                                   encoding="utf-8")
+    fonts_css.unlink()
+    # الخطوط أولاً، لأن أسماءها داخل ملف التنسيق
+    for ext in (".woff2", ".css", ".js"):
+        for f in sorted((DIST / "assets").rglob("*" + ext)):
+            if ext == ".css":
+                f.write_text(apply_fingerprints(f.read_text(encoding="utf-8"), mapping), encoding="utf-8")
             h = hashlib.sha1(f.read_bytes()).hexdigest()[:8]
             new = f.with_name(f"{f.stem}.{h}{f.suffix}")
             f.rename(new)
@@ -539,7 +560,7 @@ def build():
         paths = {m["path"] for _, m, _ in pages}
         site_name = T(CONFIG["site_name"])
         for src_path, meta, body in pages:
-            body = resolve_includes(body)
+            body = resolve_parts(resolve_includes(body))
             if code != "ar":
                 body = re.sub(r"<!--AR-ONLY-->.*?<!--/AR-ONLY-->", "", body, flags=re.S)
             else:
@@ -553,9 +574,8 @@ def build():
                         .replace("{{site_url}}", esc(CONFIG["site_url"]))
                         .replace("{{play_url}}", esc(CONFIG["play_url"]))
                         .replace("{{appstore_url}}", esc(CONFIG["appstore_url"]))
-                        # لقطة الشاشة الرئيسية في iPhone: نسخة عربية للصفحات العربية، وإنجليزية لبقية اللغات
-                        .replace("{{ios_home_img}}", "/assets/img/app/ios-home.webp" if code == "ar"
-                                 else "/assets/img/app/ios-home-en.webp"))
+                        # لقطات التطبيق: العربية للصفحات العربية، والإنجليزية لبقية اللغات
+                        .replace("{{app_img}}", "/assets/img/app/" + ("ar" if code == "ar" else "en")))
 
             if meta.get("type") == "tool":
                 body += (f'<section class="related"><h2>{T("أدوات أخرى قد تفيدك")}</h2>'
@@ -657,7 +677,8 @@ def build():
                 "{{dir}}": lang["dir"],
                 "{{locale}}": lang["locale"],
                 "{{og_locale}}": lang["og"],
-                "{{fonts_url}}": f'https://fonts.googleapis.com/css2?{lang["fonts"]}&amp;display=swap'.replace("&family", "&amp;family"),
+                "{{font_preload}}": "".join(f'<link rel="preload" href="/assets/fonts/{f}.woff2" as="font" type="font/woff2" crossorigin>\n'
+                                            for f in lang["fonts"]),
                 "{{title}}": esc(full_title),
                 "{{description}}": esc(meta["description"]),
                 "{{canonical}}": esc(url),
@@ -734,8 +755,10 @@ def build():
                 continue
             if meta["path"] not in precache:
                 precache.append(meta["path"])
+        # لقطات التطبيق وخطوط اللغات الأخرى تُخزَّن عند زيارة صفحاتها، فلا تُثقل الزيارة الأولى
         for f in sorted((DIST / "assets").rglob("*")):
-            if f.is_file() and f.name != "og-image.png":
+            if (f.is_file() and f.name not in ("og-image.png", "OFL.txt") and f.parent.parent.name != "app"
+                    and (f.suffix != ".woff2" or f.name.startswith(("amiri", "tajawal")))):
                 precache.append("/" + f.relative_to(DIST).as_posix())
         h = hashlib.sha1()
         for f in sorted(DIST.rglob("*")):
@@ -747,8 +770,10 @@ def build():
         (DIST / "sw.js").write_text(sw, encoding="utf-8")
 
     # ملفات إعدادات الاستضافة (Netlify / Cloudflare Pages)
+    # أسماء ملفات التنسيق والسكربتات والخطوط تحمل بصمة محتواها، فلا تتغيّر أبدًا
     (DIST / "_headers").write_text(
-        "/assets/*\n  Cache-Control: public, max-age=604800\n"
+        "".join(f"/assets/{d}/*\n  Cache-Control: public, max-age=31536000, immutable\n" for d in ("css", "js", "fonts"))
+        + "/assets/img/*\n  Cache-Control: public, max-age=604800\n"
         "/lang/*\n  Cache-Control: public, max-age=3600\n  Access-Control-Allow-Origin: *\n"
         "/adhan/*\n  Cache-Control: public, max-age=604800\n  Access-Control-Allow-Origin: *\n"
         "/content/*\n  Cache-Control: public, max-age=86400\n  Access-Control-Allow-Origin: *\n", encoding="utf-8")

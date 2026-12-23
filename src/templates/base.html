@@ -22,10 +22,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="{{site_name}}">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="{{fonts_url}}" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css">
+{{font_preload}}<link rel="stylesheet" href="/assets/css/style.css">
 <script>try{var d=document.documentElement,t=localStorage.getItem('theme'),a=localStorage.getItem('accent');if(t==='light'||t==='dark')d.dataset.theme=t;if(a&&a!=='emerald')d.dataset.accent=a}catch(e){}</script>
 {{i18n}}{{alternates}}{{head_extra}}
 {{jsonld}}

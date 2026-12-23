@@ -11,7 +11,8 @@
 
   // مثل PrayTimes.METHODS في التطبيق: min دقائق الجهة الرسمية لكل وقت بعد حسابه (مطابقة لجدولها المنشور؛ الغائب صفر،
   // وما لا min له دقيقة احتياط للظهر)، و maghrib زاوية المغرب، و elev معامل ارتفاع المكان، و daily موضع الشمس مرة لليوم،
-  // و dep نسبتا أعمق انخفاض للشمس صيفاً، و seasonal حد لجنة رؤية الهلال الموسمي، و ramadan دقائق رمضان
+  // و dep نسبتا أعمق انخفاض للشمس صيفاً، و seasonal حد لجنة رؤية الهلال الموسمي، و ramadan دقائق رمضان،
+  // و hanafi العصر بمثلَي الظل في جداول الجهة، و fallback دقائق الفجر والعشاء الثابتة حين لا تبلغ الشمس الزاوية صيفاً
   const METHODS = {
     makkah: { name: t("أم القرى (السعودية)"), fajr: 18.5, isha: { min: 90 }, min: { fajr: 0.5, sunrise: -0.5, dhuhr: 0.5, asr: 0.5, maghrib: 0.5 } },
     mwl: { name: t("رابطة العالم الإسلامي"), fajr: 18, isha: 17 },
@@ -28,7 +29,7 @@
     morocco: { name: t("المغرب|بلد"), fajr: 19, isha: 17, min: { fajr: -0.3, sunrise: -2.2, dhuhr: 5.2, asr: 0.25, maghrib: 3.4, isha: 0.2 }, elev: 0.7 },
     algeria: { name: t("الجزائر|بلد"), fajr: 18, isha: 17, min: { fajr: 0.5, dhuhr: 1, maghrib: 3.5 } },
     tunisia: { name: t("تونس|بلد"), fajr: 18, isha: 18, min: { fajr: -0.5, sunrise: -0.5, dhuhr: 7, asr: 0, maghrib: 2.5, isha: 0.5 } },
-    karachi: { name: t("جامعة العلوم الإسلامية بكراتشي"), fajr: 18, isha: 18 },
+    karachi: { name: t("جامعة العلوم الإسلامية بكراتشي"), fajr: 18, isha: 18, hanafi: true },
     turkey: { name: t("رئاسة الشؤون الدينية التركية"), fajr: 18, isha: 17, min: { sunrise: -7, dhuhr: 5, asr: 4, maghrib: 7 }, daily: true },
     europe: { name: t("الطريقة الأوروبية الموحدة (إسطنبول 2021)"), fajr: 18, isha: 16, min: { sunrise: -7, dhuhr: 5, asr: 4, maghrib: 7 }, daily: true, dep: [0.66, 0.62] },
     malaysia: { name: t("ماليزيا"), fajr: 18, isha: 18, min: { fajr: 1.8, sunrise: -0.9, dhuhr: 2.2, asr: 1.7, maghrib: 1.7, isha: 1.8 } },
@@ -36,6 +37,15 @@
     uk: { name: t("بريطانيا"), fajr: 18, isha: 18, min: { sunrise: -3, dhuhr: 5, maghrib: 3 }, seasonal: true },
     paris: { name: t("باريس"), fajr: 18, isha: { min: 87 }, min: { dhuhr: 5, asr: -0.8, maghrib: 3 }, seasonal: true },
     isna: { name: t("أمريكا الشمالية (ISNA)"), fajr: 15, isha: 15 },
+    bosnia: { name: t("المشيخة الإسلامية في البوسنة والهرسك"), fajr: 18, isha: 16, min: { sunrise: -6, dhuhr: 1, maghrib: 6 } },
+    tehran: { name: t("معهد الجيوفيزياء بجامعة طهران"), fajr: 17.7, isha: 14, maghrib: 4.5, min: {} },
+    azerbaijan: { name: t("إدارة مسلمي القوقاز (أذربيجان)"), fajr: 16, isha: 15, maghrib: 3.5, min: { fajr: -0.35, sunrise: -0.15, asr: 0.1, maghrib: 0.2, isha: 0.4 }, hanafi: true },
+    uzbekistan: { name: t("الإدارة الدينية لمسلمي أوزبكستان"), fajr: 15, isha: 15, min: { fajr: -2.45, dhuhr: 5, maghrib: 3.9 }, hanafi: true },
+    kazakhstan: { name: t("الإدارة الدينية لمسلمي كازاخستان"), fajr: 15, isha: 15, min: { sunrise: -3, dhuhr: 3, asr: 3, maghrib: 3 }, hanafi: true },
+    singapore: { name: t("مجلس الشؤون الإسلامية في سنغافورة"), fajr: 20, isha: 18, min: { fajr: 0.45, sunrise: 0.45, dhuhr: 1.55, asr: 0.45, maghrib: 0.55, isha: 0.5 } },
+    brunei: { name: t("بروناي"), fajr: 20, isha: 18 },
+    russia: { name: t("الإدارة الدينية لمسلمي روسيا"), fajr: 18, isha: 15, min: { fajr: 0.35, sunrise: -4.55, dhuhr: 4.9, asr: -0.25, maghrib: 4.3, isha: -0.5 } },
+    tatarstan: { name: t("الإدارة الدينية لمسلمي تتارستان"), fajr: 18, isha: 15, min: { fajr: -0.5, sunrise: 0.35, dhuhr: 0.4, asr: 0.8, maghrib: 0.55, isha: 0.4 }, hanafi: true, fallback: [120.15, 90.1] },
     france: { name: t("اتحاد المنظمات الإسلامية بفرنسا"), fajr: 12, isha: 12 },
   };
 
@@ -91,6 +101,47 @@
     [t("نيويورك"), t("الولايات المتحدة"), 40.7128, -74.006, "America/New_York", "isna"],
     [t("تورونتو"), t("كندا"), 43.6532, -79.3832, "America/Toronto", "isna"],
     [t("سيدني"), t("أستراليا"), -33.8688, 151.2093, "Australia/Sydney", "mwl"],
+    // المضافة من قائمة التطبيق: في الآخر، فأرقام المدن المحفوظة عند الزوار لا تتغير
+    [t("أنقرة"), t("تركيا"), 39.9334, 32.8597, "Europe/Istanbul", "turkey"],
+    [t("لاهور"), t("باكستان"), 31.5204, 74.3587, "Asia/Karachi", "karachi"],
+    [t("إسلام آباد"), t("باكستان"), 33.6844, 73.0479, "Asia/Karachi", "karachi"],
+    [t("دلهي"), t("الهند"), 28.6139, 77.209, "Asia/Kolkata", "karachi"],
+    [t("مومباي"), t("الهند"), 19.076, 72.8777, "Asia/Kolkata", "karachi"],
+    [t("حيدر آباد"), t("الهند"), 17.385, 78.4867, "Asia/Kolkata", "karachi"],
+    [t("دكا"), t("بنغلاديش"), 23.8103, 90.4125, "Asia/Dhaka", "karachi"],
+    [t("شيتاغونغ"), t("بنغلاديش"), 22.3569, 91.7832, "Asia/Dhaka", "karachi"],
+    [t("كابل"), t("أفغانستان"), 34.5553, 69.2075, "Asia/Kabul", "karachi"],
+    [t("طهران"), t("إيران"), 35.6892, 51.389, "Asia/Tehran", "tehran"],
+    [t("مشهد"), t("إيران"), 36.2605, 59.6168, "Asia/Tehran", "tehran"],
+    [t("طشقند"), t("أوزبكستان"), 41.2995, 69.2401, "Asia/Tashkent", "uzbekistan"],
+    [t("باكو"), t("أذربيجان"), 40.4093, 49.8671, "Asia/Baku", "azerbaijan"],
+    [t("ألماتي"), t("كازاخستان"), 43.2383, 76.9455, "Asia/Almaty", "kazakhstan"],
+    [t("موسكو"), t("روسيا"), 55.7558, 37.6173, "Europe/Moscow", "russia"],
+    [t("قازان"), t("روسيا"), 55.7963, 49.1088, "Europe/Moscow", "tatarstan"],
+    [t("غروزني"), t("روسيا"), 43.3178, 45.6949, "Europe/Moscow", "russia"],
+    [t("بينانغ"), t("ماليزيا"), 5.4141, 100.3288, "Asia/Kuala_Lumpur", "malaysia"],
+    [t("سنغافورة"), t("سنغافورة"), 1.3521, 103.8198, "Asia/Singapore", "singapore"],
+    [t("بندر سري بكاوان"), t("بروناي"), 4.9031, 114.9398, "Asia/Brunei", "brunei"],
+    [t("سورابايا"), t("إندونيسيا"), -7.2575, 112.7521, "Asia/Jakarta", "indonesia"],
+    [t("باندونغ"), t("إندونيسيا"), -6.9175, 107.6191, "Asia/Jakarta", "indonesia", 790],
+    [t("ميدان"), t("إندونيسيا"), 3.5952, 98.6722, "Asia/Jakarta", "indonesia"],
+    [t("ماكاسار"), t("إندونيسيا"), -5.1477, 119.4327, "Asia/Makassar", "indonesia"],
+    [t("لاغوس"), t("نيجيريا"), 6.5244, 3.3792, "Africa/Lagos", "mwl"],
+    [t("كانو"), t("نيجيريا"), 12.0022, 8.592, "Africa/Lagos", "mwl"],
+    [t("داكار"), t("السنغال"), 14.7167, -17.4677, "Africa/Dakar", "mwl"],
+    [t("سراييفو"), t("البوسنة والهرسك"), 43.8563, 18.4131, "Europe/Sarajevo", "bosnia"],
+    [t("برمنغهام"), t("بريطانيا"), 52.4862, -1.8904, "Europe/London", "uk"],
+    [t("مرسيليا"), t("فرنسا"), 43.2965, 5.3698, "Europe/Paris", "paris"],
+    [t("ليون"), t("فرنسا"), 45.764, 4.8357, "Europe/Paris", "paris"],
+    [t("بروكسل"), t("بلجيكا"), 50.8503, 4.3517, "Europe/Brussels", "europe"],
+    [t("أمستردام"), t("هولندا"), 52.3676, 4.9041, "Europe/Amsterdam", "europe"],
+    [t("هامبورغ"), t("ألمانيا"), 53.5511, 9.9937, "Europe/Berlin", "europe"],
+    [t("كولونيا"), t("ألمانيا"), 50.9375, 6.9603, "Europe/Berlin", "europe"],
+    [t("ميونخ"), t("ألمانيا"), 48.1351, 11.582, "Europe/Berlin", "europe"],
+    [t("فيينا"), t("النمسا"), 48.2082, 16.3738, "Europe/Vienna", "europe"],
+    [t("شيكاغو"), t("الولايات المتحدة"), 41.8781, -87.6298, "America/Chicago", "isna"],
+    [t("لوس أنجلوس"), t("الولايات المتحدة"), 34.0522, -118.2437, "America/Los_Angeles", "isna"],
+    [t("مونتريال"), t("كندا"), 45.5017, -73.5673, "America/Toronto", "isna"],
   ].map(([name, country, lat, lng, tz, method, elev = 0]) => ({ name, country, lat, lng, tz, method, elev }));
 
   /** فرق التوقيت بالساعات لمنطقة زمنية في تاريخ معين */
@@ -196,10 +247,16 @@
         if (isNaN(t.isha) || safeIsha < t.isha) t.isha = safeIsha;
       }
     } else if (!m.dep) {
-      // طريقة الزاوية (نسبة من الليل)
-      const fajrMax = (fajrAngle / 60) * night;
-      if (isNaN(t.fajr) || fixHour(t.sunrise - t.fajr) > fajrMax) t.fajr = t.sunrise - fajrMax;
-      if (ishaAngle != null) {
+      // مدة ثابتة إن نصّت الجهة عليها (للفجر والعشاء معاً ما دامت الشمس لا تبلغ زاوية الفجر)، وإلا طريقة الزاوية (نسبة من الليل)
+      const noDawn = isNaN(t.fajr);
+      if (m.fallback) {
+        if (noDawn) t.fajr = t.sunrise - m.fallback[0] / 60;
+        if (noDawn || isNaN(t.isha)) t.isha = t.sunset + m.fallback[1] / 60;
+      } else {
+        const fajrMax = (fajrAngle / 60) * night;
+        if (noDawn || fixHour(t.sunrise - t.fajr) > fajrMax) t.fajr = t.sunrise - fajrMax;
+      }
+      if (ishaAngle != null && !m.fallback) {
         const ishaMax = (ishaAngle / 60) * night;
         if (isNaN(t.isha) || fixHour(t.isha - t.sunset) > ishaMax) t.isha = t.sunset + ishaMax;
       }
@@ -273,8 +330,17 @@
     return [best, bd];
   }
 
+  /** قبل أن يختار الزائر مدينته: أول مدينة في منطقته الزمنية (بلا إذن الموقع)، أو مكة المكرمة */
+  function guess() {
+    let tz = "";
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
+    if (tz === "Asia/Calcutta") tz = "Asia/Kolkata";
+    const i = Math.max(0, CITIES.findIndex((c) => c.tz === tz));
+    return { ...CITIES[i], cityIndex: i, rv: 2 };
+  }
+
   function getLocation() {
-    const loc = window.Mizan.store.get("location", { ...CITIES[0], cityIndex: 0, rv: 2 });
+    const loc = window.Mizan.store.get("location", null) || guess();
     // الاسم المحفوظ قد يكون بلغة أخرى، فيُؤخذ اسم المدينة ودولتها من القائمة بلغة الصفحة
     const c = CITIES[loc.cityIndex];
     if (c) { loc.name = c.name; loc.country = c.country; }
@@ -289,6 +355,20 @@
     return loc;
   }
   function setLocation(loc) { window.Mizan.store.set("location", loc); }
+
+  /** إعدادات الزائر؛ والعصر على ما في جداول جهة المدينة حتى يختار غيره */
+  function prefs(loc) {
+    return window.Mizan.store.get("prayer-prefs", null) || { asr: (METHODS[loc.method] || {}).hanafi ? "hanafi" : "std", fmt: "12" };
+  }
+  /** الوقت الآن في المدينة */
+  function nowAt(loc) {
+    const now = new Date();
+    return new Date(now.getTime() + (tzOffset(loc.tz, now) + now.getTimezoneOffset() / 60) * 3600000);
+  }
+  /** مواقيت يوم في المدينة بإعدادات الزائر */
+  function timesAt(date, loc) {
+    return compute(date, { ...loc, elev: loc.elev || 0, asr: prefs(loc).asr, hijriMonth: window.Mizan.toHijri(date).m });
+  }
 
   function geolocate() {
     return new Promise((resolve, reject) => {
@@ -314,5 +394,5 @@
       `<optgroup label="${country}">` + list.map(([c, i]) => `<option value="${i}"${i === selected ? " selected" : ""}>${c.name}</option>`).join("") + "</optgroup>").join("");
   }
 
-  window.PrayTimes = { METHODS, CITIES, compute, toDate, fmtTime, qibla, distanceKm, getLocation, setLocation, geolocate, citySelectHTML, tzOffset };
+  window.PrayTimes = { METHODS, CITIES, compute, toDate, fmtTime, qibla, distanceKm, getLocation, setLocation, geolocate, citySelectHTML, tzOffset, prefs, nowAt, timesAt };
 })();

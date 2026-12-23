@@ -1,5 +1,5 @@
 <!--META
-{"title": "حمّل تطبيق ميزان: القرآن الكريم ومواقيت الصلاة والأذكار", "h1": "تطبيق ميزان", "description": "حمّل تطبيق ميزان مجانًا من Google Play وApp Store: المصحف الشريف بالتفسير والتلاوة، 334 ذكرًا بالدليل، مواقيت الصلاة وتنبيهات الأذان، القبلة، الزكاة والمواريث، بـ 15 لغة، بلا إعلانات ويعمل دون إنترنت، على Android وiPhone وiPad وApple Watch.", "path": "/app/", "type": "app", "nav": "app", "custom_hero": true, "date": "2026-10-27", "breadcrumb": "التطبيق", "scripts": ["app.js"]}
+{"title": "حمّل تطبيق ميزان: القرآن الكريم ومواقيت الصلاة والأذكار", "h1": "تطبيق ميزان", "description": "حمّل تطبيق ميزان مجانًا من Google Play وApp Store: المصحف الشريف بالتفسير والتلاوة، 334 ذكرًا بالدليل، مواقيت الصلاة وتنبيهات الأذان، القبلة، الزكاة والمواريث، بـ 15 لغة، بلا إعلانات ويعمل دون إنترنت، على Android وiPhone وiPad وApple Watch.", "path": "/app/", "type": "app", "nav": "app", "custom_hero": true, "date": "2026-10-27", "breadcrumb": "التطبيق", "scripts": ["praytimes.js", "sky.js", "app.js"]}
 -->
 <!--HERO-->
 <section class="app-hero">
@@ -20,13 +20,13 @@
         </a>
       </div>
       <p class="device-note" hidden></p>
-      <p class="apk-link">أو <a href="/download/mizan.apk" download>حمّل ملف APK مباشرة</a> لأجهزة Android (نحو 11 ميغابايت)</p>
+      <p class="apk-link">أو <a href="/download/mizan.apk" download>حمّل ملف APK مباشرة</a> لأجهزة Android (نحو 10 ميغابايت)</p>
     </div>
 
     <div class="app-hero-phones" aria-hidden="true">
-      <figure class="phone side start"><img src="/assets/img/app/home.webp" alt="" width="540" height="1137" loading="eager"></figure>
-      <figure class="phone main"><img src="/assets/img/app/mushaf.webp" alt="" width="540" height="1137" loading="eager" fetchpriority="high"></figure>
-      <figure class="phone side end"><img src="/assets/img/app/adhkar.webp" alt="" width="540" height="1137" loading="eager"></figure>
+      <figure class="phone side start"><img src="{{app_img}}/log.webp" alt="" width="540" height="1200" loading="eager"></figure>
+      <figure class="phone main"><img src="{{app_img}}/home.webp" alt="" width="540" height="1200" loading="eager" fetchpriority="high"></figure>
+      <figure class="phone side end"><img src="{{app_img}}/mushaf.webp" alt="" width="540" height="1200" loading="eager"></figure>
     </div>
   </div>
 </section>
@@ -39,14 +39,13 @@
   <div><b>10</b><span>ألوان للتطبيق</span></div>
 </section>
 
+<!--PART app-new-->
+
 <div class="section-title"><h2>مصمَّم لـ iPhone</h2></div>
 <section class="ios-section">
   <p class="ios-lead">على iPhone يصلك ميزان دون أن تفتحه: على الشاشة الرئيسية وشاشة القفل، وفي Dynamic Island، وعلى معصمك مع Apple Watch.</p>
   <div class="ios-shots" role="group" aria-label="لقطات من ميزان على iPhone">
-    <img src="{{ios_home_img}}" alt="الشاشة الرئيسية لتطبيق ميزان على iPhone" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-mushaf.webp" alt="المصحف الشريف في تطبيق ميزان على iPhone" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-adhkar.webp" alt="الأذكار بأدلتها في تطبيق ميزان على iPhone" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-qibla.webp" alt="بوصلة القبلة في تطبيق ميزان على iPhone" width="540" height="1173" loading="lazy">
+    <!--PART ios-shots-->
   </div>
   <div class="ios-features">
     <article class="app-feature card">
@@ -69,8 +68,8 @@
       <h3>تطبيق Apple Watch</h3>
       <p>مواقيت الصلاة والقبلة والأذكار والمسبحة على معصمك، مع إضافات (Complications) لواجهة الساعة.</p>
       <div class="watch-shots">
-        <img src="/assets/img/app/watch-prayer.webp" alt="مواقيت الصلاة على Apple Watch" width="410" height="502" loading="lazy">
-        <img src="/assets/img/app/watch-tasbih.webp" alt="المسبحة على Apple Watch" width="410" height="502" loading="lazy">
+        <img src="{{app_img}}/watch-prayer.webp" alt="مواقيت الصلاة على Apple Watch" width="410" height="502" loading="lazy">
+        <img src="{{app_img}}/watch-tasbih.webp" alt="المسبحة على Apple Watch" width="410" height="502" loading="lazy">
       </div>
     </article>
   </div>
@@ -129,26 +128,14 @@
 <div class="section-title"><h2>شاهد التطبيق</h2></div>
 <section class="app-video">
   <button class="video-facade" type="button" data-yt="erTdKgkPlwA" aria-label="تشغيل فيديو التطبيق">
-    <img src="/assets/img/app/home.webp" alt="" width="540" height="1137" loading="lazy">
+    <img src="{{app_img}}/home.webp" alt="" width="540" height="1200" loading="lazy">
     <span class="video-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
   </button>
   <p class="video-note">يُشغَّل من YouTube عند الضغط</p>
 </section>
 
 <div class="section-title"><h2>لقطات من التطبيق</h2></div>
-<section class="app-shots" aria-label="لقطات من التطبيق">
-  <figure><div class="phone"><img src="/assets/img/app/quran.webp" alt="فهرس القرآن الكريم ومتابعة القراءة" width="540" height="1137" loading="lazy"></div><figcaption>القرآن الكريم</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/actions.webp" alt="شريط خيارات الآية بالضغط المطوّل" width="540" height="1137" loading="lazy"></div><figcaption>خيارات الآية</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/tafsir.webp" alt="تفسير الآية داخل صفحة المصحف" width="540" height="1137" loading="lazy"></div><figcaption>التفسير</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/listen.webp" alt="إعدادات التلاوة: القارئ والمقطع والتكرار" width="540" height="1137" loading="lazy"></div><figcaption>إعدادات الاستماع</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/focus.webp" alt="وضع التركيز في المصحف" width="540" height="1137" loading="lazy"></div><figcaption>وضع التركيز</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/prayer.webp" alt="مواقيت الصلاة" width="540" height="1137" loading="lazy"></div><figcaption>مواقيت الصلاة</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/qibla.webp" alt="بوصلة القبلة" width="540" height="1137" loading="lazy"></div><figcaption>القبلة</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/tasbih.webp" alt="المسبحة الإلكترونية" width="540" height="1137" loading="lazy"></div><figcaption>المسبحة</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/inheritance.webp" alt="حاسبة المواريث" width="540" height="1137" loading="lazy"></div><figcaption>المواريث</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/colors.webp" alt="التطبيق باللون الوردي" width="540" height="1137" loading="lazy"></div><figcaption>10 ألوان</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/dark.webp" alt="الوضع الليلي" width="540" height="1137" loading="lazy"></div><figcaption>الوضع الليلي</figcaption></figure>
-</section>
+<!--PART app-shots-->
 
 <section class="app-platforms">
   <div class="card platform">
@@ -174,7 +161,7 @@
   </div>
 </section>
 
-<!--FAQ [["هل تطبيق ميزان مجاني؟","نعم، التطبيق مجاني بالكامل، بلا إعلانات ولا اشتراكات ولا مشتريات داخلية."],["هل يعمل التطبيق دون إنترنت؟","نعم. المصحف والتفاسير الأساسية والأذكار ومواقيت الصلاة وتنبيهات الأذان والحاسبات كلها تعمل دون اتصال. يحتاج الإنترنت فقط للاستماع إلى التلاوات وتنزيل تفاسير أو لغات إضافية."],["كيف أفتح تفسير آية أو أستمع إليها؟","اضغط مطوّلًا على الآية في المصحف أو في عرض آية آية، فيظهر شريط فيه التفسير والاستماع والحفظ والنسخ والمشاركة. واختيار «استماع» يفتح إعدادات التلاوة لتبدأ من تلك الآية بالقارئ والمقطع والتكرار الذي تريده."],["هل يمكن إضافة لغة جديدة للتطبيق؟","نعم. تُنشر اللغات الجديدة حزمًا تُنزَّل من داخل التطبيق دون انتظار تحديث، مع ترجمة معاني القرآن والأذكار لتلك اللغة."],["هل يتوفر ميزان على iPhone؟","نعم، تطبيق ميزان متاح الآن مجانًا على App Store لأجهزة iPhone وiPad، ومعه تطبيق لـ Apple Watch."],["ما الفرق بين التثبيت من Google Play وملف APK؟","هما التطبيق نفسه. التثبيت من Google Play أسهل ويحدّث التطبيق تلقائيًا، أما ملف APK فمفيد للأجهزة التي لا تتوفر فيها خدمات Google، ويتطلب السماح بتثبيت التطبيقات من مصادر غير معروفة."],["هل يجمع التطبيق بياناتي؟","لا. لا يطلب التطبيق إنشاء حساب، ولا يحتوي على إعلانات أو أدوات تتبع، وتبقى بياناتك مثل موقعك وتقدمك في الختمة على جهازك فقط."]] -->
+<!--FAQ [["هل تطبيق ميزان مجاني؟","نعم، التطبيق مجاني بالكامل، بلا إعلانات ولا اشتراكات ولا مشتريات داخلية."],["هل يعمل التطبيق دون إنترنت؟","نعم. المصحف والتفاسير الأساسية والأذكار ومواقيت الصلاة وتنبيهات الأذان والحاسبات كلها تعمل دون اتصال. يحتاج الإنترنت فقط للاستماع إلى التلاوات وتنزيل تفاسير أو لغات إضافية."],["كيف أفتح تفسير آية أو أستمع إليها؟","اضغط مطوّلًا على الآية في المصحف أو في عرض آية آية، فيظهر شريط فيه التفسير والاستماع والحفظ والنسخ والمشاركة. واختيار «استماع» يفتح إعدادات التلاوة لتبدأ من تلك الآية بالقارئ والمقطع والتكرار الذي تريده."],["هل يمكن إضافة لغة جديدة للتطبيق؟","نعم. تُنشر اللغات الجديدة حزمًا تُنزَّل من داخل التطبيق دون انتظار تحديث، مع ترجمة معاني القرآن والأذكار لتلك اللغة."],["هل يتوفر ميزان على iPhone؟","نعم، تطبيق ميزان متاح الآن مجانًا على App Store لأجهزة iPhone وiPad، ومعه تطبيق لـ Apple Watch."],["ما الفرق بين التثبيت من Google Play وملف APK؟","هما التطبيق نفسه. التثبيت من Google Play أسهل ويحدّث التطبيق تلقائيًا، أما ملف APK فمفيد للأجهزة التي لا تتوفر فيها خدمات Google، ويتطلب السماح بتثبيت التطبيقات من مصادر غير معروفة."],["هل يجمع التطبيق بياناتي؟","لا. لا يطلب التطبيق إنشاء حساب، وليس فيه إعلانات ولا أدوات تتبع. وتبقى بياناتك، مثل سجل صلاتك وتدبّراتك وتقدمك في الختمة، على جهازك، إلا ما تختاره بنفسك: استخدام موقعك لمعرفة اسم بلدتك أو أقرب المساجد، والنسخ الاحتياطي والمزامنة. والتفصيل في سياسة الخصوصية."]] -->
 
 <section class="app-cta pattern-bg">
   <div>

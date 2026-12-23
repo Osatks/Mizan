@@ -93,6 +93,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AppSettings.init(this)
+        com.osatks.mizan.core.SharedStates.create()
         // الكود المشترك يطلب جدولة التنبيهات وتحديث قناتها عبر هذين
         PrayerAlerts.onReschedule = { PrayerAlarms.scheduleNext(it) }
         PrayerAlerts.onLanguageChanged = { PrayerAlarms.ensureChannel(it) }

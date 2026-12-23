@@ -6,7 +6,7 @@
 
   const NAMES = [["fajr", t("الفجر")], ["sunrise", t("الشروق")], ["dhuhr", t("الظهر")], ["asr", t("العصر")], ["maghrib", t("المغرب")], ["isha", t("العشاء")]];
   let loc = P.getLocation();
-  const prefs = M.store.get("prayer-prefs", { asr: "std", fmt: "12" });
+  const prefs = P.prefs(loc);
   let day = new Date(); day.setHours(0, 0, 0, 0);
 
   $("pt-city").innerHTML = (loc.cityIndex === -1 ? `<option value="-1" selected>📍 ${loc.name}</option>` : "") + P.citySelectHTML(loc.cityIndex);
@@ -18,11 +18,9 @@
   const h12 = () => $("pt-fmt").value === "12";
 
   // الوقت الحالي في منطقة المدينة الزمنية
-  function nowInCity() {
-    const now = new Date();
-    const diff = P.tzOffset(loc.tz, now) - (-now.getTimezoneOffset() / 60);
-    return new Date(now.getTime() + diff * 3600000);
-  }
+  const nowInCity = () => P.nowAt(loc);
+  // العصر على ما في جداول جهة المدينة (بمثلَي الظل في باكستان والهند وآسيا الوسطى مثلاً)
+  const cityAsr = () => { $("pt-asr").value = P.METHODS[loc.method].hanafi ? "hanafi" : "std"; };
 
   function render() {
     const times = P.compute(day, opts(day));
@@ -98,7 +96,7 @@
     const i = +$("pt-city").value;
     if (i < 0) return;
     loc = { ...P.CITIES[i], cityIndex: i, rv: 2 };
-    $("pt-method").value = loc.method;
+    $("pt-method").value = loc.method; cityAsr();
     refresh();
   });
   ["pt-method", "pt-asr", "pt-fmt"].forEach((id) => $(id).addEventListener("change", refresh));
@@ -115,7 +113,7 @@
     try {
       loc = await P.geolocate();
       $("pt-city").innerHTML = `<option value="-1" selected>📍 ${loc.name}</option>` + P.citySelectHTML(-1);
-      $("pt-method").value = loc.method;
+      $("pt-method").value = loc.method; cityAsr();
       refresh(); M.toast(t("تم تحديد موقعك ✓"));
     } catch (e) { M.toast(e.message); }
     b.disabled = false; b.textContent = t("📍 استخدم موقعي");

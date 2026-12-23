@@ -1,5 +1,5 @@
 <!--META
-{"title": "Download the Mizan App: Holy Quran, Prayer Times and Adhkar", "h1": "Mizan App", "description": "Download the Mizan app for free on Google Play and the App Store: the Holy Quran with tafsir and recitation, 334 adhkar with evidence, prayer times and adhan alerts, Qibla, zakat and inheritance, in 15 languages, ad-free and working offline, on Android, iPhone, iPad and Apple Watch.", "path": "/app/", "type": "app", "nav": "app", "custom_hero": true, "date": "2026-10-27", "breadcrumb": "App", "scripts": ["app.js"]}
+{"title": "Download the Mizan App: Holy Quran, Prayer Times and Adhkar", "h1": "Mizan App", "description": "Download the Mizan app for free on Google Play and the App Store: the Holy Quran with tafsir and recitation, 334 adhkar with evidence, prayer times and adhan alerts, Qibla, zakat and inheritance, in 15 languages, ad-free and working offline, on Android, iPhone, iPad and Apple Watch.", "path": "/app/", "type": "app", "nav": "app", "custom_hero": true, "date": "2026-10-27", "breadcrumb": "App", "scripts": ["praytimes.js", "sky.js", "app.js"]}
 -->
 <!--HERO-->
 <section class="app-hero">
@@ -20,13 +20,13 @@
         </a>
       </div>
       <p class="device-note" hidden></p>
-      <p class="apk-link">Or <a href="/download/mizan.apk" download>download the APK file directly</a> for Android devices (about 11 MB)</p>
+      <p class="apk-link">Or <a href="/download/mizan.apk" download>download the APK file directly</a> for Android devices (about 10 MB)</p>
     </div>
 
     <div class="app-hero-phones" aria-hidden="true">
-      <figure class="phone side start"><img src="/assets/img/app/home.webp" alt="" width="540" height="1137" loading="eager"></figure>
-      <figure class="phone main"><img src="/assets/img/app/mushaf.webp" alt="" width="540" height="1137" loading="eager" fetchpriority="high"></figure>
-      <figure class="phone side end"><img src="/assets/img/app/adhkar.webp" alt="" width="540" height="1137" loading="eager"></figure>
+      <figure class="phone side start"><img src="{{app_img}}/log.webp" alt="" width="540" height="1200" loading="eager"></figure>
+      <figure class="phone main"><img src="{{app_img}}/home.webp" alt="" width="540" height="1200" loading="eager" fetchpriority="high"></figure>
+      <figure class="phone side end"><img src="{{app_img}}/mushaf.webp" alt="" width="540" height="1200" loading="eager"></figure>
     </div>
   </div>
 </section>
@@ -39,14 +39,13 @@
   <div><b>10</b><span>app colors</span></div>
 </section>
 
+<!--PART app-new-->
+
 <div class="section-title"><h2>Made for iPhone</h2></div>
 <section class="ios-section">
   <p class="ios-lead">On iPhone, Mizan reaches you without opening the app: on the Home Screen and Lock Screen, in the Dynamic Island, and on your wrist with Apple Watch.</p>
   <div class="ios-shots" role="group" aria-label="Mizan screenshots on iPhone">
-    <img src="{{ios_home_img}}" alt="Mizan home screen on iPhone" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-mushaf.webp" alt="The Holy Quran in Mizan on iPhone" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-adhkar.webp" alt="Adhkar with their evidence in Mizan on iPhone" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-qibla.webp" alt="Qibla compass in Mizan on iPhone" width="540" height="1173" loading="lazy">
+    <!--PART ios-shots-->
   </div>
   <div class="ios-features">
     <article class="app-feature card">
@@ -69,8 +68,8 @@
       <h3>Apple Watch app</h3>
       <p>Prayer times, Qibla, adhkar and tasbih on your wrist, with complications for your watch face.</p>
       <div class="watch-shots">
-        <img src="/assets/img/app/watch-prayer.webp" alt="Prayer times on Apple Watch" width="410" height="502" loading="lazy">
-        <img src="/assets/img/app/watch-tasbih.webp" alt="Tasbih counter on Apple Watch" width="410" height="502" loading="lazy">
+        <img src="{{app_img}}/watch-prayer.webp" alt="Prayer times on Apple Watch" width="410" height="502" loading="lazy">
+        <img src="{{app_img}}/watch-tasbih.webp" alt="Tasbih counter on Apple Watch" width="410" height="502" loading="lazy">
       </div>
     </article>
   </div>
@@ -129,26 +128,14 @@
 <div class="section-title"><h2>See it in action</h2></div>
 <section class="app-video">
   <button class="video-facade" type="button" data-yt="pcW4fvFGvnE" aria-label="Play the app video">
-    <img src="/assets/img/app/home.webp" alt="" width="540" height="1137" loading="lazy">
+    <img src="{{app_img}}/home.webp" alt="" width="540" height="1200" loading="lazy">
     <span class="video-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
   </button>
   <p class="video-note">Plays from YouTube when you tap</p>
 </section>
 
 <div class="section-title"><h2>Screenshots from the app</h2></div>
-<section class="app-shots" aria-label="Screenshots from the app">
-  <figure><div class="phone"><img src="/assets/img/app/quran.webp" alt="Holy Quran index and reading progress" width="540" height="1137" loading="lazy"></div><figcaption>Holy Quran</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/actions.webp" alt="Verse options bar opened with a long press" width="540" height="1137" loading="lazy"></div><figcaption>Verse options</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/tafsir.webp" alt="Verse tafsir inside the Mushaf page" width="540" height="1137" loading="lazy"></div><figcaption>Tafsir</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/listen.webp" alt="Recitation settings: reciter, range and repetition" width="540" height="1137" loading="lazy"></div><figcaption>Listening settings</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/focus.webp" alt="Focus mode in the Mushaf" width="540" height="1137" loading="lazy"></div><figcaption>Focus mode</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/prayer.webp" alt="Prayer times" width="540" height="1137" loading="lazy"></div><figcaption>Prayer times</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/qibla.webp" alt="Qibla compass" width="540" height="1137" loading="lazy"></div><figcaption>Qibla</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/tasbih.webp" alt="Digital tasbih" width="540" height="1137" loading="lazy"></div><figcaption>Tasbih</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/inheritance.webp" alt="Inheritance calculator" width="540" height="1137" loading="lazy"></div><figcaption>Inheritance</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/colors.webp" alt="The app in pink" width="540" height="1137" loading="lazy"></div><figcaption>10 colors</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/dark.webp" alt="Night mode" width="540" height="1137" loading="lazy"></div><figcaption>Night mode</figcaption></figure>
-</section>
+<!--PART app-shots-->
 
 <section class="app-platforms">
   <div class="card platform">
@@ -174,7 +161,7 @@
   </div>
 </section>
 
-<!--FAQ [["Is the Mizan app free?","Yes, the app is completely free, with no ads, subscriptions or in-app purchases."],["Does the app work offline?","Yes. The Mushaf, the core tafsirs, the adhkar, prayer times, adhan alerts and the calculators all work offline. The internet is needed only to listen to recitations and to download additional tafsirs or languages."],["How do I open the tafsir of a verse or listen to it?","Long-press the verse in the Mushaf or in the verse-by-verse view, and a bar appears with tafsir, listen, bookmark, copy and share. Choosing \"Listen\" opens the recitation settings so you can start from that verse with the reciter, range and repetition you want."],["Can a new language be added to the app?","Yes. New languages are published as packs downloaded from within the app without waiting for an update, with translations of the meanings of the Quran and the adhkar in that language."],["Is Mizan available on iPhone?","Yes. The Mizan app is now available for free on the App Store for iPhone and iPad, with an Apple Watch app."],["What is the difference between installing from Google Play and the APK file?","They are the same app. Installing from Google Play is easier and updates the app automatically, while the APK file is useful for devices without Google services and requires allowing the installation of apps from unknown sources."],["Does the app collect my data?","No. The app does not require you to create an account and contains no ads or tracking tools; your data, such as your location and your khatmah progress, stays on your device only."]] -->
+<!--FAQ [["Is the Mizan app free?","Yes, the app is completely free, with no ads, subscriptions or in-app purchases."],["Does the app work offline?","Yes. The Mushaf, the core tafsirs, the adhkar, prayer times, adhan alerts and the calculators all work offline. The internet is needed only to listen to recitations and to download additional tafsirs or languages."],["How do I open the tafsir of a verse or listen to it?","Long-press the verse in the Mushaf or in the verse-by-verse view, and a bar appears with tafsir, listen, bookmark, copy and share. Choosing \"Listen\" opens the recitation settings so you can start from that verse with the reciter, range and repetition you want."],["Can a new language be added to the app?","Yes. New languages are published as packs downloaded from within the app without waiting for an update, with translations of the meanings of the Quran and the adhkar in that language."],["Is Mizan available on iPhone?","Yes. The Mizan app is now available for free on the App Store for iPhone and iPad, with an Apple Watch app."],["What is the difference between installing from Google Play and the APK file?","They are the same app. Installing from Google Play is easier and updates the app automatically, while the APK file is useful for devices without Google services and requires allowing the installation of apps from unknown sources."],["Does the app collect my data?","No. The app does not require an account and has no ads or tracking tools. Your data, such as your prayer log, reflections and khatmah progress, stays on your device, except for what you choose yourself: using your location to find your town’s name or nearby mosques, and backup and sync. The details are in the Privacy Policy."]] -->
 
 <section class="app-cta pattern-bg">
   <div>

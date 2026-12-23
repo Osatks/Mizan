@@ -1,5 +1,5 @@
 <!--META
-{"title": "دانلود اپلیکیشن میزان: قرآن کریم، اوقات نماز و اذکار", "h1": "اپلیکیشن میزان", "description": "اپلیکیشن میزان را رایگان از Google Play و App Store دانلود کنید: قرآن کریم با تفسیر و تلاوت، 334 ذکر با دلیل، اوقات نماز و اعلان اذان، قبله، زکات و میراث، به 15 زبان، بدون تبلیغات و بدون نیاز به اینترنت، برای Android، iPhone، iPad و Apple Watch.", "path": "/app/", "type": "app", "nav": "app", "custom_hero": true, "date": "2026-10-27", "breadcrumb": "اپلیکیشن", "scripts": ["app.js"]}
+{"title": "دانلود اپلیکیشن میزان: قرآن کریم، اوقات نماز و اذکار", "h1": "اپلیکیشن میزان", "description": "اپلیکیشن میزان را رایگان از Google Play و App Store دانلود کنید: قرآن کریم با تفسیر و تلاوت، 334 ذکر با دلیل، اوقات نماز و اعلان اذان، قبله، زکات و میراث، به 15 زبان، بدون تبلیغات و بدون نیاز به اینترنت، برای Android، iPhone، iPad و Apple Watch.", "path": "/app/", "type": "app", "nav": "app", "custom_hero": true, "date": "2026-10-27", "breadcrumb": "اپلیکیشن", "scripts": ["praytimes.js", "sky.js", "app.js"]}
 -->
 <!--HERO-->
 <section class="app-hero">
@@ -20,13 +20,13 @@
         </a>
       </div>
       <p class="device-note" hidden></p>
-      <p class="apk-link">یا <a href="/download/mizan.apk" download>فایل APK را مستقیم دانلود کنید</a> برای دستگاه‌های Android (حدود 11 مگابایت)</p>
+      <p class="apk-link">یا <a href="/download/mizan.apk" download>فایل APK را مستقیم دانلود کنید</a> برای دستگاه‌های Android (حدود 10 مگابایت)</p>
     </div>
 
     <div class="app-hero-phones" aria-hidden="true">
-      <figure class="phone side start"><img src="/assets/img/app/home.webp" alt="" width="540" height="1137" loading="eager"></figure>
-      <figure class="phone main"><img src="/assets/img/app/mushaf.webp" alt="" width="540" height="1137" loading="eager" fetchpriority="high"></figure>
-      <figure class="phone side end"><img src="/assets/img/app/adhkar.webp" alt="" width="540" height="1137" loading="eager"></figure>
+      <figure class="phone side start"><img src="{{app_img}}/log.webp" alt="" width="540" height="1200" loading="eager"></figure>
+      <figure class="phone main"><img src="{{app_img}}/home.webp" alt="" width="540" height="1200" loading="eager" fetchpriority="high"></figure>
+      <figure class="phone side end"><img src="{{app_img}}/mushaf.webp" alt="" width="540" height="1200" loading="eager"></figure>
     </div>
   </div>
 </section>
@@ -39,14 +39,13 @@
   <div><b>10</b><span>رنگ برای اپلیکیشن</span></div>
 </section>
 
+<!--PART app-new-->
+
 <div class="section-title"><h2>ساخته‌شده برای iPhone</h2></div>
 <section class="ios-section">
   <p class="ios-lead">در iPhone، میزان بدون باز کردن اپلیکیشن همراه شماست: روی صفحه اصلی و صفحه قفل، در Dynamic Island و با Apple Watch روی مچ دستتان.</p>
   <div class="ios-shots" role="group" aria-label="تصاویر میزان در iPhone">
-    <img src="{{ios_home_img}}" alt="صفحه اصلی میزان در iPhone" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-mushaf.webp" alt="قرآن کریم در میزان روی iPhone" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-adhkar.webp" alt="اذکار با دلیل در میزان روی iPhone" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-qibla.webp" alt="قطب‌نمای قبله در میزان روی iPhone" width="540" height="1173" loading="lazy">
+    <!--PART ios-shots-->
   </div>
   <div class="ios-features">
     <article class="app-feature card">
@@ -69,8 +68,8 @@
       <h3>اپلیکیشن Apple Watch</h3>
       <p>اوقات نماز، قبله، اذکار و تسبیح روی مچ دستتان، همراه با کامپلیکیشن برای صفحه ساعت.</p>
       <div class="watch-shots">
-        <img src="/assets/img/app/watch-prayer.webp" alt="اوقات نماز روی Apple Watch" width="410" height="502" loading="lazy">
-        <img src="/assets/img/app/watch-tasbih.webp" alt="شمارنده تسبیح روی Apple Watch" width="410" height="502" loading="lazy">
+        <img src="{{app_img}}/watch-prayer.webp" alt="اوقات نماز روی Apple Watch" width="410" height="502" loading="lazy">
+        <img src="{{app_img}}/watch-tasbih.webp" alt="شمارنده تسبیح روی Apple Watch" width="410" height="502" loading="lazy">
       </div>
     </article>
   </div>
@@ -129,26 +128,14 @@
 <div class="section-title"><h2>برنامه را ببینید</h2></div>
 <section class="app-video">
   <button class="video-facade" type="button" data-yt="pcW4fvFGvnE" aria-label="پخش ویدیوی برنامه">
-    <img src="/assets/img/app/home.webp" alt="" width="540" height="1137" loading="lazy">
+    <img src="{{app_img}}/home.webp" alt="" width="540" height="1200" loading="lazy">
     <span class="video-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
   </button>
   <p class="video-note">با لمس، از YouTube پخش می‌شود</p>
 </section>
 
 <div class="section-title"><h2>تصاویری از اپلیکیشن</h2></div>
-<section class="app-shots" aria-label="تصاویری از اپلیکیشن">
-  <figure><div class="phone"><img src="/assets/img/app/quran.webp" alt="فهرست قرآن کریم و پیگیری خواندن" width="540" height="1137" loading="lazy"></div><figcaption>قرآن کریم</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/actions.webp" alt="نوار گزینه‌های آیه با نگه داشتن انگشت" width="540" height="1137" loading="lazy"></div><figcaption>گزینه‌های آیه</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/tafsir.webp" alt="تفسیر آیه درون صفحه مصحف" width="540" height="1137" loading="lazy"></div><figcaption>تفسیر</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/listen.webp" alt="تنظیمات تلاوت: قاری، محدوده و تکرار" width="540" height="1137" loading="lazy"></div><figcaption>تنظیمات شنیدن</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/focus.webp" alt="حالت تمرکز در مصحف" width="540" height="1137" loading="lazy"></div><figcaption>حالت تمرکز</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/prayer.webp" alt="اوقات نماز" width="540" height="1137" loading="lazy"></div><figcaption>اوقات نماز</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/qibla.webp" alt="قطب‌نمای قبله" width="540" height="1137" loading="lazy"></div><figcaption>قبله</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/tasbih.webp" alt="تسبیح الکترونیکی" width="540" height="1137" loading="lazy"></div><figcaption>تسبیح</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/inheritance.webp" alt="محاسبه‌گر میراث" width="540" height="1137" loading="lazy"></div><figcaption>میراث</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/colors.webp" alt="اپلیکیشن با رنگ صورتی" width="540" height="1137" loading="lazy"></div><figcaption>10 رنگ</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/dark.webp" alt="حالت شب" width="540" height="1137" loading="lazy"></div><figcaption>حالت شب</figcaption></figure>
-</section>
+<!--PART app-shots-->
 
 <section class="app-platforms">
   <div class="card platform">
@@ -174,7 +161,7 @@
   </div>
 </section>
 
-<!--FAQ [["آیا اپلیکیشن میزان رایگان است؟","بله، اپلیکیشن کاملاً رایگان است، بدون تبلیغات، بدون اشتراک و بدون خرید درون‌برنامه‌ای."],["آیا اپلیکیشن بدون اینترنت کار می‌کند؟","بله. مصحف، تفاسیر اصلی، اذکار، اوقات نماز، اعلان‌های اذان و محاسبه‌گرها همگی بدون اتصال کار می‌کنند. اینترنت فقط برای گوش دادن به تلاوت‌ها و دانلود تفاسیر یا زبان‌های اضافی لازم است."],["چگونه تفسیر یک آیه را باز کنم یا به آن گوش دهم؟","در مصحف یا در نمایش آیه به آیه، انگشت خود را روی آیه نگه دارید تا نواری با گزینه‌های تفسیر، گوش دادن، نشانه‌گذاری، کپی و اشتراک‌گذاری ظاهر شود. انتخاب «گوش دادن» تنظیمات تلاوت را باز می‌کند تا از همان آیه با قاری، محدوده و تکرار دلخواهتان شروع کنید."],["آیا می‌توان زبان جدیدی به اپلیکیشن اضافه کرد؟","بله. زبان‌های جدید به صورت بسته‌هایی منتشر می‌شوند که بدون انتظار برای به‌روزرسانی از درون اپلیکیشن دانلود می‌شوند، همراه با ترجمه معانی قرآن و اذکار به آن زبان."],["آیا میزان برای iPhone موجود است؟","بله. اپلیکیشن میزان اکنون به‌صورت رایگان در App Store برای iPhone و iPad موجود است و اپلیکیشن Apple Watch هم دارد."],["تفاوت نصب از Google Play با فایل APK چیست؟","هر دو همان اپلیکیشن‌اند. نصب از Google Play آسان‌تر است و اپلیکیشن را خودکار به‌روز می‌کند؛ اما فایل APK برای دستگاه‌هایی مفید است که خدمات Google در آن‌ها موجود نیست و نیازمند اجازه نصب اپلیکیشن از منابع ناشناس است."],["آیا اپلیکیشن داده‌های مرا جمع‌آوری می‌کند؟","خیر. اپلیکیشن ایجاد حساب کاربری نمی‌خواهد، تبلیغات یا ابزار ردیابی ندارد و داده‌های شما مانند موقعیت و پیشرفتتان در ختم فقط روی دستگاه شما می‌ماند."]] -->
+<!--FAQ [["آیا اپلیکیشن میزان رایگان است؟","بله، اپلیکیشن کاملاً رایگان است، بدون تبلیغات، بدون اشتراک و بدون خرید درون‌برنامه‌ای."],["آیا اپلیکیشن بدون اینترنت کار می‌کند؟","بله. مصحف، تفاسیر اصلی، اذکار، اوقات نماز، اعلان‌های اذان و محاسبه‌گرها همگی بدون اتصال کار می‌کنند. اینترنت فقط برای گوش دادن به تلاوت‌ها و دانلود تفاسیر یا زبان‌های اضافی لازم است."],["چگونه تفسیر یک آیه را باز کنم یا به آن گوش دهم؟","در مصحف یا در نمایش آیه به آیه، انگشت خود را روی آیه نگه دارید تا نواری با گزینه‌های تفسیر، گوش دادن، نشانه‌گذاری، کپی و اشتراک‌گذاری ظاهر شود. انتخاب «گوش دادن» تنظیمات تلاوت را باز می‌کند تا از همان آیه با قاری، محدوده و تکرار دلخواهتان شروع کنید."],["آیا می‌توان زبان جدیدی به اپلیکیشن اضافه کرد؟","بله. زبان‌های جدید به صورت بسته‌هایی منتشر می‌شوند که بدون انتظار برای به‌روزرسانی از درون اپلیکیشن دانلود می‌شوند، همراه با ترجمه معانی قرآن و اذکار به آن زبان."],["آیا میزان برای iPhone موجود است؟","بله. اپلیکیشن میزان اکنون به‌صورت رایگان در App Store برای iPhone و iPad موجود است و اپلیکیشن Apple Watch هم دارد."],["تفاوت نصب از Google Play با فایل APK چیست؟","هر دو همان اپلیکیشن‌اند. نصب از Google Play آسان‌تر است و اپلیکیشن را خودکار به‌روز می‌کند؛ اما فایل APK برای دستگاه‌هایی مفید است که خدمات Google در آن‌ها موجود نیست و نیازمند اجازه نصب اپلیکیشن از منابع ناشناس است."],["آیا اپلیکیشن داده‌های مرا جمع‌آوری می‌کند؟","خیر. اپلیکیشن ایجاد حساب کاربری نمی‌خواهد و تبلیغات یا ابزار ردیابی ندارد. داده‌های شما مانند دفتر نماز، تدبّرها و پیشرفتتان در ختم روی دستگاه شما می‌ماند، مگر آنچه خودتان انتخاب کنید: استفاده از موقعیت برای دانستن نام شهر یا مسجدهای نزدیک، و پشتیبان‌گیری و همگام‌سازی. جزئیات در سیاست حریم خصوصی آمده است."]] -->
 
 <section class="app-cta pattern-bg">
   <div>

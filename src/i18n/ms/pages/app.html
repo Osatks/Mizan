@@ -1,5 +1,5 @@
 <!--META
-{"title": "Muat turun aplikasi Mizan: Al-Quran, Waktu Solat dan Zikir", "h1": "Aplikasi Mizan", "description": "Muat turun aplikasi Mizan secara percuma dari Google Play dan App Store: Mushaf al-Quran dengan tafsir dan bacaan, 334 zikir berserta dalil, waktu solat dan peringatan azan, kiblat, zakat dan faraid, dalam 15 bahasa, tanpa iklan dan berfungsi tanpa internet, di Android, iPhone, iPad dan Apple Watch.", "path": "/app/", "type": "app", "nav": "app", "custom_hero": true, "date": "2026-10-27", "breadcrumb": "Aplikasi", "scripts": ["app.js"]}
+{"title": "Muat turun aplikasi Mizan: Al-Quran, Waktu Solat dan Zikir", "h1": "Aplikasi Mizan", "description": "Muat turun aplikasi Mizan secara percuma dari Google Play dan App Store: Mushaf al-Quran dengan tafsir dan bacaan, 334 zikir berserta dalil, waktu solat dan peringatan azan, kiblat, zakat dan faraid, dalam 15 bahasa, tanpa iklan dan berfungsi tanpa internet, di Android, iPhone, iPad dan Apple Watch.", "path": "/app/", "type": "app", "nav": "app", "custom_hero": true, "date": "2026-10-27", "breadcrumb": "Aplikasi", "scripts": ["praytimes.js", "sky.js", "app.js"]}
 -->
 <!--HERO-->
 <section class="app-hero">
@@ -20,13 +20,13 @@
         </a>
       </div>
       <p class="device-note" hidden></p>
-      <p class="apk-link">Atau <a href="/download/mizan.apk" download>muat turun fail APK secara terus</a> untuk peranti Android (kira-kira 11 MB)</p>
+      <p class="apk-link">Atau <a href="/download/mizan.apk" download>muat turun fail APK secara terus</a> untuk peranti Android (kira-kira 10 MB)</p>
     </div>
 
     <div class="app-hero-phones" aria-hidden="true">
-      <figure class="phone side start"><img src="/assets/img/app/home.webp" alt="" width="540" height="1137" loading="eager"></figure>
-      <figure class="phone main"><img src="/assets/img/app/mushaf.webp" alt="" width="540" height="1137" loading="eager" fetchpriority="high"></figure>
-      <figure class="phone side end"><img src="/assets/img/app/adhkar.webp" alt="" width="540" height="1137" loading="eager"></figure>
+      <figure class="phone side start"><img src="{{app_img}}/log.webp" alt="" width="540" height="1200" loading="eager"></figure>
+      <figure class="phone main"><img src="{{app_img}}/home.webp" alt="" width="540" height="1200" loading="eager" fetchpriority="high"></figure>
+      <figure class="phone side end"><img src="{{app_img}}/mushaf.webp" alt="" width="540" height="1200" loading="eager"></figure>
     </div>
   </div>
 </section>
@@ -39,14 +39,13 @@
   <div><b>10</b><span>warna aplikasi</span></div>
 </section>
 
+<!--PART app-new-->
+
 <div class="section-title"><h2>Direka untuk iPhone</h2></div>
 <section class="ios-section">
   <p class="ios-lead">Di iPhone, Mizan hadir tanpa perlu membuka aplikasi: di Skrin Utama dan Skrin Kunci, dalam Dynamic Island, dan di pergelangan tangan anda bersama Apple Watch.</p>
   <div class="ios-shots" role="group" aria-label="Tangkapan skrin Mizan di iPhone">
-    <img src="{{ios_home_img}}" alt="Skrin utama Mizan di iPhone" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-mushaf.webp" alt="Al-Quran dalam Mizan di iPhone" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-adhkar.webp" alt="Zikir berserta dalil dalam Mizan di iPhone" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-qibla.webp" alt="Kompas kiblat dalam Mizan di iPhone" width="540" height="1173" loading="lazy">
+    <!--PART ios-shots-->
   </div>
   <div class="ios-features">
     <article class="app-feature card">
@@ -69,8 +68,8 @@
       <h3>Aplikasi Apple Watch</h3>
       <p>Waktu solat, kiblat, zikir dan tasbih di pergelangan tangan anda, dengan komplikasi untuk muka jam.</p>
       <div class="watch-shots">
-        <img src="/assets/img/app/watch-prayer.webp" alt="Waktu solat di Apple Watch" width="410" height="502" loading="lazy">
-        <img src="/assets/img/app/watch-tasbih.webp" alt="Pembilang tasbih di Apple Watch" width="410" height="502" loading="lazy">
+        <img src="{{app_img}}/watch-prayer.webp" alt="Waktu solat di Apple Watch" width="410" height="502" loading="lazy">
+        <img src="{{app_img}}/watch-tasbih.webp" alt="Pembilang tasbih di Apple Watch" width="410" height="502" loading="lazy">
       </div>
     </article>
   </div>
@@ -129,26 +128,14 @@
 <div class="section-title"><h2>Tonton aplikasi</h2></div>
 <section class="app-video">
   <button class="video-facade" type="button" data-yt="pcW4fvFGvnE" aria-label="Main video aplikasi">
-    <img src="/assets/img/app/home.webp" alt="" width="540" height="1137" loading="lazy">
+    <img src="{{app_img}}/home.webp" alt="" width="540" height="1200" loading="lazy">
     <span class="video-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
   </button>
   <p class="video-note">Dimainkan dari YouTube apabila diketik</p>
 </section>
 
 <div class="section-title"><h2>Tangkapan skrin aplikasi</h2></div>
-<section class="app-shots" aria-label="Tangkapan skrin aplikasi">
-  <figure><div class="phone"><img src="/assets/img/app/quran.webp" alt="Indeks al-Quran dan penjejakan bacaan" width="540" height="1137" loading="lazy"></div><figcaption>Al-Quran</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/actions.webp" alt="Bar pilihan ayat dengan tekan lama" width="540" height="1137" loading="lazy"></div><figcaption>Pilihan ayat</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/tafsir.webp" alt="Tafsir ayat di dalam halaman mushaf" width="540" height="1137" loading="lazy"></div><figcaption>Tafsir</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/listen.webp" alt="Tetapan bacaan: qari, bahagian dan ulangan" width="540" height="1137" loading="lazy"></div><figcaption>Tetapan pendengaran</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/focus.webp" alt="Mod fokus dalam mushaf" width="540" height="1137" loading="lazy"></div><figcaption>Mod fokus</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/prayer.webp" alt="Waktu solat" width="540" height="1137" loading="lazy"></div><figcaption>Waktu solat</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/qibla.webp" alt="Kompas kiblat" width="540" height="1137" loading="lazy"></div><figcaption>Kiblat</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/tasbih.webp" alt="Tasbih digital" width="540" height="1137" loading="lazy"></div><figcaption>Tasbih</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/inheritance.webp" alt="Kalkulator faraid" width="540" height="1137" loading="lazy"></div><figcaption>Faraid</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/colors.webp" alt="Aplikasi dalam warna merah jambu" width="540" height="1137" loading="lazy"></div><figcaption>10 warna</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/dark.webp" alt="Mod malam" width="540" height="1137" loading="lazy"></div><figcaption>Mod malam</figcaption></figure>
-</section>
+<!--PART app-shots-->
 
 <section class="app-platforms">
   <div class="card platform">
@@ -174,7 +161,7 @@
   </div>
 </section>
 
-<!--FAQ [["Adakah aplikasi Mizan percuma?","Ya, aplikasi ini percuma sepenuhnya, tanpa iklan, langganan atau pembelian dalam aplikasi."],["Adakah aplikasi berfungsi tanpa internet?","Ya. Mushaf, tafsir asas, zikir, waktu solat, peringatan azan dan semua kalkulator berfungsi tanpa sambungan. Internet hanya diperlukan untuk mendengar bacaan dan memuat turun tafsir atau bahasa tambahan."],["Bagaimanakah saya membuka tafsir sesuatu ayat atau mendengarnya?","Tekan lama pada ayat dalam mushaf atau dalam paparan ayat demi ayat, dan sebuah bar akan muncul dengan tafsir, dengar, simpan, salin dan kongsi. Memilih «Dengar» membuka tetapan bacaan supaya anda bermula dari ayat itu dengan qari, bahagian dan ulangan yang anda kehendaki."],["Bolehkah bahasa baharu ditambah ke dalam aplikasi?","Ya. Bahasa baharu diterbitkan sebagai pakej yang dimuat turun dari dalam aplikasi tanpa menunggu kemas kini, bersama terjemahan makna al-Quran dan zikir untuk bahasa tersebut."],["Adakah Mizan tersedia untuk iPhone?","Ya. Aplikasi Mizan kini tersedia secara percuma di App Store untuk iPhone dan iPad, berserta aplikasi Apple Watch."],["Apakah perbezaan antara memasang dari Google Play dan fail APK?","Kedua-duanya ialah aplikasi yang sama. Memasang dari Google Play lebih mudah dan mengemas kini aplikasi secara automatik, manakala fail APK berguna untuk peranti yang tidak mempunyai perkhidmatan Google, dan memerlukan kebenaran untuk memasang aplikasi daripada sumber yang tidak diketahui."],["Adakah aplikasi mengumpul data saya?","Tidak. Aplikasi tidak meminta anda membuat akaun, tidak mengandungi iklan atau alat penjejakan, dan data anda seperti lokasi dan kemajuan khatam kekal pada peranti anda sahaja."]] -->
+<!--FAQ [["Adakah aplikasi Mizan percuma?","Ya, aplikasi ini percuma sepenuhnya, tanpa iklan, langganan atau pembelian dalam aplikasi."],["Adakah aplikasi berfungsi tanpa internet?","Ya. Mushaf, tafsir asas, zikir, waktu solat, peringatan azan dan semua kalkulator berfungsi tanpa sambungan. Internet hanya diperlukan untuk mendengar bacaan dan memuat turun tafsir atau bahasa tambahan."],["Bagaimanakah saya membuka tafsir sesuatu ayat atau mendengarnya?","Tekan lama pada ayat dalam mushaf atau dalam paparan ayat demi ayat, dan sebuah bar akan muncul dengan tafsir, dengar, simpan, salin dan kongsi. Memilih «Dengar» membuka tetapan bacaan supaya anda bermula dari ayat itu dengan qari, bahagian dan ulangan yang anda kehendaki."],["Bolehkah bahasa baharu ditambah ke dalam aplikasi?","Ya. Bahasa baharu diterbitkan sebagai pakej yang dimuat turun dari dalam aplikasi tanpa menunggu kemas kini, bersama terjemahan makna al-Quran dan zikir untuk bahasa tersebut."],["Adakah Mizan tersedia untuk iPhone?","Ya. Aplikasi Mizan kini tersedia secara percuma di App Store untuk iPhone dan iPad, berserta aplikasi Apple Watch."],["Apakah perbezaan antara memasang dari Google Play dan fail APK?","Kedua-duanya ialah aplikasi yang sama. Memasang dari Google Play lebih mudah dan mengemas kini aplikasi secara automatik, manakala fail APK berguna untuk peranti yang tidak mempunyai perkhidmatan Google, dan memerlukan kebenaran untuk memasang aplikasi daripada sumber yang tidak diketahui."],["Adakah aplikasi mengumpul data saya?","Tidak. Aplikasi tidak meminta anda membuat akaun dan tidak mengandungi iklan atau alat penjejakan. Data anda, seperti catatan solat, tadabbur dan kemajuan khatam, kekal pada peranti anda, kecuali yang anda pilih sendiri: menggunakan lokasi untuk mengetahui nama bandar atau masjid berhampiran, serta sandaran dan penyegerakan. Butirannya ada dalam Dasar Privasi."]] -->
 
 <section class="app-cta pattern-bg">
   <div>

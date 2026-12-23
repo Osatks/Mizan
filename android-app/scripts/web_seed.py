@@ -55,6 +55,11 @@ put("int", "k_streak", 13)
 put("string", "k_last", TODAY.isoformat())
 put("int", "adhkar_done_morning", TODAY.toordinal() - date(1970, 1, 1).toordinal())
 
+# رمضان الماضي: صيم كله إلا ثلاثة أيام، قُضي منها يومان. ونجوم ركن الأطفال
+put("string", "fast_ramadan", "1447:" + "".join("m" if d in (9, 10, 17) else "f" for d in range(1, 31)))
+put("int", "fast_qada", 1)
+put("string", "kids_stars", "1,114,113,112,111,110,108,103")
+
 NOTES = {
     "ar": [("67_2", "", "أسأل نفسي آخر كل يوم: أيّ عمل اليوم كان أحسن؟"),
            ("13_28", "g", "قرأتها بعد الفجر فهدأ قلبي. سأجعل لي ورداً من الذكر قبل النوم."),

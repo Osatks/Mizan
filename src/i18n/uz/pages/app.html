@@ -1,5 +1,5 @@
 <!--META
-{"title": "Mizan ilovasini yuklab oling: Qurʼoni karim, namoz vaqtlari va zikrlar", "h1": "Mizan ilovasi", "description": "Mizan ilovasini Google Play va App Store’dan bepul yuklab oling: tafsir va tilovatli Qurʼoni karim, dalilli 334 ta zikr, namoz vaqtlari va azon eslatmalari, qibla, zakot va meros — 15 tilda, reklamasiz va internetsiz ishlaydi; Android, iPhone, iPad va Apple Watch uchun.", "path": "/app/", "type": "app", "nav": "app", "custom_hero": true, "date": "2026-10-27", "breadcrumb": "Ilova", "scripts": ["app.js"]}
+{"title": "Mizan ilovasini yuklab oling: Qurʼoni karim, namoz vaqtlari va zikrlar", "h1": "Mizan ilovasi", "description": "Mizan ilovasini Google Play va App Store’dan bepul yuklab oling: tafsir va tilovatli Qurʼoni karim, dalilli 334 ta zikr, namoz vaqtlari va azon eslatmalari, qibla, zakot va meros — 15 tilda, reklamasiz va internetsiz ishlaydi; Android, iPhone, iPad va Apple Watch uchun.", "path": "/app/", "type": "app", "nav": "app", "custom_hero": true, "date": "2026-10-27", "breadcrumb": "Ilova", "scripts": ["praytimes.js", "sky.js", "app.js"]}
 -->
 <!--HERO-->
 <section class="app-hero">
@@ -20,13 +20,13 @@
         </a>
       </div>
       <p class="device-note" hidden></p>
-      <p class="apk-link">Yoki Android qurilmalari uchun <a href="/download/mizan.apk" download>APK faylini toʻgʻridan-toʻgʻri yuklab oling</a> (taxminan 11 MB)</p>
+      <p class="apk-link">Yoki Android qurilmalari uchun <a href="/download/mizan.apk" download>APK faylini toʻgʻridan-toʻgʻri yuklab oling</a> (taxminan 10 MB)</p>
     </div>
 
     <div class="app-hero-phones" aria-hidden="true">
-      <figure class="phone side start"><img src="/assets/img/app/home.webp" alt="" width="540" height="1137" loading="eager"></figure>
-      <figure class="phone main"><img src="/assets/img/app/mushaf.webp" alt="" width="540" height="1137" loading="eager" fetchpriority="high"></figure>
-      <figure class="phone side end"><img src="/assets/img/app/adhkar.webp" alt="" width="540" height="1137" loading="eager"></figure>
+      <figure class="phone side start"><img src="{{app_img}}/log.webp" alt="" width="540" height="1200" loading="eager"></figure>
+      <figure class="phone main"><img src="{{app_img}}/home.webp" alt="" width="540" height="1200" loading="eager" fetchpriority="high"></figure>
+      <figure class="phone side end"><img src="{{app_img}}/mushaf.webp" alt="" width="540" height="1200" loading="eager"></figure>
     </div>
   </div>
 </section>
@@ -39,14 +39,13 @@
   <div><b>10</b><span>ilova rangi</span></div>
 </section>
 
+<!--PART app-new-->
+
 <div class="section-title"><h2>iPhone uchun yaratilgan</h2></div>
 <section class="ios-section">
   <p class="ios-lead">iPhone’da Mizan ilovani ochmasdan ham yoningizda: asosiy ekran va qulf ekranida, Dynamic Island’da va Apple Watch bilan bilagingizda.</p>
   <div class="ios-shots" role="group" aria-label="iPhone’dagi Mizan skrinshotlari">
-    <img src="{{ios_home_img}}" alt="iPhone’dagi Mizan bosh ekrani" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-mushaf.webp" alt="iPhone’dagi Mizan’da Qurʼoni karim" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-adhkar.webp" alt="iPhone’dagi Mizan’da dalilli zikrlar" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-qibla.webp" alt="iPhone’dagi Mizan’da qibla kompasi" width="540" height="1173" loading="lazy">
+    <!--PART ios-shots-->
   </div>
   <div class="ios-features">
     <article class="app-feature card">
@@ -69,8 +68,8 @@
       <h3>Apple Watch ilovasi</h3>
       <p>Namoz vaqtlari, qibla, zikrlar va tasbeh bilagingizda, soat siferblati uchun komplikatsiyalar bilan.</p>
       <div class="watch-shots">
-        <img src="/assets/img/app/watch-prayer.webp" alt="Apple Watch’da namoz vaqtlari" width="410" height="502" loading="lazy">
-        <img src="/assets/img/app/watch-tasbih.webp" alt="Apple Watch’da tasbeh hisoblagichi" width="410" height="502" loading="lazy">
+        <img src="{{app_img}}/watch-prayer.webp" alt="Apple Watch’da namoz vaqtlari" width="410" height="502" loading="lazy">
+        <img src="{{app_img}}/watch-tasbih.webp" alt="Apple Watch’da tasbeh hisoblagichi" width="410" height="502" loading="lazy">
       </div>
     </article>
   </div>
@@ -129,26 +128,14 @@
 <div class="section-title"><h2>Ilovani ko‘ring</h2></div>
 <section class="app-video">
   <button class="video-facade" type="button" data-yt="6d55pXGStjw" aria-label="Ilova videosini ijro etish">
-    <img src="/assets/img/app/home.webp" alt="" width="540" height="1137" loading="lazy">
+    <img src="{{app_img}}/home.webp" alt="" width="540" height="1200" loading="lazy">
     <span class="video-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
   </button>
   <p class="video-note">Bosganda YouTube’dan ijro etiladi</p>
 </section>
 
 <div class="section-title"><h2>Ilovadan lavhalar</h2></div>
-<section class="app-shots" aria-label="Ilovadan lavhalar">
-  <figure><div class="phone"><img src="/assets/img/app/quran.webp" alt="Qurʼoni karim mundarijasi va oʻqishni kuzatish" width="540" height="1137" loading="lazy"></div><figcaption>Qurʼoni karim</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/actions.webp" alt="Uzoq bosilganda chiqadigan oyat amallari paneli" width="540" height="1137" loading="lazy"></div><figcaption>Oyat amallari</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/tafsir.webp" alt="Mushaf sahifasi ichida oyat tafsiri" width="540" height="1137" loading="lazy"></div><figcaption>Tafsir</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/listen.webp" alt="Tilovat sozlamalari: qori, qism va takrorlash" width="540" height="1137" loading="lazy"></div><figcaption>Tinglash sozlamalari</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/focus.webp" alt="Mushafdagi diqqat rejimi" width="540" height="1137" loading="lazy"></div><figcaption>Diqqat rejimi</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/prayer.webp" alt="Namoz vaqtlari" width="540" height="1137" loading="lazy"></div><figcaption>Namoz vaqtlari</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/qibla.webp" alt="Qibla kompasi" width="540" height="1137" loading="lazy"></div><figcaption>Qibla</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/tasbih.webp" alt="Elektron tasbeh" width="540" height="1137" loading="lazy"></div><figcaption>Tasbeh</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/inheritance.webp" alt="Meros kalkulyatori" width="540" height="1137" loading="lazy"></div><figcaption>Meros</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/colors.webp" alt="Pushti rangdagi ilova" width="540" height="1137" loading="lazy"></div><figcaption>10 rang</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/dark.webp" alt="Tungi rejim" width="540" height="1137" loading="lazy"></div><figcaption>Tungi rejim</figcaption></figure>
-</section>
+<!--PART app-shots-->
 
 <section class="app-platforms">
   <div class="card platform">
@@ -174,7 +161,7 @@
   </div>
 </section>
 
-<!--FAQ [["Mizan ilovasi bepulmi?","Ha, ilova butunlay bepul: reklama, obuna va ichki xaridlar yoʻq."],["Ilova internetsiz ishlaydimi?","Ha. Mushaf, asosiy tafsirlar, zikrlar, namoz vaqtlari, azon eslatmalari va kalkulyatorlarning barchasi internetsiz ishlaydi. Internet faqat tilovatlarni tinglash va qoʻshimcha tafsir yoki tillarni yuklab olish uchun kerak."],["Oyat tafsirini qanday ochaman yoki uni qanday tinglayman?","Mushafda yoki oyatma-oyat koʻrinishda oyatni uzoq bosing — tafsir, tinglash, saqlash, nusxa olish va ulashish paneli chiqadi. «Tinglash»ni tanlasangiz, tilovat sozlamalari ochiladi va siz xohlagan qori, qism va takrorlash bilan shu oyatdan boshlanadi."],["Ilovaga yangi til qoʻshish mumkinmi?","Ha. Yangi tillar ilovaning oʻzidan yangilanishni kutmasdan yuklab olinadigan paketlar sifatida chiqariladi; ularda shu tildagi Qurʼon maʼnolari va zikrlar tarjimasi ham boʻladi."],["Mizan iPhone uchun bormi?","Ha. Mizan ilovasi endi App Store’da iPhone va iPad uchun bepul mavjud, Apple Watch ilovasi ham bor."],["Google Play’dan oʻrnatish va APK fayl oʻrtasida qanday farq bor?","Ikkalasi ham bir xil ilova. Google Play’dan oʻrnatish osonroq va ilovani avtomatik yangilaydi; APK fayl esa Google xizmatlari mavjud boʻlmagan qurilmalar uchun foydali va nomaʼlum manbalardan ilova oʻrnatishga ruxsat berishni talab qiladi."],["Ilova maʼlumotlarimni yigʻadimi?","Yoʻq. Ilova hisob yaratishni soʻramaydi, unda reklama yoki kuzatuv vositalari yoʻq; joylashuvingiz va xatmdagi natijangiz kabi maʼlumotlaringiz faqat qurilmangizda qoladi."]] -->
+<!--FAQ [["Mizan ilovasi bepulmi?","Ha, ilova butunlay bepul: reklama, obuna va ichki xaridlar yoʻq."],["Ilova internetsiz ishlaydimi?","Ha. Mushaf, asosiy tafsirlar, zikrlar, namoz vaqtlari, azon eslatmalari va kalkulyatorlarning barchasi internetsiz ishlaydi. Internet faqat tilovatlarni tinglash va qoʻshimcha tafsir yoki tillarni yuklab olish uchun kerak."],["Oyat tafsirini qanday ochaman yoki uni qanday tinglayman?","Mushafda yoki oyatma-oyat koʻrinishda oyatni uzoq bosing — tafsir, tinglash, saqlash, nusxa olish va ulashish paneli chiqadi. «Tinglash»ni tanlasangiz, tilovat sozlamalari ochiladi va siz xohlagan qori, qism va takrorlash bilan shu oyatdan boshlanadi."],["Ilovaga yangi til qoʻshish mumkinmi?","Ha. Yangi tillar ilovaning oʻzidan yangilanishni kutmasdan yuklab olinadigan paketlar sifatida chiqariladi; ularda shu tildagi Qurʼon maʼnolari va zikrlar tarjimasi ham boʻladi."],["Mizan iPhone uchun bormi?","Ha. Mizan ilovasi endi App Store’da iPhone va iPad uchun bepul mavjud, Apple Watch ilovasi ham bor."],["Google Play’dan oʻrnatish va APK fayl oʻrtasida qanday farq bor?","Ikkalasi ham bir xil ilova. Google Play’dan oʻrnatish osonroq va ilovani avtomatik yangilaydi; APK fayl esa Google xizmatlari mavjud boʻlmagan qurilmalar uchun foydali va nomaʼlum manbalardan ilova oʻrnatishga ruxsat berishni talab qiladi."],["Ilova maʼlumotlarimni yigʻadimi?","Yoʻq. Ilova hisob yaratishni soʻramaydi, unda reklama yoki kuzatuv vositalari yoʻq. Namoz kundaligi, tadabburlar va xatmdagi natijangiz kabi maʼlumotlaringiz qurilmangizda qoladi, faqat oʻzingiz tanlaganlaringiz bundan mustasno: shahringiz nomini yoki yaqin masjidlarni bilish uchun joylashuvdan foydalanish hamda zaxira nusxa va sinxronlash. Tafsilotlar maxfiylik siyosatida."]] -->
 
 <section class="app-cta pattern-bg">
   <div>

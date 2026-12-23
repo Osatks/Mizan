@@ -1,5 +1,5 @@
 <!--META
-{"title": "Скачайте приложение Mizan: Священный Коран, время намаза и азкары", "h1": "Приложение Mizan", "description": "Скачайте приложение Mizan бесплатно в Google Play и App Store: Священный Коран с тафсиром и чтением, 334 зикра с доказательствами, время намаза и оповещения об азане, кибла, закят и наследство — на 15 языках, без рекламы и без интернета, для Android, iPhone, iPad и Apple Watch.", "path": "/app/", "type": "app", "nav": "app", "custom_hero": true, "date": "2026-10-27", "breadcrumb": "Приложение", "scripts": ["app.js"]}
+{"title": "Скачайте приложение Mizan: Священный Коран, время намаза и азкары", "h1": "Приложение Mizan", "description": "Скачайте приложение Mizan бесплатно в Google Play и App Store: Священный Коран с тафсиром и чтением, 334 зикра с доказательствами, время намаза и оповещения об азане, кибла, закят и наследство — на 15 языках, без рекламы и без интернета, для Android, iPhone, iPad и Apple Watch.", "path": "/app/", "type": "app", "nav": "app", "custom_hero": true, "date": "2026-10-27", "breadcrumb": "Приложение", "scripts": ["praytimes.js", "sky.js", "app.js"]}
 -->
 <!--HERO-->
 <section class="app-hero">
@@ -20,13 +20,13 @@
         </a>
       </div>
       <p class="device-note" hidden></p>
-      <p class="apk-link">Или <a href="/download/mizan.apk" download>скачайте APK-файл напрямую</a> для устройств Android (около 11 МБ)</p>
+      <p class="apk-link">Или <a href="/download/mizan.apk" download>скачайте APK-файл напрямую</a> для устройств Android (около 10 МБ)</p>
     </div>
 
     <div class="app-hero-phones" aria-hidden="true">
-      <figure class="phone side start"><img src="/assets/img/app/home.webp" alt="" width="540" height="1137" loading="eager"></figure>
-      <figure class="phone main"><img src="/assets/img/app/mushaf.webp" alt="" width="540" height="1137" loading="eager" fetchpriority="high"></figure>
-      <figure class="phone side end"><img src="/assets/img/app/adhkar.webp" alt="" width="540" height="1137" loading="eager"></figure>
+      <figure class="phone side start"><img src="{{app_img}}/log.webp" alt="" width="540" height="1200" loading="eager"></figure>
+      <figure class="phone main"><img src="{{app_img}}/home.webp" alt="" width="540" height="1200" loading="eager" fetchpriority="high"></figure>
+      <figure class="phone side end"><img src="{{app_img}}/mushaf.webp" alt="" width="540" height="1200" loading="eager"></figure>
     </div>
   </div>
 </section>
@@ -39,14 +39,13 @@
   <div><b>10</b><span>цветов приложения</span></div>
 </section>
 
+<!--PART app-new-->
+
 <div class="section-title"><h2>Создано для iPhone</h2></div>
 <section class="ios-section">
   <p class="ios-lead">На iPhone Mizan всегда под рукой, даже если не открывать приложение: на экране «Домой» и экране блокировки, в Dynamic Island и на запястье с Apple Watch.</p>
   <div class="ios-shots" role="group" aria-label="Скриншоты Mizan на iPhone">
-    <img src="{{ios_home_img}}" alt="Главный экран Mizan на iPhone" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-mushaf.webp" alt="Священный Коран в Mizan на iPhone" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-adhkar.webp" alt="Зикры с доказательствами в Mizan на iPhone" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-qibla.webp" alt="Компас киблы в Mizan на iPhone" width="540" height="1173" loading="lazy">
+    <!--PART ios-shots-->
   </div>
   <div class="ios-features">
     <article class="app-feature card">
@@ -69,8 +68,8 @@
       <h3>Приложение для Apple Watch</h3>
       <p>Время намаза, кибла, зикры и тасбих на вашем запястье, а также расширения для циферблата.</p>
       <div class="watch-shots">
-        <img src="/assets/img/app/watch-prayer.webp" alt="Время намаза на Apple Watch" width="410" height="502" loading="lazy">
-        <img src="/assets/img/app/watch-tasbih.webp" alt="Счётчик тасбиха на Apple Watch" width="410" height="502" loading="lazy">
+        <img src="{{app_img}}/watch-prayer.webp" alt="Время намаза на Apple Watch" width="410" height="502" loading="lazy">
+        <img src="{{app_img}}/watch-tasbih.webp" alt="Счётчик тасбиха на Apple Watch" width="410" height="502" loading="lazy">
       </div>
     </article>
   </div>
@@ -129,26 +128,14 @@
 <div class="section-title"><h2>Посмотрите приложение</h2></div>
 <section class="app-video">
   <button class="video-facade" type="button" data-yt="6d55pXGStjw" aria-label="Смотреть видео о приложении">
-    <img src="/assets/img/app/home.webp" alt="" width="540" height="1137" loading="lazy">
+    <img src="{{app_img}}/home.webp" alt="" width="540" height="1200" loading="lazy">
     <span class="video-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
   </button>
   <p class="video-note">Воспроизводится с YouTube по нажатию</p>
 </section>
 
 <div class="section-title"><h2>Скриншоты приложения</h2></div>
-<section class="app-shots" aria-label="Скриншоты приложения">
-  <figure><div class="phone"><img src="/assets/img/app/quran.webp" alt="Оглавление Священного Корана и продолжение чтения" width="540" height="1137" loading="lazy"></div><figcaption>Священный Коран</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/actions.webp" alt="Панель действий с аятом по долгому нажатию" width="540" height="1137" loading="lazy"></div><figcaption>Действия с аятом</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/tafsir.webp" alt="Тафсир аята на странице мусхафа" width="540" height="1137" loading="lazy"></div><figcaption>Тафсир</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/listen.webp" alt="Настройки чтения: чтец, отрезок и повтор" width="540" height="1137" loading="lazy"></div><figcaption>Настройки прослушивания</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/focus.webp" alt="Режим концентрации в мусхафе" width="540" height="1137" loading="lazy"></div><figcaption>Режим концентрации</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/prayer.webp" alt="Время намаза" width="540" height="1137" loading="lazy"></div><figcaption>Время намаза</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/qibla.webp" alt="Компас киблы" width="540" height="1137" loading="lazy"></div><figcaption>Кибла</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/tasbih.webp" alt="Электронный тасбих" width="540" height="1137" loading="lazy"></div><figcaption>Тасбих</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/inheritance.webp" alt="Калькулятор наследства" width="540" height="1137" loading="lazy"></div><figcaption>Наследство</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/colors.webp" alt="Приложение в розовом цвете" width="540" height="1137" loading="lazy"></div><figcaption>10 цветов</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/dark.webp" alt="Ночной режим" width="540" height="1137" loading="lazy"></div><figcaption>Ночной режим</figcaption></figure>
-</section>
+<!--PART app-shots-->
 
 <section class="app-platforms">
   <div class="card platform">
@@ -174,7 +161,7 @@
   </div>
 </section>
 
-<!--FAQ [["Приложение Mizan бесплатное?","Да, приложение полностью бесплатное: без рекламы, подписок и встроенных покупок."],["Работает ли приложение без интернета?","Да. Мусхаф, основные тафсиры, азкары, время намаза, оповещения об азане и калькуляторы работают без подключения. Интернет нужен только для прослушивания чтения и загрузки дополнительных тафсиров или языков."],["Как открыть тафсир аята или прослушать его?","Нажмите и удерживайте аят в мусхафе или в режиме «аят за аятом» — появится панель с тафсиром, прослушиванием, сохранением, копированием и отправкой. Пункт «Слушать» открывает настройки чтения, чтобы начать с этого аята с нужным вам чтецом, отрезком и повтором."],["Можно ли добавить в приложение новый язык?","Да. Новые языки публикуются в виде пакетов, которые загружаются прямо в приложении без ожидания обновления, вместе с переводом смыслов Корана и азкаров на этот язык."],["Есть ли Mizan для iPhone?","Да. Приложение Mizan уже доступно бесплатно в App Store для iPhone и iPad, а также есть приложение для Apple Watch."],["Чем установка из Google Play отличается от APK-файла?","Это одно и то же приложение. Установка из Google Play проще и обновляет приложение автоматически, а APK-файл полезен для устройств без сервисов Google и требует разрешить установку приложений из неизвестных источников."],["Собирает ли приложение мои данные?","Нет. Приложение не требует создавать учётную запись, не содержит рекламы и средств отслеживания, а ваши данные — например, местоположение и прогресс хатма — остаются только на вашем устройстве."]] -->
+<!--FAQ [["Приложение Mizan бесплатное?","Да, приложение полностью бесплатное: без рекламы, подписок и встроенных покупок."],["Работает ли приложение без интернета?","Да. Мусхаф, основные тафсиры, азкары, время намаза, оповещения об азане и калькуляторы работают без подключения. Интернет нужен только для прослушивания чтения и загрузки дополнительных тафсиров или языков."],["Как открыть тафсир аята или прослушать его?","Нажмите и удерживайте аят в мусхафе или в режиме «аят за аятом» — появится панель с тафсиром, прослушиванием, сохранением, копированием и отправкой. Пункт «Слушать» открывает настройки чтения, чтобы начать с этого аята с нужным вам чтецом, отрезком и повтором."],["Можно ли добавить в приложение новый язык?","Да. Новые языки публикуются в виде пакетов, которые загружаются прямо в приложении без ожидания обновления, вместе с переводом смыслов Корана и азкаров на этот язык."],["Есть ли Mizan для iPhone?","Да. Приложение Mizan уже доступно бесплатно в App Store для iPhone и iPad, а также есть приложение для Apple Watch."],["Чем установка из Google Play отличается от APK-файла?","Это одно и то же приложение. Установка из Google Play проще и обновляет приложение автоматически, а APK-файл полезен для устройств без сервисов Google и требует разрешить установку приложений из неизвестных источников."],["Собирает ли приложение мои данные?","Нет. Приложение не требует создавать учётную запись, в нём нет рекламы и средств отслеживания. Ваши данные — например, дневник намазов, размышления и прогресс хатма — остаются на вашем устройстве, кроме того, что вы выбираете сами: использование местоположения, чтобы узнать название вашего города или ближайшие мечети, а также резервная копия и синхронизация. Подробности — в политике конфиденциальности."]] -->
 
 <section class="app-cta pattern-bg">
   <div>

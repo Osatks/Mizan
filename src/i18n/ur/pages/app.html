@@ -1,5 +1,5 @@
 <!--META
-{"title": "میزان ایپ ڈاؤن لوڈ کریں: قرآنِ کریم، اوقاتِ نماز اور اذکار", "h1": "میزان ایپ", "description": "Google Play اور App Store سے میزان ایپ مفت ڈاؤن لوڈ کریں: تفسیر و تلاوت کے ساتھ مصحف شریف، دلیل کے ساتھ 334 اذکار، اوقاتِ نماز اور اذان کی یاددہانیاں، قبلہ، زکوٰۃ اور وراثت، 15 زبانوں میں، بغیر اشتہارات اور انٹرنیٹ کے بغیر کام کرتی ہے؛ Android، iPhone، iPad اور Apple Watch کے لیے۔", "path": "/app/", "type": "app", "nav": "app", "custom_hero": true, "date": "2026-10-27", "breadcrumb": "ایپ", "scripts": ["app.js"]}
+{"title": "میزان ایپ ڈاؤن لوڈ کریں: قرآنِ کریم، اوقاتِ نماز اور اذکار", "h1": "میزان ایپ", "description": "Google Play اور App Store سے میزان ایپ مفت ڈاؤن لوڈ کریں: تفسیر و تلاوت کے ساتھ مصحف شریف، دلیل کے ساتھ 334 اذکار، اوقاتِ نماز اور اذان کی یاددہانیاں، قبلہ، زکوٰۃ اور وراثت، 15 زبانوں میں، بغیر اشتہارات اور انٹرنیٹ کے بغیر کام کرتی ہے؛ Android، iPhone، iPad اور Apple Watch کے لیے۔", "path": "/app/", "type": "app", "nav": "app", "custom_hero": true, "date": "2026-10-27", "breadcrumb": "ایپ", "scripts": ["praytimes.js", "sky.js", "app.js"]}
 -->
 <!--HERO-->
 <section class="app-hero">
@@ -20,13 +20,13 @@
         </a>
       </div>
       <p class="device-note" hidden></p>
-      <p class="apk-link">یا Android ڈیوائسز کے لیے <a href="/download/mizan.apk" download>براہِ راست APK فائل ڈاؤن لوڈ کریں</a> (تقریباً 11 میگابائٹ)</p>
+      <p class="apk-link">یا Android ڈیوائسز کے لیے <a href="/download/mizan.apk" download>براہِ راست APK فائل ڈاؤن لوڈ کریں</a> (تقریباً 10 میگابائٹ)</p>
     </div>
 
     <div class="app-hero-phones" aria-hidden="true">
-      <figure class="phone side start"><img src="/assets/img/app/home.webp" alt="" width="540" height="1137" loading="eager"></figure>
-      <figure class="phone main"><img src="/assets/img/app/mushaf.webp" alt="" width="540" height="1137" loading="eager" fetchpriority="high"></figure>
-      <figure class="phone side end"><img src="/assets/img/app/adhkar.webp" alt="" width="540" height="1137" loading="eager"></figure>
+      <figure class="phone side start"><img src="{{app_img}}/log.webp" alt="" width="540" height="1200" loading="eager"></figure>
+      <figure class="phone main"><img src="{{app_img}}/home.webp" alt="" width="540" height="1200" loading="eager" fetchpriority="high"></figure>
+      <figure class="phone side end"><img src="{{app_img}}/mushaf.webp" alt="" width="540" height="1200" loading="eager"></figure>
     </div>
   </div>
 </section>
@@ -39,14 +39,13 @@
   <div><b>10</b><span>ایپ کے رنگ</span></div>
 </section>
 
+<!--PART app-new-->
+
 <div class="section-title"><h2>iPhone کے لیے تیار کردہ</h2></div>
 <section class="ios-section">
   <p class="ios-lead">iPhone پر میزان ایپ کھولے بغیر بھی آپ کے ساتھ ہے: ہوم اسکرین اور لاک اسکرین پر، Dynamic Island میں، اور Apple Watch کے ذریعے آپ کی کلائی پر۔</p>
   <div class="ios-shots" role="group" aria-label="iPhone پر میزان کے اسکرین شاٹس">
-    <img src="{{ios_home_img}}" alt="iPhone پر میزان کی ہوم اسکرین" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-mushaf.webp" alt="iPhone پر میزان میں قرآن کریم" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-adhkar.webp" alt="iPhone پر میزان میں دلیل کے ساتھ اذکار" width="540" height="1173" loading="lazy">
-    <img src="/assets/img/app/ios-qibla.webp" alt="iPhone پر میزان میں قبلہ کمپاس" width="540" height="1173" loading="lazy">
+    <!--PART ios-shots-->
   </div>
   <div class="ios-features">
     <article class="app-feature card">
@@ -69,8 +68,8 @@
       <h3>Apple Watch ایپ</h3>
       <p>اوقاتِ نماز، قبلہ، اذکار اور تسبیح آپ کی کلائی پر، گھڑی کے ڈائل کے لیے کمپلیکیشنز کے ساتھ۔</p>
       <div class="watch-shots">
-        <img src="/assets/img/app/watch-prayer.webp" alt="Apple Watch پر اوقاتِ نماز" width="410" height="502" loading="lazy">
-        <img src="/assets/img/app/watch-tasbih.webp" alt="Apple Watch پر تسبیح کاؤنٹر" width="410" height="502" loading="lazy">
+        <img src="{{app_img}}/watch-prayer.webp" alt="Apple Watch پر اوقاتِ نماز" width="410" height="502" loading="lazy">
+        <img src="{{app_img}}/watch-tasbih.webp" alt="Apple Watch پر تسبیح کاؤنٹر" width="410" height="502" loading="lazy">
       </div>
     </article>
   </div>
@@ -129,26 +128,14 @@
 <div class="section-title"><h2>ایپ دیکھیں</h2></div>
 <section class="app-video">
   <button class="video-facade" type="button" data-yt="pcW4fvFGvnE" aria-label="ایپ کی ویڈیو چلائیں">
-    <img src="/assets/img/app/home.webp" alt="" width="540" height="1137" loading="lazy">
+    <img src="{{app_img}}/home.webp" alt="" width="540" height="1200" loading="lazy">
     <span class="video-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
   </button>
   <p class="video-note">دبانے پر YouTube سے چلے گا</p>
 </section>
 
 <div class="section-title"><h2>ایپ کی جھلکیاں</h2></div>
-<section class="app-shots" aria-label="ایپ کی جھلکیاں">
-  <figure><div class="phone"><img src="/assets/img/app/quran.webp" alt="قرآنِ کریم کی فہرست اور تلاوت کی پیش رفت" width="540" height="1137" loading="lazy"></div><figcaption>قرآنِ کریم</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/actions.webp" alt="دیر تک دبانے پر آیت کے اختیارات کی پٹی" width="540" height="1137" loading="lazy"></div><figcaption>آیت کے اختیارات</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/tafsir.webp" alt="مصحف کے صفحے کے اندر آیت کی تفسیر" width="540" height="1137" loading="lazy"></div><figcaption>تفسیر</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/listen.webp" alt="تلاوت کی ترتیبات: قاری، حصہ اور تکرار" width="540" height="1137" loading="lazy"></div><figcaption>سننے کی ترتیبات</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/focus.webp" alt="مصحف میں فوکس موڈ" width="540" height="1137" loading="lazy"></div><figcaption>فوکس موڈ</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/prayer.webp" alt="اوقاتِ نماز" width="540" height="1137" loading="lazy"></div><figcaption>اوقاتِ نماز</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/qibla.webp" alt="قبلہ نما" width="540" height="1137" loading="lazy"></div><figcaption>قبلہ</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/tasbih.webp" alt="الیکٹرانک تسبیح" width="540" height="1137" loading="lazy"></div><figcaption>تسبیح</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/inheritance.webp" alt="وراثت کیلکولیٹر" width="540" height="1137" loading="lazy"></div><figcaption>وراثت</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/colors.webp" alt="گلابی رنگ میں ایپ" width="540" height="1137" loading="lazy"></div><figcaption>10 رنگ</figcaption></figure>
-  <figure><div class="phone"><img src="/assets/img/app/dark.webp" alt="نائٹ موڈ" width="540" height="1137" loading="lazy"></div><figcaption>نائٹ موڈ</figcaption></figure>
-</section>
+<!--PART app-shots-->
 
 <section class="app-platforms">
   <div class="card platform">
@@ -174,7 +161,7 @@
   </div>
 </section>
 
-<!--FAQ [["کیا میزان ایپ مفت ہے؟","جی ہاں، ایپ مکمل طور پر مفت ہے، بغیر اشتہارات، سبسکرپشن یا ایپ کے اندر خریداری کے۔"],["کیا ایپ انٹرنیٹ کے بغیر کام کرتی ہے؟","جی ہاں۔ مصحف، بنیادی تفاسیر، اذکار، اوقاتِ نماز، اذان کی یاددہانیاں اور کیلکولیٹرز سب آف لائن کام کرتے ہیں۔ انٹرنیٹ کی ضرورت صرف تلاوت سننے اور اضافی تفاسیر یا زبانیں ڈاؤن لوڈ کرنے کے لیے ہے۔"],["میں کسی آیت کی تفسیر کیسے کھولوں یا اسے کیسے سنوں؟","مصحف میں یا آیت بہ آیت پیشکش میں آیت پر دیر تک دبائیں، تو ایک پٹی ظاہر ہوگی جس میں تفسیر، سننا، محفوظ کرنا، کاپی کرنا اور شیئر کرنا شامل ہیں۔ «سنیں» منتخب کرنے سے تلاوت کی ترتیبات کھلتی ہیں تاکہ آپ اسی آیت سے اپنی پسند کے قاری، حصے اور تکرار کے ساتھ شروع کریں۔"],["کیا ایپ میں نئی زبان شامل کی جا سکتی ہے؟","جی ہاں۔ نئی زبانیں ایسے پیکجز کی صورت میں جاری کی جاتی ہیں جو اپ ڈیٹ کا انتظار کیے بغیر ایپ کے اندر سے ڈاؤن لوڈ ہوتے ہیں، اس زبان میں قرآن کے معانی اور اذکار کے ترجمے کے ساتھ۔"],["کیا میزان iPhone پر دستیاب ہے؟","جی ہاں۔ میزان ایپ اب iPhone اور iPad کے لیے App Store پر مفت دستیاب ہے، اور ساتھ Apple Watch ایپ بھی ہے۔"],["Google Play سے انسٹال کرنے اور APK فائل میں کیا فرق ہے؟","دونوں ایک ہی ایپ ہیں۔ Google Play سے انسٹال کرنا آسان ہے اور ایپ خودکار طور پر اپ ڈیٹ ہوتی ہے، جبکہ APK فائل ان ڈیوائسز کے لیے مفید ہے جن میں Google سروسز دستیاب نہیں، اور اس کے لیے نامعلوم ذرائع سے ایپس انسٹال کرنے کی اجازت دینی ہوتی ہے۔"],["کیا ایپ میرا ڈیٹا جمع کرتی ہے؟","نہیں۔ ایپ اکاؤنٹ بنانے کا تقاضا نہیں کرتی، اس میں اشتہارات یا ٹریکنگ ٹولز نہیں ہیں، اور آپ کا ڈیٹا جیسے آپ کا مقام اور ختم کی پیش رفت صرف آپ کی ڈیوائس پر رہتا ہے۔"]] -->
+<!--FAQ [["کیا میزان ایپ مفت ہے؟","جی ہاں، ایپ مکمل طور پر مفت ہے، بغیر اشتہارات، سبسکرپشن یا ایپ کے اندر خریداری کے۔"],["کیا ایپ انٹرنیٹ کے بغیر کام کرتی ہے؟","جی ہاں۔ مصحف، بنیادی تفاسیر، اذکار، اوقاتِ نماز، اذان کی یاددہانیاں اور کیلکولیٹرز سب آف لائن کام کرتے ہیں۔ انٹرنیٹ کی ضرورت صرف تلاوت سننے اور اضافی تفاسیر یا زبانیں ڈاؤن لوڈ کرنے کے لیے ہے۔"],["میں کسی آیت کی تفسیر کیسے کھولوں یا اسے کیسے سنوں؟","مصحف میں یا آیت بہ آیت پیشکش میں آیت پر دیر تک دبائیں، تو ایک پٹی ظاہر ہوگی جس میں تفسیر، سننا، محفوظ کرنا، کاپی کرنا اور شیئر کرنا شامل ہیں۔ «سنیں» منتخب کرنے سے تلاوت کی ترتیبات کھلتی ہیں تاکہ آپ اسی آیت سے اپنی پسند کے قاری، حصے اور تکرار کے ساتھ شروع کریں۔"],["کیا ایپ میں نئی زبان شامل کی جا سکتی ہے؟","جی ہاں۔ نئی زبانیں ایسے پیکجز کی صورت میں جاری کی جاتی ہیں جو اپ ڈیٹ کا انتظار کیے بغیر ایپ کے اندر سے ڈاؤن لوڈ ہوتے ہیں، اس زبان میں قرآن کے معانی اور اذکار کے ترجمے کے ساتھ۔"],["کیا میزان iPhone پر دستیاب ہے؟","جی ہاں۔ میزان ایپ اب iPhone اور iPad کے لیے App Store پر مفت دستیاب ہے، اور ساتھ Apple Watch ایپ بھی ہے۔"],["Google Play سے انسٹال کرنے اور APK فائل میں کیا فرق ہے؟","دونوں ایک ہی ایپ ہیں۔ Google Play سے انسٹال کرنا آسان ہے اور ایپ خودکار طور پر اپ ڈیٹ ہوتی ہے، جبکہ APK فائل ان ڈیوائسز کے لیے مفید ہے جن میں Google سروسز دستیاب نہیں، اور اس کے لیے نامعلوم ذرائع سے ایپس انسٹال کرنے کی اجازت دینی ہوتی ہے۔"],["کیا ایپ میرا ڈیٹا جمع کرتی ہے؟","نہیں۔ ایپ اکاؤنٹ بنانے کا تقاضا نہیں کرتی، اور اس میں اشتہارات یا ٹریکنگ ٹولز نہیں ہیں۔ آپ کا ڈیٹا، جیسے نمازوں کا ریکارڈ، تدبّرات اور ختم کی پیش رفت، آپ کی ڈیوائس پر رہتا ہے، سوائے اس کے جو آپ خود چنیں: اپنے علاقے کا نام یا قریبی مساجد جاننے کے لیے مقام کا استعمال، اور بیک اپ اور ہم آہنگی۔ تفصیل رازداری کی پالیسی میں ہے۔"]] -->
 
 <section class="app-cta pattern-bg">
   <div>
