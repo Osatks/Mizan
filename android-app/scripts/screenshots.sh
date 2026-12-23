@@ -240,6 +240,55 @@ if [ "${ONLY:-}" = "v254" ]; then
   exit 0
 fi
 
+# ONLY=web: لقطات صفحة التطبيق في الموقع (بالعربية والإنجليزية): بيانات تجريبية ليوم وشهر حقيقيين، وشريط حالة نظيف
+if [ "${ONLY:-}" = "web" ]; then
+  adb root > /dev/null 2>&1; sleep 3; adb wait-for-device
+  adb shell settings put global auto_time 0; adb shell settings put global auto_time_zone 0
+  adb shell setprop persist.sys.timezone Asia/Riyadh
+  adb shell cmd uimode night no || true
+  adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural || true
+  bar() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null 2>&1; }
+  at() {
+    adb shell "date 1223${1}2026.00" > /dev/null 2>&1; adb shell am broadcast -a android.intent.action.TIME_SET > /dev/null 2>&1
+    bar clock -e hhmm "$1"; sleep 1
+  }
+  adb shell settings put global sysui_demo_allowed 1; bar enter
+  bar notifications -e visible false; bar battery -e level 100 -e plugged false; bar network -e wifi show -e level 4 -e fully true; bar network -e mobile hide
+  D=/data/data/$PKG/shared_prefs/mizan.xml
+  # يملأ الإعدادات والتطبيق متوقف: سجل صلاة الشهر، وورد اليوم، وتدبّرات بلغة اللقطات
+  seed() {
+    adb shell am start -W -n $PKG/com.osatks.mizan.MainActivity --es lang "$1" --ez demo true > /dev/null; sleep 8
+    adb shell am force-stop $PKG; sleep 2
+    adb exec-out cat "$D" > mizan.xml
+    python3 android-app/scripts/web_seed.py mizan.xml "$1" || return 1
+    O=$(adb shell stat -c %U:%G "$D" | tr -d '\r'); adb push mizan.xml "$D" > /dev/null; adb shell chown "$O" "$D"; adb shell chmod 660 "$D"
+  }
+  at 1652
+  for L in ar en; do
+    seed $L
+    shot home "web-$L-home" $L; swipe_up; cap "web-$L-day"
+    shot prayerlog "web-$L-log" $L; swipe_up; cap "web-$L-month"
+    shot prayer "web-$L-prayer" $L
+    shot reflections "web-$L-notes" $L
+    WAIT=14 shot "surah/67?ayah=2&from=note" "web-$L-note" $L
+    WAIT=14 shot "surah/18" "web-$L-mushaf" $L
+    WAIT=12 shot "surah/67?ayah=2&from=tafsir" "web-$L-tafsir" $L
+    shot quran "web-$L-quran" $L
+    shot adhkar "web-$L-adhkar" $L
+    shot fasting "web-$L-fasting" $L
+    shot kids "web-$L-kids" $L
+    shot tasbih "web-$L-tasbih" $L
+    shot inheritance "web-$L-inheritance" $L
+    shot tools "web-$L-tools" $L
+    at 2140; shot home "web-$L-night" $L
+    adb shell cmd uimode night yes || true; sleep 2; shot home "web-$L-dark" $L; adb shell cmd uimode night no || true; sleep 2
+    at 1652
+  done
+  shot home web-ar-pink ar pink
+  adb logcat -d -b crash > "$OUT/logcat-crash.txt" || true
+  exit 0
+fi
+
 # ONLY=guide: دليل التطبيق الجديد في الإعدادات
 if [ "${ONLY:-}" = "guide" ]; then
   adb shell cmd uimode night no || true

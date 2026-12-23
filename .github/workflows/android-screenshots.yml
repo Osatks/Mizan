@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       only:
-        description: "new = only the 2.5.0 feature screens; empty = all screens"
+        description: "new = only the 2.5.0 feature screens; web = screens for the website (ar + en); empty = all screens"
         type: string
         default: ""
       baseline_run:
