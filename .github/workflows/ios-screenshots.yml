@@ -171,7 +171,12 @@ jobs:
           # تطبيق الساعة ومضاعفاتها قبل التطبيق (لا يُختم تطبيق فيه ما لم يوقَّع)
           for x in "$APP"/Watch/*.app/PlugIns/*.appex; do [ -d "$x" ] && codesign --force --sign - --timestamp=none --entitlements MizanWatchWidgets/MizanWatchWidgets.entitlements "$x"; done
           for x in "$APP"/Watch/*.app; do [ -d "$x" ] && codesign --force --sign - --timestamp=none --entitlements MizanWatch/MizanWatch.entitlements "$x"; done
-          codesign --force --sign - --timestamp=none --entitlements iosApp/Mizan.entitlements "$APP"
+          # مزامنة iCloud (ubiquity-kvstore) صلاحية مقيَّدة: مع توقيع محلي يقتل النظام التطبيق قبل أن يبدأ
+          # (Taskgated Invalid Signature)، فتُستثنى من نسخة المحاكي وحدها؛ ونسخة المتجر توقَّع بملف Apple
+          cp iosApp/Mizan.entitlements "$RUNNER_TEMP/sim.entitlements"
+          /usr/libexec/PlistBuddy -c 'Delete :com.apple.developer.ubiquity-kvstore-identifier' "$RUNNER_TEMP/sim.entitlements"
+          codesign --force --sign - --timestamp=none --entitlements "$RUNNER_TEMP/sim.entitlements" "$APP"
+          codesign --verify --deep --strict "$APP"
 
       - uses: actions/download-artifact@v4
         if: ${{ contains(inputs.devices, 'watch') }}
