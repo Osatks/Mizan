@@ -40,13 +40,13 @@ jobs:
           gradle-version: "8.14.3"
 
       - name: Build debug APK
-        if: inputs.only != 'perf'
+        if: ${{ !startsWith(inputs.only, 'perf') }}
         working-directory: android-app
         run: gradle assembleDebug --no-daemon
 
       # قياس السرعة على نسختي الإصدار (نسخة التجربة تخفي أكثر الفرق)
       - name: Release APKs to compare
-        if: inputs.only == 'perf'
+        if: startsWith(inputs.only, 'perf')
         env:
           GH_TOKEN: ${{ github.token }}
           BASELINE: ${{ inputs.baseline_run }}

@@ -59,13 +59,18 @@ perf_frames() {
   # عمل خيط الواجهة لكل إطار: لا يتأثر برسم المحاكي (GPU برمجي يُبطئ كل الإطارات، فأرقام التقطّع فوقه لا تُقارن بجهاز)
   adb shell dumpsys gfxinfo $PKG framestats | tr -d '\r' | python3 -c '
 import sys
-h=None; v=[]
+names=("HandleInputStart","AnimationStart","PerformTraversalsStart","DrawStart","SyncQueued"); h=None; v=[]
 for l in sys.stdin:
     c=l.strip().rstrip(",").split(",")
-    if "HandleInputStart" in c and "SyncQueued" in c: h=(c.index("HandleInputStart"),c.index("SyncQueued"),c.index("Flags")); continue
-    if h and len(c)>max(h) and c[0].isdigit() and c[h[2]]=="0": v.append((int(c[h[1]])-int(c[h[0]]))/1e6)
+    if "HandleInputStart" in c and "SyncQueued" in c: h=[c.index(n) for n in names]+[c.index("Flags")]; continue
+    if h and len(c)>max(h) and c[0].isdigit() and c[h[5]]=="0":
+        t=[int(c[i])/1e6 for i in h[:5]]; v.append((t[4]-t[0],t[1]-t[0],t[2]-t[1],t[3]-t[2],t[4]-t[3]))
 v.sort()
-print("    UI thread work per frame (ms): median %.1f  90%% %.1f  max %.1f  (n=%d)"%(v[len(v)//2],v[int(len(v)*.9)],v[-1],len(v)) if v else "    UI thread work per frame: no data")'
+if not v: print("    UI thread work per frame: no data"); sys.exit()
+w=[x[0] for x in v]
+print("    UI thread work per frame (ms): median %.1f  90%% %.1f  max %.1f  (n=%d)"%(w[len(w)//2],w[int(len(w)*.9)],w[-1],len(w)))
+print("    slowest (total = input + animation + layout and window + draw):")
+for x in v[-12:][::-1]: print("      %6.1f = %5.1f + %5.1f + %5.1f + %5.1f"%x)'
 }
 # نسخة بلا توقيع لا تُثبَّت: تُوقَّع بمفتاح تجريبي (الأداتان من Android SDK و JDK)
 perf_install() {
@@ -102,13 +107,19 @@ perf() {
   done
   echo "  cold start TotalTime (ms): $(stats < "$OUT/perf-times.txt")   [$(tr '\n' ' ' < "$OUT/perf-times.txt")]"
 
-  perf_start home > /dev/null; sleep 6
-  adb shell dumpsys gfxinfo $PKG reset > /dev/null
-  for i in 1 2 3 4 5; do
-    adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 4)) 250; sleep 1
-    adb shell input swipe $((W / 2)) $((H / 4)) $((W / 2)) $((H * 3 / 4)) 250; sleep 1
+  # المظهر الداكن: أيقونات شريط الحالة فاتحة دائماً، فلا يتبدل لونها مع التمرير (الفرق بين القياسين كلفة تبديلها)
+  for night in no yes; do
+    adb shell cmd uimode night $night > /dev/null 2>&1 || true
+    adb shell am force-stop $PKG; perf_start home > /dev/null; sleep 6
+    adb shell dumpsys gfxinfo $PKG reset > /dev/null
+    for i in 1 2 3 4 5; do
+      adb shell input swipe $((W / 2)) $((H * 3 / 4)) $((W / 2)) $((H / 4)) 250; sleep 1
+      adb shell input swipe $((W / 2)) $((H / 4)) $((W / 2)) $((H * 3 / 4)) 250; sleep 1
+    done
+    echo "  Home scroll (10 swipes, dark: $night):"; perf_frames
   done
-  echo "  Home scroll (10 swipes):"; perf_frames
+  adb shell cmd uimode night no > /dev/null 2>&1 || true
+  [ -n "${PERF_HOME:-}" ] && return 0
 
   # الصفحات تُقلَّب من اليسار إلى اليمين. مرة أولى تُنزَّل فيها خطوط الصفحات فلا تدخل الشبكة في القياس، ثم من بداية جديدة
   for pass in warm measured; do
@@ -165,6 +176,8 @@ if [ "${ONLY:-}" = "trace" ]; then
   adb pull /data/local/tmp/scroll.trace "$OUT/scroll-trace.txt"
   exit 0
 fi
+# ONLY=perf-home: الفتح (بمرات أقل) وتمرير الرئيسية فقط
+if [ "${ONLY:-}" = "perf-home" ]; then ONLY=perf; PERF_HOME=1; PERF_RUNS=5; fi
 if [ "${ONLY:-}" = "perf" ]; then
   adb shell cmd uimode night no > /dev/null 2>&1 || true
   if [ -n "${PERF_APKS:-}" ]; then

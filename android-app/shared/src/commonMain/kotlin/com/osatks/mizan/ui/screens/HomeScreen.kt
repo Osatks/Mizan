@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -65,6 +66,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LongState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -72,6 +74,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.LocalPinnableContainer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -172,36 +175,49 @@ fun HomeScreen(open: (String) -> Unit) {
     val band = if (maxHeight < 480.dp) 76.dp else SkyArt.BAND.dp
     val wide = maxWidth - g.start - g.end >= 640.dp
     LazyColumn(state = list, modifier = Modifier.fillMaxSize().hazeSource(haze), contentPadding = PaddingValues(bottom = 20.dp + bottom + LocalBottomInset.current)) {
-        item {
+        kept {
             HomeHeader(sky, times, next, now, second, g.start, g.end, band, reveal, open, onLanguage = { showLang = true })
         }
-        if (!AppSettings.placeSet) item {
+        if (!AppSettings.placeSet) kept {
             // قبل اختيار الموقع: نطلبه بدل عرض مواقيت مكة على أنها مواقيت المستخدم
             LocationNeededCard(pad.padding(top = 16.dp))
         }
-        item {
+        kept {
             SectionHeader(
                 com.osatks.mizan.widget.WidgetText.of(lang.code).prayerTimes, pad.padding(top = 10.dp).reveal(reveal, 4),
                 trailing = s.placeName(AppSettings.place), trailingIcon = Icons.Outlined.LocationOn,
             ) { open("prayer") }
         }
-        item { PrayerGrid(times, next, now, second, pad.reveal(reveal, 5)) { open("prayer") } }
-        item { YourDayCard(rings, wide, pad.padding(top = 14.dp).reveal(reveal, 6), open) }
-        item { SectionHeader(ht.daily, pad.padding(top = 22.dp).reveal(reveal, 6)) }
-        item { DailyRow(pad.reveal(reveal, 7), open) }
-        item {
+        kept { PrayerGrid(times, next, now, second, pad.reveal(reveal, 5)) { open("prayer") } }
+        kept { YourDayCard(rings, wide, pad.padding(top = 14.dp).reveal(reveal, 6), open) }
+        kept { SectionHeader(ht.daily, pad.padding(top = 22.dp).reveal(reveal, 6)) }
+        kept { DailyRow(pad.reveal(reveal, 7), open) }
+        kept {
             // القرآن الكريم: متابعة القراءة من آخر موضع، أو البدء
             Box(pad.padding(top = 18.dp).reveal(reveal, 8)) {
                 if (QuranPrefs.last >= 0) ContinueCard(QuranPrefs.last, open) else QuranStartCard { open("quran") }
             }
         }
-        item { AyahOfDayCard(today, pad.padding(top = 14.dp).reveal(reveal, 9), open) }
-        item { HadithOfDayCard(today, pad.padding(top = 14.dp).reveal(reveal, 9), open) }
+        kept { AyahOfDayCard(today, pad.padding(top = 14.dp).reveal(reveal, 9), open) }
+        kept { HadithOfDayCard(today, pad.padding(top = 14.dp).reveal(reveal, 9), open) }
     }
     // حروف شريط الحالة تتبع السماء ما دامت تحته، ثم مظهر التطبيق حين يمرّ الشريط الزجاجي فوق الصفحة
     GlassTopBar(list, haze, s.appName, onBack = null, headerLight = sky.lightText)
 } }
     if (showLang) LanguageSheet { showLang = false }
+}
+
+/**
+ * جزء من الرئيسية يبقى بعد أن يخرج من الشاشة: القائمة القصيرة لا تستحق أن تُهدم سماؤها وبطاقاتها وتُبنى مع كل صعود ونزول.
+ * أول ظهور يبقى كسولاً، فلا يثقل الفتح.
+ */
+private fun LazyListScope.kept(content: @Composable () -> Unit) = item {
+    val container = LocalPinnableContainer.current
+    DisposableEffect(container) {
+        val pin = container?.pin()
+        onDispose { pin?.release() }
+    }
+    content()
 }
 
 /** أقصى عرض لمحتوى الرئيسية على الشاشات العريضة */
