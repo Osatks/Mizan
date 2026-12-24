@@ -28,6 +28,14 @@ def session():
 def main():
     base = API.format(pkg=sys.argv[1])
     s = session()
+    # حالة المراجعة نفسها (قيد المراجعة، لم يُرسل، مقبول، مرفوض، منشور): لا تظهر في status المسار
+    for track in ("production", "beta", "alpha", "internal"):
+        r = s.get(f"{base}/tracks/{track}/releases")
+        if r.status_code != 200:
+            print(f"review {track}: HTTP {r.status_code}: {r.text[:300]}")
+            continue
+        for rel in r.json().get("releases", []):
+            print(f"review {track}: {json.dumps(rel, ensure_ascii=False)[:700]}")
     r = s.post(f"{base}/edits", json={})
     if r.status_code != 200:
         sys.exit(f"edit: HTTP {r.status_code}: {r.text[:600]}")
